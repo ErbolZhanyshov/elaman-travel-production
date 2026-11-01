@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dream Tour Builder — Elaman Travel | Design Your Custom Central Asia Journey</title>
+  <meta name="description"
+    content="Plan your dream trip to Kyrgyzstan, Kazakhstan, or Uzbekistan. Take our 2-minute interactive tour builder quiz and get an instant custom itinerary and quote." />
+  <link rel="canonical" href="http://localhost:3000/dream-tour.html" />
+
+  <!-- Fonts Preload -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <!-- Browser Tab Favicon (Elaman Travel Logo) -->
+  <link rel="icon" id="siteFavicon" type="image/png" href="favicon.png" />
+  <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
+
+  <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="shared-logo.js?v=7.0"></script>
+</head>
+
+<body class="group-tours-page">
+
+  <!-- ══════════════════════════════════════════
+       1. UNIFIED NAVBAR
+  ══════════════════════════════════════════ -->
+  <header class="navbar navbar--white" id="mainNavbar">
+    <div class="container navbar__inner">
+      <a href="index.html" class="navbar__logo">
+        <span class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="14" y="2" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="2" y="14" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="14" y="14" width="8" height="8" rx="2" fill="#111827" />
+          </svg>
+        </span>
+        <span class="logo-text">Elaman Travel</span>
+      </a>
+
+      <nav class="navbar__nav" id="navLinks">
+        <a href="index.html" class="navbar__link">Home</a>
+        <div class="navbar__dropdown" id="toursDropdown">
+          <button type="button" class="navbar__link dropdown-toggle active" id="toursDropdownBtn" aria-haspopup="true"
+            aria-expanded="false">
+            <span>Tours</span>
+            <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">All Tours</span>
+                <span class="dropdown-item-desc">Browse group &amp; private expeditions</span>
+              </div>
+            </a>
+            <a href="group-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Group Tours</span>
+                <span class="dropdown-item-desc">Fixed departures &amp; small groups</span>
+              </div>
+            </a>
+            <a href="private-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Private Tours</span>
+                <span class="dropdown-item-desc">100% custom &amp; flexible pacing</span>
+              </div>
+            </a>
+            <a href="dream-tour.html" class="dropdown-item active">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Dream Tour</span>
+                <span class="dropdown-item-desc">Interactive itinerary builder</span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <a href="destinations.html" class="navbar__link">Destinations</a>
+        <a href="attractions.html" class="navbar__link">Attractions</a>
+        <a href="index.html#contact" class="navbar__link">Contact</a>
+      </nav>
+
+      <div class="navbar__right">
+        <!-- Language Dropdown (Compact Pill) -->
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="lang-dropdown__btn" id="langDropdownBtn" aria-label="Select Language">
+            <span class="lang-flag" id="langCurrentFlag">🇬🇧</span>
+            <span class="lang-code" id="langCurrentCode">EN</span>
+            <svg class="lang-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="lang-dropdown__menu" id="langDropdownMenu">
+            <button type="button" class="lang-dropdown__item active" data-lang="en">
+              <span class="lang-flag">🇬🇧</span>
+              <span class="lang-name">English</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ru">
+              <span class="lang-flag">🇷🇺</span>
+              <span class="lang-name">Русский</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ky">
+              <span class="lang-flag">🇰🇬</span>
+              <span class="lang-name">Кыргызча</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="tr">
+              <span class="lang-flag">🇹🇷</span>
+              <span class="lang-name">Türkçe</span>
+            </button>
+          </div>
+        </div>
+
+        <a href="dream-tour.html" class="navbar__cta">Plan A Tour</a>
+        <button class="navbar__burger" id="burger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       2. BREADCRUMBS
+  ══════════════════════════════════════════ -->
+  <div class="breadcrumbs-bar">
+    <div class="container">
+      <nav class="breadcrumbs">
+        <a href="index.html">Home</a>
+        <span class="sep">›</span>
+        <span class="current">Dream Tour</span>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <!-- ══════════════════════════════════════════
+         3. HERO HEADER
+    ══════════════════════════════════════════ -->
+    <section class="group-tours-hero-page" style="padding-bottom: 30px;">
+      <div class="container">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">✨ Custom Itinerary Builder</span>
+        </div>
+        <h1 class="dest-headline" style="font-size: clamp(38px, 5.5vw, 56px); margin-bottom: 12px;">Build Your Dream
+          Tour</h1>
+        <p class="group-tours-hero-sub">
+          Answer 8 simple questions to create your personalized journey. In under 2 minutes, get a tailored quote and
+          instant itinerary consultation.
+        </p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         4. INTERACTIVE QUIZ BUILDER
+    ══════════════════════════════════════════ -->
+    <section class="dream-quiz-section">
+      <div class="container">
+        <div class="quiz-container">
+
+          <!-- Progress Meta -->
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress-meta">
+              <span id="quizStepText">Step 1 of 8</span>
+              <span id="quizPercentText">12% Completed</span>
+            </div>
+            <div class="quiz-progress-bar-bg">
+              <div class="quiz-progress-bar-fill" id="quizProgressFill" style="width: 12.5%;"></div>
+            </div>
+          </div>
+
+          <!-- Step Cards -->
+          <div class="quiz-card" id="quizCard">
+
+            <!-- STEP 1: Country / Destination -->
+            <div class="quiz-step-pane" data-step="1">
+              <span class="quiz-step-tag">Question 1</span>
+              <h2 class="quiz-question-title">Where would you like to travel?</h2>
+              <div class="quiz-options-grid grid-cols-2">
+                <button type="button" class="quiz-option-btn selected" data-value="Kyrgyzstan">
+                  <span class="option-icon">🇰🇬</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Kyrgyzstan</span>
+                    <span class="option-subtitle">Alpine lakes, Tian Shan peaks &amp; yurt stays</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Kazakhstan">
+                  <span class="option-icon">🇰🇿</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Kazakhstan</span>
+                    <span class="option-subtitle">Charyn Canyon, Kaindy &amp; Almaty mountains</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Uzbekistan">
+                  <span class="option-icon">🇺🇿</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Uzbekistan</span>
+                    <span class="option-subtitle">Samarkand, Bukhara &amp; Silk Road heritage</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Combined Central Asia Grand Tour">
+                  <span class="option-icon">🌏</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Grand Silk Road</span>
+                    <span class="option-subtitle">Combined journey (KG + KZ + UZ)</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Travel Format -->
+            <div class="quiz-step-pane" data-step="2" style="display: none;">
+              <span class="quiz-step-tag">Question 2</span>
+              <h2 class="quiz-question-title">What kind of travel format do you prefer?</h2>
+              <div class="quiz-options-grid">
+                <button type="button" class="quiz-option-btn selected" data-value="Private Tailor-Made Tour">
+                  <span class="option-icon">🌟</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Private Tailor-Made Tour</span>
+                    <span class="option-subtitle">100% flexibility with private 4x4 SUV and personal local guide</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Small Group Adventure">
+                  <span class="option-icon">👥</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Small Group Adventure</span>
+                    <span class="option-subtitle">Join like-minded international travelers (8-14 guests)</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Family &amp; Kids Friendly">
+                  <span class="option-icon">👨‍👩‍👧</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Family &amp; Kids Friendly Trip</span>
+                    <span class="option-subtitle">Comfortable pacing, gentle hikes, and safe family activities</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Photography &amp; Nature Expedition">
+                  <span class="option-icon">📸</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Photography &amp; Nature Expedition</span>
+                    <span class="option-subtitle">Golden hours, drone-friendly viewpoints, and untamed spots</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Duration -->
+            <div class="quiz-step-pane" data-step="3" style="display: none;">
+              <span class="quiz-step-tag">Question 3</span>
+              <h2 class="quiz-question-title">How many days do you plan for your journey?</h2>
+              <div class="quiz-options-grid grid-cols-2">
+                <button type="button" class="quiz-option-btn" data-value="1 - 3 Days (Weekend / Express)">
+                  <span class="option-icon">⚡</span>
+                  <div class="option-text-group">
+                    <span class="option-title">1 – 3 Days</span>
+                    <span class="option-subtitle">Express escape / weekend trip</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn selected" data-value="4 - 7 Days (Classic Highlights)">
+                  <span class="option-icon">🗓️</span>
+                  <div class="option-text-group">
+                    <span class="option-title">4 – 7 Days</span>
+                    <span class="option-subtitle">Classic essential highlights</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="8 - 12 Days (Comprehensive Tour)">
+                  <span class="option-icon">🗺️</span>
+                  <div class="option-text-group">
+                    <span class="option-title">8 – 12 Days</span>
+                    <span class="option-subtitle">Comprehensive deep dive</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="13+ Days (Ultimate Expedition)">
+                  <span class="option-icon">🎒</span>
+                  <div class="option-text-group">
+                    <span class="option-title">13+ Days</span>
+                    <span class="option-subtitle">Grand multi-country expedition</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 4: Preferred Season -->
+            <div class="quiz-step-pane" data-step="4" style="display: none;">
+              <span class="quiz-step-tag">Question 4</span>
+              <h2 class="quiz-question-title">When are you planning to visit?</h2>
+              <div class="quiz-options-grid grid-cols-2">
+                <button type="button" class="quiz-option-btn" data-value="Spring (April - May)">
+                  <span class="option-icon">🌸</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Spring (Apr – May)</span>
+                    <span class="option-subtitle">Wild blooming tulips &amp; green valleys</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn selected" data-value="Summer (June - August)">
+                  <span class="option-icon">☀️</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Summer (Jun – Aug)</span>
+                    <span class="option-subtitle">High alpine passes, Son-Kul &amp; warm lakes</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Autumn (September - October)">
+                  <span class="option-icon">🍂</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Autumn (Sep – Oct)</span>
+                    <span class="option-subtitle">Golden foliage, pleasant weather &amp; harvest</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Winter (November - March)">
+                  <span class="option-icon">❄️</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Winter (Nov – Mar)</span>
+                    <span class="option-subtitle">Ski resort Karakol, hot springs &amp; ice lakes</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 5: Activities (Multi-Select) -->
+            <div class="quiz-step-pane" data-step="5" style="display: none;">
+              <span class="quiz-step-tag">Question 5 (Multiple Choices)</span>
+              <h2 class="quiz-question-title">What activities excite you most?</h2>
+              <div class="quiz-options-grid grid-cols-2" id="activitiesGrid">
+                <button type="button" class="quiz-option-btn selected multi-btn" data-value="Alpine Trekking">
+                  <span class="option-icon">🏔️</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Alpine Trekking</span>
+                    <span class="option-subtitle">Scenic trails &amp; gorges</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn selected multi-btn" data-value="Horseback Riding">
+                  <span class="option-icon">🐎</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Horseback Riding</span>
+                    <span class="option-subtitle">Across high-altitude pastures</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn selected multi-btn" data-value="Nomadic Yurt Stay">
+                  <span class="option-icon">⛺</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Nomadic Yurt Stay</span>
+                    <span class="option-subtitle">Authentic hospitality &amp; fires</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn multi-btn" data-value="Silk Road Architecture">
+                  <span class="option-icon">🕌</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Silk Road Heritage</span>
+                    <span class="option-subtitle">UNESCO madrasahs &amp; mosques</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn multi-btn" data-value="Gastronomy &amp; Cuisine">
+                  <span class="option-icon">🍖</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Nomad Gastronomy</span>
+                    <span class="option-subtitle">Beshbarmak, plov &amp; masterclasses</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn multi-btn" data-value="4x4 Off-Road Safari">
+                  <span class="option-icon">🚙</span>
+                  <div class="option-text-group">
+                    <span class="option-title">4x4 Off-Road Safari</span>
+                    <span class="option-subtitle">Expeditions to remote mountain lakes</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 6: Companions / Group Size -->
+            <div class="quiz-step-pane" data-step="6" style="display: none;">
+              <span class="quiz-step-tag">Question 6</span>
+              <h2 class="quiz-question-title">Who is traveling with you?</h2>
+              <div class="quiz-options-grid grid-cols-2">
+                <button type="button" class="quiz-option-btn" data-value="Solo Traveler">
+                  <span class="option-icon">🚶</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Solo Traveler</span>
+                    <span class="option-subtitle">Just me</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn selected" data-value="Couple (2 travelers)">
+                  <span class="option-icon">👫</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Couple / Two Friends</span>
+                    <span class="option-subtitle">2 travelers</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Small Group (3-5 travelers)">
+                  <span class="option-icon">👨‍👩‍👧</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Family / Friends (3–5)</span>
+                    <span class="option-subtitle">3 to 5 travelers</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn" data-value="Large Group (6+ travelers)">
+                  <span class="option-icon">👥</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Large Group (6+)</span>
+                    <span class="option-subtitle">6 or more travelers</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 7: Accommodation & Budget -->
+            <div class="quiz-step-pane" data-step="7" style="display: none;">
+              <span class="quiz-step-tag">Question 7</span>
+              <h2 class="quiz-question-title">What level of comfort do you prefer?</h2>
+              <div class="quiz-options-grid">
+                <button type="button" class="quiz-option-btn" data-value="Authentic Nomadic (Yurts &amp; Guesthouses)">
+                  <span class="option-icon">⛺</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Authentic Nomadic Experience</span>
+                    <span class="option-subtitle">Traditional yurt camps, eco-lodges, and family guesthouses</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn selected"
+                  data-value="Balanced Comfort (3★/4★ Hotels &amp; Premium Yurts)">
+                  <span class="option-icon">🏨</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Balanced Comfort (Most Popular)</span>
+                    <span class="option-subtitle">Quality 3★-4★ hotels in cities &amp; upgraded private yurts with
+                      heating</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+                <button type="button" class="quiz-option-btn"
+                  data-value="Luxury &amp; Boutique (Top 4★/5★ Hotels &amp; Glamping)">
+                  <span class="option-icon">✨</span>
+                  <div class="option-text-group">
+                    <span class="option-title">Luxury &amp; Boutique</span>
+                    <span class="option-subtitle">Handpicked 4★-5★ boutique hotels, luxury glamping &amp; VIP
+                      transport</span>
+                  </div>
+                  <span class="quiz-option-indicator">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 8: Review & Instant Submission -->
+            <div class="quiz-step-pane" data-step="8" style="display: none;">
+              <span class="quiz-step-tag">Final Step</span>
+              <h2 class="quiz-question-title" style="margin-bottom: 16px;">Your Custom Itinerary Summary</h2>
+
+              <!-- Live Summary Box -->
+              <div class="quiz-summary-card">
+                <div class="quiz-summary-title">Selected Travel Preferences:</div>
+                <div class="quiz-summary-chips" id="summaryChips">
+                  <!-- Filled dynamically -->
+                </div>
+              </div>
+
+              <!-- Contact Fields -->
+              <form id="quizContactForm" onsubmit="event.preventDefault(); submitQuizByEmail();">
+                <div class="quiz-input-grid">
+                  <div class="quiz-input-group">
+                    <label class="quiz-label" for="travelerName">Your Name *</label>
+                    <input type="text" id="travelerName" class="quiz-input" placeholder="e.g. Alexander Smith"
+                      required />
+                  </div>
+                  <div class="quiz-input-group">
+                    <label class="quiz-label" for="travelerPhone">WhatsApp / Phone *</label>
+                    <input type="tel" id="travelerPhone" class="quiz-input" placeholder="+1 (555) 000-0000" required />
+                  </div>
+                </div>
+
+                <div class="quiz-input-grid">
+                  <div class="quiz-input-group">
+                    <label class="quiz-label" for="travelerEmail">Email Address *</label>
+                    <input type="email" id="travelerEmail" class="quiz-input" placeholder="alexander@example.com"
+                      required />
+                  </div>
+                  <div class="quiz-input-group">
+                    <label class="quiz-label" for="travelerCountry">Country of Residence</label>
+                    <input type="text" id="travelerCountry" class="quiz-input"
+                      placeholder="e.g. United States, Germany" />
+                  </div>
+                </div>
+
+                <div class="quiz-input-group" style="margin-bottom: 24px;">
+                  <label class="quiz-label" for="travelerNotes">Special Requests or Dietary Requirements
+                    (Optional)</label>
+                  <textarea id="travelerNotes" class="quiz-textarea"
+                    placeholder="Tell us if you have specific dates, preferred guides (English/German), vegetarian food, or extra highlights..."></textarea>
+                </div>
+
+                <!-- Action CTA Buttons -->
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                  <a href="#" id="quizWhatsappBtn" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-quiz">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.966.527 1.777.814 2.79.814 3.181 0 5.767-2.586 5.768-5.766 0-3.18-2.586-5.766-5.767-5.766zm9.969 5.766c0 5.485-4.463 9.948-9.969 9.948-1.714 0-3.32-.437-4.731-1.205l-5.27 1.379 1.405-5.137c-.896-1.499-1.404-3.245-1.404-5.021 0-5.485 4.463-9.948 9.969-9.948 5.506 0 9.969 4.463 9.969 9.948z" />
+                    </svg>
+                    Send Itinerary via WhatsApp (Instant Reply)
+                  </a>
+
+                  <button type="submit" class="btn-quiz-next"
+                    style="width: 100%; justify-content: center; background: #111827; padding: 15px;">
+                    ✉️ Submit Itinerary Request via Email
+                  </button>
+                </div>
+              </form>
+
+              <!-- Success Feedback Box (Initially Hidden) -->
+              <div id="quizSuccessBox"
+                style="display: none; margin-top: 24px; padding: 24px; background: #ECFDF5; border: 1.5px solid #10B981; border-radius: 20px; text-align: center;">
+                <div style="font-size: 36px; margin-bottom: 8px;">🎉</div>
+                <h3 style="color: #065F46; font-size: 19px; font-weight: 800; margin: 0 0 8px;">Thank You! Your Request
+                  Has Been Received</h3>
+                <p style="color: #047857; font-size: 14.5px; margin: 0; line-height: 1.5;">
+                  Our travel specialist will contact you within 2 hours with a bespoke itinerary and transparent
+                  pricing. You can also message us directly on WhatsApp anytime!
+                </p>
+              </div>
+
+            </div>
+
+            <!-- Navigation Buttons (Back / Next) -->
+            <div class="quiz-nav-row" id="quizNavRow">
+              <button type="button" class="btn-quiz-back" id="btnQuizBack" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Previous
+              </button>
+
+              <button type="button" class="btn-quiz-next" id="btnQuizNext">
+                Next Step
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         5. WHY PLAN YOUR TOUR WITH US
+    ══════════════════════════════════════════ -->
+    <section class="private-benefits-section" style="background: #ffffff;">
+      <div class="container">
+        <div style="text-align: center; max-width: 640px; margin: 0 auto 48px;">
+          <div class="slanted-badge-wrap">
+            <span class="slanted-badge">Our Commitment</span>
+          </div>
+          <h2 class="dest-headline" style="font-size: clamp(28px, 4vw, 40px); margin-bottom: 12px;">Why Plan With Elaman
+            Travel?</h2>
+          <p class="group-tours-hero-sub">
+            We are local Kyrgyz adventurers who design authentic, safe, and truly unforgettable journeys.
+          </p>
+        </div>
+
+        <div class="private-benefits-grid">
+          <div class="private-benefit-card">
+            <div class="private-benefit-icon">✨</div>
+            <h3 class="private-benefit-title">100% Tailored Routes</h3>
+            <p class="private-benefit-desc">
+              Every detail is shaped around your interests, timeline, fitness level, and accommodation preferences.
+            </p>
+          </div>
+
+          <div class="private-benefit-card">
+            <div class="private-benefit-icon">🏔️</div>
+            <h3 class="private-benefit-title">Certified Local Guides</h3>
+            <p class="private-benefit-desc">
+              Our guides are fluent in English, deeply knowledgeable about nomad lore, flora, history, and mountain
+              safety.
+            </p>
+          </div>
+
+          <div class="private-benefit-card">
+            <div class="private-benefit-icon">🚙</div>
+            <h3 class="private-benefit-title">Reliable 4x4 Transport</h3>
+            <p class="private-benefit-desc">
+              Comfortable Toyota Land Cruiser and Lexus SUVs equipped for high-altitude passes, rough gorges, and
+              safety.
+            </p>
+          </div>
+
+          <div class="private-benefit-card">
+            <div class="private-benefit-icon">🤝</div>
+            <h3 class="private-benefit-title">24/7 Dedicated Support</h3>
+            <p class="private-benefit-desc">
+              From your very first inquiry until you board your flight home, our Bishkek team is on WhatsApp 24/7.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         6. HAVE QUESTIONS? (Traveli Signature Luxury Split)
+    ══════════════════════════════════════════ -->
+    <section class="have-questions-section" id="have-questions">
+      <div class="container">
+        <div class="have-questions-grid">
+          <!-- Left: Dark Luxury Support Panel -->
+          <div class="hq-info-box">
+            <div>
+              <div class="slanted-badge-wrap">
+                <span class="slanted-badge slanted-badge--white">24/7 Travel Support</span>
+              </div>
+              <h2 class="hq-title">
+                Have questions?<br />
+                Let's plan your<br />
+                journey together.
+              </h2>
+              <p class="hq-info-sub">
+                Speak directly with our local Central Asia expedition leaders. We help with custom itineraries, dates,
+                visas, packing checklists, and bespoke small group requests.
+              </p>
+
+              <div class="hq-whatsapp-card">
+                <div class="hq-wa-text">
+                  <h4>Instant WhatsApp Chat</h4>
+                  <p>+996 700 123 456</p>
+                </div>
+                <a href="https://wa.me/996700123456?text=Hi%20Elaman%20Travel!%20I%20have%20questions%20about%20custom%20tours." target="_blank" rel="noopener noreferrer" class="btn-hq-write">
+                  <span>Chat Now</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="hq-contacts-list">
+              <h4>Direct contacts</h4>
+              <ul>
+                <li>
+                  <a href="tel:+996700123456">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    +996 700 123 456
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:info@elaman_travel_kg">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                    info@elaman_travel_kg
+                  </a>
+                </li>
+                <li>
+                  <span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    Bishkek, Kyrgyzstan / Central Asia Hub
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right: Crisp White Consultation Card -->
+          <div class="hq-form-box">
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Quick Inquiry</span>
+            </div>
+            <h3 class="hq-form-title">Request a Free Consultation</h3>
+            <p class="hq-form-sub">
+              Submit your inquiry and our trip coordinator will contact you with answers within 15 minutes.
+            </p>
+
+            <form class="hq-form" id="hqInquiryForm" onsubmit="handleHqInquiry(event)">
+              <div class="hq-form-grid">
+                <div class="hq-form-group">
+                  <label for="hqName">Your Name <span class="req">*</span></label>
+                  <input type="text" id="hqName" class="hq-input" placeholder="e.g. Sarah Jenkins" required />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="hqContact">WhatsApp / Phone or Email <span class="req">*</span></label>
+                  <input type="text" id="hqContact" class="hq-input" placeholder="+1 (555) 000-0000 / your@email.com"
+                    required />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="hqComment">Questions or Travel Dates</label>
+                  <textarea id="hqComment" class="hq-textarea"
+                    placeholder="For example: I want to plan a 10-day trip in July for 2 people..."></textarea>
+                </div>
+              </div>
+
+              <div class="hq-form-trust">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>100% Free consultation · No spam · Instant reply on WhatsApp</span>
+              </div>
+
+              <button type="submit" class="btn-hq-submit" id="hqSubmitBtn">
+                <span>Submit Request</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         7. FOLLOW US ON SOCIAL MEDIA
+    ══════════════════════════════════════════ -->
+    <section class="nomads-social-section">
+      <div class="container">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">Social Community</span>
+        </div>
+        <h2 class="dest-headline">Follow us on social media</h2>
+        <p class="section-subtext" style="color: #6B7280; font-size: 16px; margin: 8px auto 0; max-width: 600px;">
+          Live stories from high mountain passes, turquoise alpine lakes, and historic Silk Road alleys
+        </p>
+        <div class="nomads-social-grid">
+          <!-- Instagram -->
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer"
+            class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80"
+                alt="Instagram" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top ig-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                </svg>
+                <span>Instagram</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Daily stories & reels</span>
+                <h4 class="social-meta-title">@elaman_travel_kg</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Follow on Instagram</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- YouTube -->
+          <a href="https://youtube.com/@elamantravel" target="_blank" rel="noopener noreferrer"
+            class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1596793393989-9a1ac5a66574?w=800&auto=format&fit=crop&q=80"
+                alt="YouTube" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top yt-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+                <span>YouTube</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">4K expedition travel films</span>
+                <h4 class="social-meta-title">Elaman Travel KG</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Watch Expeditions</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- Telegram -->
+          <a href="https://t.me/elamantravel" target="_blank" rel="noopener noreferrer" class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800&auto=format&fit=crop&q=80"
+                alt="Telegram" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top tg-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.536-.194 1.006.131.832.946z" />
+                </svg>
+                <span>Telegram</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Route announcements & chats</span>
+                <h4 class="social-meta-title">@elamantravel</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Join Channel</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- WhatsApp -->
+          <a href="https://wa.me/996700123456?text=Hi%20Elaman%20Travel!%20I%20have%20questions%20about%20tours."
+            target="_blank" rel="noopener noreferrer" class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80"
+                alt="WhatsApp" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top wa-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                  <path
+                    d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                </svg>
+                <span>WhatsApp</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Direct manager support & booking</span>
+                <h4 class="social-meta-title">+996 700 123 456</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Chat with Us</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       8. UNIFIED FOOTER (Exact Traveli Design System)
+  ══════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a href="index.html" class="navbar__logo">
+          <span class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="8" height="8" rx="2" fill="#111827" />
+              <rect x="14" y="2" width="8" height="8" rx="2" fill="#111827" />
+              <rect x="2" y="14" width="8" height="8" rx="2" fill="#111827" />
+              <rect x="14" y="14" width="8" height="8" rx="2" fill="#111827" />
+            </svg>
+          </span>
+          <span class="logo-text">Elaman Travel</span>
+        </a>
+        <p class="brand-desc">
+          Authentic group &amp; private tours across Central Asia. Discover nomadic culture and breathtaking landscapes
+          with local expert guides.
+        </p>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Explore</h5>
+        <a href="group-tours.html">Group Tours</a>
+        <a href="private-tours.html">Private Tours</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="attractions.html">Attractions</a>
+        <a href="dream-tour.html">✨ Dream Tour</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Company</h5>
+        <a href="index.html#about">About Us</a>
+        <a href="index.html#team">Our Team</a>
+        <a href="index.html#how-to-join">How to Join</a>
+        <a href="index.html#discounts">Discounts</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#social">Social Media</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Contact</h5>
+        <p id="footerPhone">+996 700 123 456</p>
+        <p id="footerEmail">info@elaman_travel_kg</p>
+        <p id="footerAddress">Бишкек шаары, Чүй проспектиси 124</p>
+        <p id="footerHours">Дүйшөмбү - Ишемби: 09:00 - 19:00</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© 2026 Elaman Travel. All rights reserved. Made by <strong>Zero Digital</strong>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════
+       9. INTERACTIVE QUIZ ENGINE SCRIPT
+  ══════════════════════════════════════════ -->
+  <script src="dream-tour.js?v=2.0"></script>
+  <script id="elaman-shared-message-form">
+    (function () {
+      const API_BASE = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+      const sourcePage = 'dream-tour.html';
+      const form = document.querySelector('#hqInquiryForm');
+      if (!form) return;
+      const oldButton = form.querySelector('button[type="submit"]');
+      const buttonClass = oldButton ? oldButton.className : '';
+      const buttonText = oldButton ? oldButton.innerText.trim() : 'Send Message';
+      const success = form.querySelector('.form-success-banner, .booking-success-box');
+      const successClass = success ? success.className : '';
+      const successId = success ? success.id : '';
+      const fieldClass = 'hq-input';
+      const groupClass = 'hq-form-group';
+      const makeGroup = (label, id, type, placeholder, required = true) => `<div class="${groupClass}"><label for="${id}">${label}${required ? ' *' : ''}</label><input id="${id}" name="${id}" type="${type}" class="${fieldClass}" placeholder="${placeholder}" ${required ? 'required' : ''} ${type === 'email' ? 'autocomplete="email"' : ''}/></div>`;
+      const messageField = `<div class="${groupClass}"><label for="elamanMessage">Message (optional)</label><textarea id="elamanMessage" name="message" class="hq-textarea" placeholder="Tell us about your plans or questions..."></textarea></div>`;
+      const fields = makeGroup('Full Name', 'elamanFullName', 'text', 'Your full name') + makeGroup('Email Address', 'elamanEmail', 'email', 'you@example.com') + makeGroup('Phone / WhatsApp', 'elamanPhone', 'tel', '+996 ...') + messageField;
+      const layoutClass = 'elaman-message-fields';
+      form.innerHTML = `<div class="${layoutClass}">${fields}</div><button type="submit" class="${buttonClass}" id="elamanMessageSubmit">${buttonText}</button>${success ? `<div id="${successId}" class="${successClass}" style="display:none">✓ Thank you! Your message has been sent.</div>` : '<p id="elamanMessageFeedback" role="status" aria-live="polite" style="margin-top:12px"></p>'}`;
+      form.onsubmit = async function (event) {
+        event.preventDefault();
+        const btn = form.querySelector('#elamanMessageSubmit');
+        const feedback = form.querySelector('#elamanMessageFeedback') || form.querySelector('#' + CSS.escape(successId));
+        const payload = {
+          full_name: form.querySelector('#elamanFullName').value.trim(),
+          email: form.querySelector('#elamanEmail').value.trim(),
+          phone: form.querySelector('#elamanPhone').value.trim(),
+          message: form.querySelector('#elamanMessage').value.trim() || null,
+          source_page: sourcePage
+        };
+        if (!payload.full_name || !payload.email || !payload.phone) return;
+        btn.disabled = true;
+        const originalText = btn.textContent;
+        btn.textContent = 'Sending...';
+        if (feedback) { feedback.style.display = 'block'; feedback.textContent = ''; }
+        try {
+          const response = await fetch(`${API_BASE}/private-inquiries/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.detail || 'Could not send your message. Please try again.');
+          form.reset();
+          if (feedback) { feedback.style.display = 'block'; feedback.textContent = '✓ Thank you! Your message has been sent.'; feedback.style.color = '#059669'; }
+          btn.textContent = '✓ Sent';
+        } catch (error) {
+          if (feedback) { feedback.style.display = 'block'; feedback.textContent = error.message || 'Could not send your message. Please try again.'; feedback.style.color = '#b91c1c'; }
+          btn.disabled = false; btn.textContent = originalText;
+        }
+      };
+    })();
+  </script>
+  <script src="shared-inquiry.js?v=4.0"></script>
+  <script src="shared-social.js?v=1.0"></script>
+  <script src="translations.js?v=40.0"></script>
+</body>
+
+</html>

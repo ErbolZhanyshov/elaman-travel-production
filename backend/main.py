@@ -1,0 +1,194 @@
+
+import json
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.sessions import SessionMiddleware
+
+from database import Base, engine, SessionLocal
+from models.tour import Tour
+from models.booking import Booking
+from models.tour_departure import TourDeparture
+from models.team_member import TeamMember
+from models.private_inquiry import PrivateInquiry
+from models.review import Review
+from models.setting import SiteSetting
+from models.faq import FAQ
+from models.attraction import Attraction
+from models.destination import Destination
+from models.travel_hub import TravelHub
+from models.destination import Destination
+from models.travel_hub import TravelHub
+
+from routers.team_members import router as team_members_router
+from routers.tours import router as tours_router
+from routers.bookings import router as bookings_router
+from routers.admin import router as admin_router
+from routers.tour_departures import router as tour_departures_router
+from routers.private_inquiries import router as private_inquiries_router
+from routers.reviews import router as reviews_router
+from routers.settings import router as settings_router
+from routers.faqs import router as faqs_router
+from routers.attractions import router as attractions_router
+from routers.destinations import router as destinations_router
+
+from security import settings
+
+from models.tour_details import (
+    TourDetail,
+    TourDay,
+    TourLocation,
+    TourInclusion,
+    TourExclusion,
+    TourExtraService,
+)   
+
+from routers.tour_details import router as tour_details_router
+from routers.media import router as media_router
+from routers.translations import router as translations_router
+from routers.ai_concierge import router as ai_concierge_router
+
+
+Base.metadata.create_all(bind=engine)
+
+from sqlalchemy import text
+
+try:
+    with engine.connect() as _conn:
+        _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;"))
+        _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;"))
+        _conn.commit()
+except Exception as _e:
+    print(f"Tour locations columns verify notice: {_e}")
+
+
+def seed_default_faqs():
+    with SessionLocal() as db:
+        if db.query(FAQ).count() > 0:
+            return
+
+        defaults = [
+            {
+                "section": "home",
+                "target_sections": ["home"],
+                "question": "How do I book a tour?",
+                "answer": "Choose the tour you love, select your dates, and send a message via WhatsApp or the booking form. Our team will confirm availability and guide you through the next steps.",
+                "translations": {"ru": {"question": "Как забронировать тур?", "answer": "Выберите понравившийся тур, укажите даты и отправьте сообщение в WhatsApp или через форму бронирования. Наша команда подтвердит доступность и поможет на следующих шагах."}, "ky": {"question": "Турду кантип брондойм?", "answer": "Өзүңүзгө жаккан турду тандап, даталарды көрсөтүп, WhatsApp аркылуу же бронювання формасы аркылуу билдирүү жөнөткөнүңүздө, командаңыз жеткиликтүүлүгүн ырастап, кийинки кадамдарды жардам берет."}, "tr": {"question": "Tur nasıl rezervasyon yapılır?", "answer": "Beğendiğiniz turu seçin, tarihlerinizi belirtin ve WhatsApp üzerinden veya rezervasyon formu ile mesaj gönderin. Ekibimiz müsaitliği onaylayıp sonraki adımlarda size rehberlik eder."}},
+                "is_active": True,
+                "sort_order": 0,
+            },
+            {
+                "section": "home",
+                "target_sections": ["home"],
+                "question": "Can I customize a private trip?",
+                "answer": "Yes. We can build a private itinerary for couples, families, friends, or photographers according to your travel dates and interests.",
+                "translations": {"ru": {"question": "Можно ли сделать индивидуальную поездку?", "answer": "Да. Мы можем подготовить индивидуальный маршрут для пар, семей, друзей или фотографов с учетом ваших дат и интересов."}, "ky": {"question": "Жеке сапарды ыңгайлаштыруу мүмкүнбү?", "answer": "Ооба. Биз сиздин даталарыңызга жана кызыкчылыктарыңызга ылайык, жуптар, үй-бүлөлөр, достор же фотографтар үчүн жеке маршрут түзөбүз."}, "tr": {"question": "Özel bir seyahati kişiselleştirebilir miyiz?", "answer": "Evet. Seyahat tarihleriniz ve ilgi alanlarınız doğrultusunda çiftler, aileler, arkadaşlar veya fotoğrafçılar için özel bir rota hazırlayabiliriz."}},
+                "is_active": True,
+                "sort_order": 1,
+            },
+            {
+                "section": "tour_detail",
+                "target_sections": ["tour_detail"],
+                "question": "Do you offer support during the trip?",
+                "answer": "Yes. Every tour includes local support, 4x4 transport, and direct WhatsApp assistance for any urgent issue during the journey.",
+                "translations": {"ru": {"question": "Вы помогаете во время поездки?", "answer": "Да. Каждый тур включает локальную поддержку, транспорт 4x4 и прямую помощь через WhatsApp в случае любого срочного вопроса во время поездки."}, "ky": {"question": "Сапар жүргөндө жардам бересизби?", "answer": "Ооба. Ар бир тур жергиликтүү колдоо, 4x4 унаа жана сапар жүрүп жатканда кез келген шұғыл маселеде WhatsApp аркылуу түз жардамды камтыйт."}, "tr": {"question": "Gezinin sırasında destek sağlıyor musunuz?", "answer": "Evet. Her tur yerel destek, 4x4 ulaşım ve yolculuk sırasında ortaya çıkan acil durumlarda doğrudan WhatsApp yardımı içerir."}},
+                "is_active": True,
+                "sort_order": 2,
+            },
+        ]
+
+        for item in defaults:
+            db.add(
+                FAQ(
+                    section=item["section"],
+                    target_sections=json.dumps(item["target_sections"]),
+                    question=item["question"],
+                    answer=item["answer"],
+                    translations=json.dumps(item["translations"], ensure_ascii=False),
+                    is_active=item["is_active"],
+                    sort_order=item["sort_order"],
+                )
+            )
+        db.commit()
+
+
+seed_default_faqs()
+
+from seed_attractions import seed_default_attractions
+with SessionLocal() as db:
+    seed_default_attractions(db)
+
+
+app = FastAPI(
+    title="Elaman Travel API",
+    description="Kyrgyzstan tourism platform backend",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=settings.session_secret_key,
+    session_cookie="session",
+    same_site="lax",
+    https_only=False,  # Yalnızca yerel geliştirme için.
+    max_age=60 * 60 * 8,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    # Local development origins used by Vite, Next.js, and VS Code Live Server.
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ],
+    # Also support other localhost and local network ports during local development.
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("X-XSS-Protection", "1; mode=block")
+    return response
+
+
+@app.get("/")
+def home():
+    return {"message": "Elaman Travel API is running"}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
+app.include_router(tours_router)
+app.include_router(bookings_router)
+app.include_router(admin_router)
+app.include_router(tour_details_router)
+app.include_router(media_router)
+app.include_router(tour_departures_router)
+app.include_router(team_members_router)
+app.include_router(private_inquiries_router)
+app.include_router(reviews_router)
+app.include_router(settings_router)
+app.include_router(faqs_router)
+app.include_router(translations_router)
+app.include_router(attractions_router)
+app.include_router(destinations_router)
+app.include_router(ai_concierge_router)

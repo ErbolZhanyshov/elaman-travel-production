@@ -1,0 +1,96 @@
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+import secrets
+import time
+from collections import defaultdict
+from dotenv import load_dotenv
+from fastapi import HTTPException, Request, status
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ENV_FILE = Path(__file__).resolve().parent / ".env"
+load_dotenv(ENV_FILE)
+
+
+class AdminSettings(BaseSettings):
+    admin_username: str
+    admin_password: str
+    session_secret_key: str
+
+    model_config = SettingsConfigDict(
+        env_file=str(ENV_FILE),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+
+settings = AdminSettings()
+
+_ALLOWED_ORIGIN_RE = re.compile(
+    r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$"
+)
+
+# Sliding-window rate limiting storage: {key: [timestamp, ...]}
+_RATE_LIMIT_BUCKETS: dict[str, list[float]] = defaultdict(list)
+
+
+def is_allowed_origin(origin: str | None) -> bool:
+    """Validate that an Origin header matches our allowed local/LAN origins."""
+    if not origin:
+        return False
+    return bool(_ALLOWED_ORIGIN_RE.match(origin.strip()))
+
+
+def get_client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    if request.client and request.client.host:
+        return request.client.host
+    return "unknown"
+
+
+def check_rate_limit(
+    key: str,
+    max_requests: int,
+    window_seconds: int,
+    detail: str = "Өтө көп аракет жасалды. Сураныч, бир аздан кийин кайра аракет кылыңыз.",
+) -> None:
+    """Enforce a sliding-window rate limit for brute-force & spam protection."""
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    bucket = [t for t in _RATE_LIMIT_BUCKETS[key] if t > cutoff]
+    if len(bucket) >= max_requests:
+        _RATE_LIMIT_BUCKETS[key] = bucket
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=detail,
+        )
+    bucket.append(now)
+    _RATE_LIMIT_BUCKETS[key] = bucket
+
+
+def clear_rate_limit(key: str) -> None:
+    _RATE_LIMIT_BUCKETS.pop(key, None)
+
+
+def is_admin_session(request: Request) -> bool:
+    """Return True if the request has a valid authenticated admin session."""
+    username = request.session.get("admin_username")
+    if not username or not isinstance(username, str):
+        return False
+    return secrets.compare_digest(username, settings.admin_username)
+
+
+def require_admin(request: Request) -> str:
+    """Yalnızca geçerli admin oturumu olan kullanıcılara izin ver."""
+    if not is_admin_session(request):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Admin login required",
+        )
+
+    return settings.admin_username
+

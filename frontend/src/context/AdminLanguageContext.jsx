@@ -1,0 +1,1739 @@
+import { createContext, useContext, useState, useEffect, useRef } from 'react'
+
+export const ADMIN_LANGUAGES = [
+  { code: 'ky', label: 'Кыргызча', short: 'KG', flag: '🇰🇬' },
+  { code: 'ru', label: 'Русский', short: 'RU', flag: '🇷🇺' },
+  { code: 'tr', label: 'Türkçe', short: 'TR', flag: '🇹🇷' },
+]
+
+export const ADMIN_DICTIONARY = {
+  ky: {
+    // Top Bar & Common Layout
+    nav_dashboard: 'Башкы панель',
+    nav_all_tours: 'Бардык турлар',
+    nav_group_tours: '👥 Group Tours (Топтук)',
+    nav_private_tours: '👤 Private Tours (Жеке)',
+    nav_dream_tours: '✨ Dream Tour (Конструктор)',
+    nav_discounts: '🔥 Скидкадагы турлар',
+    nav_route_details: 'Маршрут жана деталдар',
+    nav_dates: 'Чыгуу даталары',
+    nav_bookings: 'Брондоолор',
+    nav_messages: 'Сурамдар & Билдирүүлөр',
+    nav_reviews: 'Сын-пикирлер',
+    nav_team: 'Гиддер жана команда',
+    nav_attractions: '🏞️ Attractions (Көрүнүктүү жерлер)',
+    nav_destinations: '🌍 Destinations (Багыттар)',
+    nav_settings: 'Сайт контенти & Жөндөөлөр',
+    nav_admin_menu: 'Башкаруу менюсу',
+    nav_view_site: 'Сайтка өтүү',
+    nav_view_site_live: 'Сайтты көрүү (Live)',
+    nav_admin_panel: 'Башкаруу панели',
+    nav_online: 'Онлайн',
+    nav_logout: 'Чыгуу',
+    nav_admin_badge: 'Admin',
+
+    // Dashboard
+    dash_portal_badge: 'Elaman Travel Башкаруу Борбору',
+    dash_welcome: 'Кош келдиңиз',
+    dash_welcome_sub: 'Бул жерден сиз турларды, даталарды, маршруттарды, кардарлардын брондоолорун жана команданы оңой башкара аласыз.',
+    dash_add_tour: 'Жаңы тур кошуу',
+    dash_view_site: 'Сайтты көрүү',
+    dash_key_metrics: 'Негизги көрсөткүчтөр',
+    dash_refresh: 'Жаңылоо',
+    dash_total_tours: 'Жалпы турлар',
+    dash_active_tours_hint: 'Базадагы жигердүү турлар',
+    dash_all_bookings: 'Бардык брондоолор',
+    dash_clients_requests_hint: 'Кардарлардан түшкөн өтүнүчтөр',
+    dash_pending_requests: 'Күтүүдөгү сурамдар',
+    dash_pending_hint: 'Кароону талап кылган брондор',
+    dash_sections: 'Башкаруу бөлүмдөрү',
+    dash_sections_sub: 'Төмөнкү бөлүмдөрдүн бирин тандап, маалыматтарды өзгөртө аласыз',
+
+    // Dashboard Cards
+    dash_manage_tours: 'Турларды башкаруу',
+    dash_manage_tours_desc: 'Жаңы тур кошуу, негизги бааларын, сүрөттөрүн жана активдүүлүгүн өзгөртүү.',
+    dash_manage_routes: 'Маршрут & Деталдар',
+    dash_manage_routes_desc: 'Турлардын күн боюнча программасын, камтылган кызматтарын жана галереясын толуктоо.',
+    dash_manage_dates: 'Чыгуу даталары & График',
+    dash_manage_dates_desc: 'Турлардын календарлык даталарын, баа сезондорун жана бош орундарды көзөмөлдөө.',
+    dash_manage_bookings: 'Брондоолор тизмеси',
+    dash_manage_bookings_desc: 'Келген буйрутмалардын статусун (Ырасталган / Күтүүдө) өзгөртүү жана кардар маалыматы.',
+    dash_manage_inquiries: 'Сурамдар & Билдирүүлөр',
+    dash_manage_inquiries_desc: 'Жеке турларга (Private Tours) жана форма аркылуу жөнөтүлгөн суроо-талаптар.',
+    dash_manage_analytics: 'Аналитика & Графиктер',
+    dash_manage_analytics_desc: 'Финансылык отчеттор, айлык киреше графиги, популярдуу турлар жана Excelге экспорттоо.',
+    dash_manage_reviews: 'Сын-пикирлерди башкаруу',
+    dash_manage_reviews_desc: 'Кардарлардын сайттагы пикирлерин, баалоолорун кошуу, текшерүү жана өчүрүү.',
+    dash_manage_team: 'Гиддер жана Команда',
+    dash_manage_team_desc: 'Сайттагы команда мүчөлөрүн, гиддердин тажрыйбасын жана профилдерин жаңыртуу.',
+    dash_manage_settings: 'Сайттын жөндөөлөрү',
+    dash_manage_settings_desc: 'Компаниянын телефон, WhatsApp, Email, дареги жана социалдык тармак шилтемелери.',
+    dash_manage_attractions: 'Көрүнүктүү жерлер (Attractions)',
+    dash_manage_attractions_desc: 'Сайттагы кооз жерлер, сүрөт галереялары жана 4 тилдеги баяндамалары.',
+    dash_manage_destinations: 'Багыттар (Destinations)',
+    dash_manage_destinations_desc: 'Кыргызстан, Өзбекстан, Казакстан жана Түркия хабдарынын карталары.',
+
+    // Common Buttons & Labels
+    btn_save: 'Сактоо',
+    btn_saving: 'Сакталууда...',
+    btn_cancel: 'Жокко чыгаруу',
+    btn_delete: 'Өчүрүү',
+    btn_edit: 'Оңдоо',
+    btn_add: 'Кошуу',
+    btn_close: 'Жабуу',
+    btn_search: 'Издөө...',
+    btn_filter: 'Чыпка',
+    btn_all: 'Баары',
+    btn_status: 'Статусу',
+    btn_actions: 'Аракеттер',
+    btn_export: 'Excelге экспорттоо',
+    btn_refresh: 'Жаңылоо',
+    btn_view: 'Көрүү',
+    btn_back: 'Артка',
+    btn_view_site: 'Сайттан көрүү',
+    btn_add_attraction: 'Жаңы жер кошуу',
+    btn_add_tour: 'Жаңы тур кошуу',
+    btn_add_date: 'Жаңы дата кошуу',
+    btn_add_review: 'Жаңы пикир кошуу',
+    btn_add_member: 'Жаңы гид кошуу',
+    btn_clear: 'Тазалоо',
+    btn_confirm_delete: 'Ооба, өчүрүү',
+
+    // Status Badges
+    status_active: 'Жигердүү',
+    status_inactive: 'Жигерсиз',
+    status_pending: 'Күтүүдө',
+    status_confirmed: 'Ырасталган',
+    status_cancelled: 'Жокко чыгарылган',
+    status_completed: 'Аяктаган',
+    status_published: 'Жарыяланган',
+    status_draft: 'Черновик',
+
+    // Attractions Page
+    attractions_badge: 'Landmarks & Landscapes CRM',
+    attractions_title: '🏔️ Көрүнүктүү жерлер (Attractions)',
+    attractions_sub: 'Сайттагы туристтик жерлерди, сүрөт галереяларын жана 4 тилдеги (KY, EN, RU, TR) сүрөттөмөлөрүн башкаруу',
+    search_attractions: 'Аталышы, аймагы же категория боюнча издөө...',
+    filter_all_countries: '🌍 Бардык өлкөлөр',
+    filter_all_categories: '🏷️ Бардык категориялар',
+    filter_all_statuses: 'Бардык статустар',
+    filter_published: '🟢 Жарыялангандар',
+    filter_draft: '⚪ Черновиктер',
+    order_label: 'Ирети',
+    photos_count: 'фото',
+    no_photo: 'Сүрөт жок',
+    loading_attractions: 'Көрүнүктүү жерлер жүктөлүүдө...',
+    not_found_attraction: 'Көрүнүктүү жер табылган жок',
+    not_found_hint: 'Издөө талаптарына дал келген эч нерсе жок же азырынча кошула элек.',
+    btn_add_first_attraction: 'Биринчи жерди кошуу',
+    delete_confirm_title: 'Көрүнүктүү жерди өчүрүүнү каалайсызбы?',
+    delete_confirm_desc: 'Бул жазуу сайттан жана маалыматтар базасынан толугу менен өчүрүлөт. Бул аракетти артка кайтарууга болбойт.',
+    modal_edit_attraction: '✏️ Көрүнүктүү жерди түзөтүү',
+    modal_add_attraction: '✨ Жаңы көрүнүктүү жер кошуу',
+    modal_lang_hint: 'Маалыматтарды алгач Кыргызча киргизип, автоматтык түрдө 4 тилге которсоңуз болот',
+
+    // Tours & Dates
+    tours_badge: 'Турлар бөлүмү',
+    tours_title: 'Бардык турлар',
+    tours_all: 'Бардык турлар',
+    tours_group: '👥 Group Tours (Топтук турлар)',
+    tours_private: '👤 Private Tours (Жеке турлар)',
+    tours_discounted: '🔥 Скидкадагы турлар',
+    tours_main: 'Негизги турлар',
+    tours_section: 'Турлар бөлүмү',
+    tours_sub: 'Сайттагы турларды кошуу, оңдоо, даталарын жана бааларын башкаруу',
+    tours_loading: 'Турлар жүктөлүүдө...',
+    tours_empty: 'Азырынча тур жок.',
+    tours_empty_discounted: 'Азырынча скидкадагы тур жок.',
+    tours_empty_private: 'Азырынча жеке (Private) тур жок.',
+    tours_empty_group: 'Азырынча топтогу (Group) тур жок.',
+    tours_add_first_discount: 'Биринчи турду скидкага коюу',
+    tours_banner_title: 'Discounted Group Tours (Атайын сунуштар)',
+    tours_banner_desc: 'Бул бөлүмдөгү бардык турлар башкы беттин (index.html) «Discounted Group Tours» блогунда жеңилдик бейджиги жана эски/жаңы баасы менен сайттын конокторуна көрсөтүлөт.',
+    tours_banner_btn: 'Турду скидкага кошуу',
+    th_tour_title_cat: 'Турдун аталышы & Категориясы',
+    th_duration: 'Мөөнөтү',
+    th_price: 'Баасы',
+    th_discount: 'Скидка (Жеңилдик)',
+    th_status: 'Статусу',
+    th_actions: 'Аракеттер',
+    th_dates_btn: 'Даталар',
+    th_apply_discount: 'Скидка коюу',
+    label_savings: 'Үнөмдөө',
+    unit_days: 'күн',
+    unit_day: 'күн',
+    tag_group: '👥 Group',
+    tag_private: '👤 Private',
+    tag_hit_top1: '🏆 Топ #1 Хит сатуу',
+    tag_top_sales: '🔥 Топ',
+    modal_discount_title: 'Турду скидкага коюу',
+    modal_discount_toggle: 'Скидканы активдештирүү',
+    modal_discount_percent: 'Скидка пайызы (%)',
+    modal_original_price: 'Баштапкы баасы',
+    modal_discounted_price: 'Скидка менен акыркы баасы',
+    modal_save_discount: 'Скидканы сактоо',
+    modal_remove_discount: 'Скидканы алып салуу',
+    btn_edit_tour: 'Турду оңдоо',
+    btn_new_tour: 'Жаңы тур түзүү',
+    form_tour_title: 'Турдун аталышы',
+    form_slug: 'Slug (URL дареги)',
+
+    // Dates Page
+    dates_badge: 'Календардык график',
+    dates_title: 'Группалык турлардын чыгуу даталары',
+    dates_sub: 'Сайттын кардарлары брондоо жасоодо тандай турган расмий чыгуу жана аяктоо даталары',
+    dates_add_date: 'Жаңы чыгуу күнүн кошуу',
+    dates_filter_all: 'Бардык даталар',
+    dates_filter_upcoming: 'Алдыдагы даталар',
+    dates_filter_past: 'Өткөн даталар',
+    dates_th_tour: 'Турдун аталышы',
+    dates_th_start: 'Башталуу күнү',
+    dates_th_end: 'Аяктоо күнү',
+    dates_th_seats: 'Орундар',
+    dates_th_price: 'Баасы',
+    dates_th_status: 'Статусу',
+    dates_th_actions: 'Аракеттер',
+    dates_seats_left: 'орун калды',
+    dates_guaranteed: 'Кепилденген',
+    dates_select_tour: 'Турду тандаңыз',
+
+    // Details & Itinerary
+    details_badge: 'Маршрут жана деталдар CRM',
+    details_title: 'Турдун программасы жана маршруту',
+    details_sub: 'Күндөр боюнча деталдуу план, камтылган кызматтар жана галерея',
+    details_select_tour: 'Турду тандаңыз',
+    details_itinerary_tab: 'Күндөр программасы (Itinerary)',
+    details_included_tab: 'Камтылган / Камтылбаган',
+    details_gallery_tab: 'Сүрөт галереясы',
+    details_map_tab: 'Интерактивдүү карта & Маршрут',
+    details_save_all: 'Өзгөртүүлөрдү сактоо',
+    details_day: 'Күн',
+    details_add_day: 'Жаңы күн кошуу',
+
+    // Reviews
+    reviews_badge: 'Кардарлардын сын-пикирлери',
+    reviews_title: 'Сын-пикирлерди башкаруу',
+    reviews_sub: 'Сайттагы кардарлардын пикирлери жана баалоолору',
+    reviews_add_btn: 'Жаңы пикир кошуу',
+    reviews_filter_all: 'Бардык пикирлер',
+    reviews_filter_approved: 'Жарыялангандар',
+    reviews_filter_pending: 'Күтүүдөгүлөр',
+
+    // Team
+    team_badge: 'Команда жана гиддер',
+    team_title: 'Гиддер жана команданы башкаруу',
+    team_sub: 'Сайттагы гиддердин профилдери, тажрыйбасы жана тилдери',
+    team_add_btn: 'Жаңы мүчө кошуу',
+
+    // Destinations
+    dest_badge: 'Багыттар & Хабдар',
+    dest_title: 'Багыттар (Destinations)',
+    dest_sub: 'Кыргызстан, Өзбекстан, Казакстан, Түркия хабдарын башкаруу',
+    dest_add_btn: 'Жаңы багыт кошуу',
+
+    // Dream Tour
+    dream_badge: 'Конструктор сурамдары',
+    dream_title: 'Кыялдагы тур (Dream Tour) билдирүүлөрү',
+    dream_sub: 'Кардарлардын өздөрү түзгөн жекече саякат сурамдары',
+
+    // Settings
+    settings_badge: 'Сайт контенти & Байланыштар',
+    settings_title: 'Сайт жөндөөлөрү',
+    settings_sub: 'Логотип, байланыш номерлери, социалдык тармактар жана SEO',
+    settings_save_btn: 'Жөндөөлөрдү сактоо',
+    settings_tab_general: 'Негизги жөндөөлөр',
+    settings_tab_contacts: 'Байланыштар & WhatsApp',
+    settings_tab_social: 'Социалдык тармактар',
+    settings_tab_seo: 'SEO & Метатегдер',
+
+    // CRM & Bookings
+    bookings_crm_center: 'CRM & Брондоо борбору',
+    bookings_orders_title: 'Кардарлардын буйрутмалары',
+    bookings_orders_sub: 'Сайттан түшкөн бардык тур брондоолору, CRM статустары жана кардарлар менен байланыш',
+    bookings_export_xlsx: 'Excel ге жүктөө (.xlsx)',
+    bookings_search_placeholder: 'Кардардын аты, телефон же тур боюнча издөө...',
+    bookings_all: 'Бардык буйрутмалар',
+    search_found: 'Табылды',
+    items_orders: 'буйрутма',
+    items_inquiries: 'сурам',
+    messages_client_title: 'Кардарлардын сурамдары',
+    messages_client_sub: 'Сайттагы байланыш, кыялдагы тур (Dream Tour) жана суроолордон түшкөн кайрылуулар',
+    messages_all: 'Бардык сурамдар',
+    messages_search_placeholder: 'Аты, телефону, email же текст боюнча издөө...',
+    crm_status_closed: 'Жабылды / Жокко',
+    crm_status_pending: 'Жаңы (карала элек)',
+    crm_status_contacted: 'Байланышылды (сүйлөшүү жүрүп жатат)',
+    crm_status_confirmed: 'Ырасталды / Төлөндү',
+    crm_status_cancelled: 'Жокко чыгарылды',
+
+    // Login Page
+    login_portal: 'Admin Portal',
+    login_welcome: 'Администратор башкаруу панелине кош келиңиз',
+    login_username: 'Колдонуучунун аты (Username)',
+    login_password: 'Сырсөз (Password)',
+    login_btn: 'Кирүү',
+    login_checking: 'Текшерилүүдө...',
+    login_view_site: '← Сайтты көрүү',
+    login_secure: 'Коопсуз кирүү',
+    login_copyright: 'Elaman Travel · Бардык укуктар корголгон © 2026',
+  },
+
+  ru: {
+    // Top Bar & Common Layout
+    nav_dashboard: 'Панель управления',
+    nav_all_tours: 'Все туры',
+    nav_group_tours: '👥 Групповые туры (Group)',
+    nav_private_tours: '👤 Индивидуальные туры (Private)',
+    nav_dream_tours: '✨ Тур мечты (Конструктор)',
+    nav_discounts: '🔥 Туры со скидкой',
+    nav_route_details: 'Маршруты и детали',
+    nav_dates: 'Даты выездов',
+    nav_bookings: 'Бронирования',
+    nav_messages: 'Заявки и сообщения',
+    nav_reviews: 'Отзывы',
+    nav_team: 'Гиды и команда',
+    nav_attractions: '🏞️ Достопримечательности',
+    nav_destinations: '🌍 Направления (Destinations)',
+    nav_settings: 'Контент сайта и настройки',
+    nav_admin_menu: 'Меню управления',
+    nav_view_site: 'Перейти на сайт',
+    nav_view_site_live: 'Открыть сайт (Live)',
+    nav_admin_panel: 'Панель управления',
+    nav_online: 'В сети',
+    nav_logout: 'Выйти',
+    nav_admin_badge: 'Админ',
+
+    // Dashboard
+    dash_portal_badge: 'Центр управления Elaman Travel',
+    dash_welcome: 'Добро пожаловать',
+    dash_welcome_sub: 'Здесь вы можете легко управлять турами, датами, маршрутами, бронированиями клиентов и командой.',
+    dash_add_tour: 'Добавить тур',
+    dash_view_site: 'Посмотреть сайт',
+    dash_key_metrics: 'Основные показатели',
+    dash_refresh: 'Обновить',
+    dash_total_tours: 'Всего туров',
+    dash_active_tours_hint: 'Активные туры в базе',
+    dash_all_bookings: 'Все бронирования',
+    dash_clients_requests_hint: 'Заявки, поступившие от клиентов',
+    dash_pending_requests: 'Заявки в ожидании',
+    dash_pending_hint: 'Бронирования, требующие обработки',
+    dash_sections: 'Разделы управления',
+    dash_sections_sub: 'Выберите один из разделов ниже для управления данными',
+
+    // Dashboard Cards
+    dash_manage_tours: 'Управление турами',
+    dash_manage_tours_desc: 'Добавление новых туров, настройка цен, фотографий и активности.',
+    dash_manage_routes: 'Маршруты & Детали',
+    dash_manage_routes_desc: 'Программа туров по дням, включенные услуги и галерея фото.',
+    dash_manage_dates: 'Даты выездов & График',
+    dash_manage_dates_desc: 'Календарь выездов, сезонные цены и контроль свободных мест.',
+    dash_manage_bookings: 'Список бронирований',
+    dash_manage_bookings_desc: 'Изменение статуса заказов (Подтвержден / В ожидании) и контакты туристов.',
+    dash_manage_inquiries: 'Заявки & Сообщения',
+    dash_manage_inquiries_desc: 'Запросы на индивидуальные туры (Private Tours) и сообщения с сайта.',
+    dash_manage_analytics: 'Аналитика & Графики',
+    dash_manage_analytics_desc: 'Финансовые отчеты, график помесячной выручки и экспорт в Excel.',
+    dash_manage_reviews: 'Управление отзывами',
+    dash_manage_reviews_desc: 'Добавление, проверка, публикация и удаление отзывов туристов.',
+    dash_manage_team: 'Гиды и Команда',
+    dash_manage_team_desc: 'Члены команды на сайте, гиды, водители, опыт и знание языков.',
+    dash_manage_settings: 'Настройки сайта',
+    dash_manage_settings_desc: 'Телефон, WhatsApp, Email, адрес компании и ссылки на соцсети.',
+    dash_manage_attractions: 'Достопримечательности (Attractions)',
+    dash_manage_attractions_desc: 'Туристические локации, фотогалереи и описания на 4 языках.',
+    dash_manage_destinations: 'Направления (Destinations)',
+    dash_manage_destinations_desc: 'Хабы и карты регионов Кыргызстана, Узбекистана, Казахстана и Турции.',
+
+    // Common Buttons & Labels
+    btn_save: 'Сохранить',
+    btn_saving: 'Сохранение...',
+    btn_cancel: 'Отмена',
+    btn_delete: 'Удалить',
+    btn_edit: 'Редактировать',
+    btn_add: 'Добавить',
+    btn_close: 'Закрыть',
+    btn_search: 'Поиск...',
+    btn_filter: 'Фильтр',
+    btn_all: 'Все',
+    btn_status: 'Статус',
+    btn_actions: 'Действия',
+    btn_export: 'Экспорт в Excel',
+    btn_refresh: 'Обновить',
+    btn_view: 'Просмотр',
+    btn_back: 'Назад',
+    btn_view_site: 'Сайттан көрүү',
+    btn_view_site: 'Посмотреть на сайте',
+    btn_add_attraction: 'Добавить место',
+    btn_add_tour: 'Добавить новый тур',
+    btn_add_date: 'Добавить дату',
+    btn_add_review: 'Добавить отзыв',
+    btn_add_member: 'Добавить гида',
+    btn_clear: 'Очистить',
+    btn_confirm_delete: 'Да, удалить',
+
+    // Status Badges
+    status_active: 'Активный',
+    status_inactive: 'Неактивный',
+    status_pending: 'В ожидании',
+    status_confirmed: 'Подтвержден',
+    status_cancelled: 'Отменен',
+    status_completed: 'Завершен',
+    status_published: 'Опубликован',
+    status_draft: 'Черновик',
+
+    // Attractions Page
+    attractions_badge: 'CRM Достопримечательностей и Локаций',
+    attractions_title: '🏔️ Достопримечательности (Attractions)',
+    attractions_sub: 'Управление туристическими локациями, фотогалереями и описаниями на 4 языках (KY, EN, RU, TR)',
+    search_attractions: 'Поиск по названию, региону или категории...',
+    filter_all_countries: '🌍 Все страны',
+    filter_all_categories: '🏷️ Все категории',
+    filter_all_statuses: 'Все статусы',
+    filter_published: '🟢 Опубликованные',
+    filter_draft: '⚪ Черновики',
+    order_label: 'Порядок',
+    photos_count: 'фото',
+    no_photo: 'Нет фото',
+    loading_attractions: 'Загрузка достопримечательностей...',
+    not_found_attraction: 'Достопримечательности не найдены',
+    not_found_hint: 'Ничего не найдено по критериям поиска или пока не добавлено ни одной записи.',
+    btn_add_first_attraction: 'Добавить первое место',
+    delete_confirm_title: 'Вы уверены, что хотите удалить эту достопримечательность?',
+    delete_confirm_desc: 'Эта запись будет полностью удалена с сайта и из базы данных. Это действие нельзя отменить.',
+    modal_edit_attraction: '✏️ Редактировать достопримечательность',
+    modal_add_attraction: '✨ Добавить новую достопримечательность',
+    modal_lang_hint: 'Сначала заполните данные на кыргызском, затем можно перевести на 4 языка автоматически',
+
+    // Tours & Dates
+    tours_badge: 'Раздел туров',
+    tours_title: 'Все туры',
+    tours_all: 'Все туры',
+    tours_group: '👥 Групповые туры (Group)',
+    tours_private: '👤 Индивидуальные туры (Private)',
+    tours_discounted: '🔥 Туры со скидкой',
+    tours_main: 'Основные туры',
+    tours_section: 'Раздел туров',
+    tours_sub: 'Управление турами, датами и ценами на сайте',
+    tours_loading: 'Туры загружаются...',
+    tours_empty: 'Пока нет туров.',
+    tours_empty_discounted: 'Пока нет туров со скидкой.',
+    tours_empty_private: 'Пока нет индивидуальных туров.',
+    tours_empty_group: 'Пока нет групповых туров.',
+    tours_add_first_discount: 'Добавить первый тур со скидкой',
+    tours_banner_title: 'Discounted Group Tours (Специальные предложения)',
+    tours_banner_desc: 'Все туры в этом разделе отображаются на главной странице сайта (index.html) в блоке «Discounted Group Tours» со скидочным бейджем и старой/новой ценой.',
+    tours_banner_btn: 'Добавить тур со скидкой',
+    th_tour_title_cat: 'Название тура & Категория',
+    th_duration: 'Длительность',
+    th_price: 'Цена',
+    th_discount: 'Скидка',
+    th_status: 'Статус',
+    th_actions: 'Действия',
+    th_dates_btn: 'Даты',
+    th_apply_discount: 'Сделать скидку',
+    label_savings: 'Экономия',
+    unit_days: 'дн.',
+    unit_day: 'день',
+    tag_group: '👥 Group',
+    tag_private: '👤 Private',
+    tag_hit_top1: '🏆 Топ #1 Хит продаж',
+    tag_top_sales: '🔥 Топ',
+    modal_discount_title: 'Настройка скидки на тур',
+    modal_discount_toggle: 'Активировать скидку',
+    modal_discount_percent: 'Процент скидки (%)',
+    modal_original_price: 'Исходная цена',
+    modal_discounted_price: 'Итоговая цена со скидкой',
+    modal_save_discount: 'Сохранить скидку',
+    modal_remove_discount: 'Убрать скидку',
+    btn_edit_tour: 'Редактировать тур',
+    btn_new_tour: 'Создать новый тур',
+    form_tour_title: 'Название тура',
+    form_slug: 'Slug (URL адрес)',
+
+    // Dates Page
+    dates_badge: 'Календарный график',
+    dates_title: 'Даты выездов групповых туров',
+    dates_sub: 'Официальные даты начала и завершения, выбираемые клиентами при бронировании',
+    dates_add_date: 'Добавить дату выезда',
+    dates_filter_all: 'Все даты',
+    dates_filter_upcoming: 'Предстоящие даты',
+    dates_filter_past: 'Прошедшие даты',
+    dates_th_tour: 'Название тура',
+    dates_th_start: 'Дата начала',
+    dates_th_end: 'Дата окончания',
+    dates_th_seats: 'Места',
+    dates_th_price: 'Цена',
+    dates_th_status: 'Статус',
+    dates_th_actions: 'Действия',
+    dates_seats_left: 'мест осталось',
+    dates_guaranteed: 'Гарантирован',
+    dates_select_tour: 'Выберите тур',
+
+    // Details & Itinerary
+    details_badge: 'Маршруты и детали CRM',
+    details_title: 'Программа и маршрут тура',
+    details_sub: 'Подневный план тура, включенные услуги и галерея',
+    details_select_tour: 'Выберите тур',
+    details_itinerary_tab: 'Программа по дням',
+    details_included_tab: 'Включено / Не включено',
+    details_gallery_tab: 'Фотогалерея',
+    details_map_tab: 'Интерактивная карта & Маршрут',
+    details_save_all: 'Сохранить изменения',
+    details_day: 'День',
+    details_add_day: 'Добавить день',
+
+    // Reviews
+    reviews_badge: 'Отзывы клиентов',
+    reviews_title: 'Управление отзывами',
+    reviews_sub: 'Отзывы и оценки клиентов на сайте',
+    reviews_add_btn: 'Добавить отзыв',
+    reviews_filter_all: 'Все отзывы',
+    reviews_filter_approved: 'Опубликованные',
+    reviews_filter_pending: 'На модерации',
+
+    // Team
+    team_badge: 'Команда и гиды',
+    team_title: 'Управление командой и гидами',
+    team_sub: 'Профили гидов, опыт и языки на сайте',
+    team_add_btn: 'Добавить участника',
+
+    // Destinations
+    dest_badge: 'Направления & Хабы',
+    dest_title: 'Направления (Destinations)',
+    dest_sub: 'Управление хабами Кыргызстана, Узбекистана, Казахстана, Турции',
+    dest_add_btn: 'Добавить направление',
+
+    // Dream Tour
+    dream_badge: 'Заявки конструктора',
+    dream_title: 'Заявки «Тур мечты» (Dream Tour)',
+    dream_sub: 'Индивидуальные заявки на туры, созданные пользователями сайта',
+
+    // Settings
+    settings_badge: 'Контент сайта & Контакты',
+    settings_title: 'Настройки сайта',
+    settings_sub: 'Логотип, контакты, соцсети и SEO',
+    settings_save_btn: 'Сохранить настройки',
+    settings_tab_general: 'Основные настройки',
+    settings_tab_contacts: 'Контакты & WhatsApp',
+    settings_tab_social: 'Соцсети',
+    settings_tab_seo: 'SEO & Метатеги',
+
+    // CRM & Bookings
+    bookings_crm_center: 'CRM & Центр бронирования',
+    bookings_orders_title: 'Заказы клиентов',
+    bookings_orders_sub: 'Все бронирования туров с сайта, CRM статусы и связь с клиентами',
+    bookings_export_xlsx: 'Выгрузить в Excel (.xlsx)',
+    bookings_search_placeholder: 'Поиск по имени, телефону или туру...',
+    bookings_all: 'Все бронирования',
+    search_found: 'Найдено',
+    items_orders: 'заказов',
+    items_inquiries: 'запросов',
+    messages_client_title: 'Запросы клиентов',
+    messages_client_sub: 'Обращения из формы контактов, конструктора туров мечты (Dream Tour) и вопросов',
+    messages_all: 'Все запросы',
+    messages_search_placeholder: 'Поиск по имени, телефону, email или тексту...',
+    crm_status_closed: 'Закрыто / Отклонено',
+    crm_status_pending: 'Новые (в ожидании)',
+    crm_status_contacted: 'Связались (переговоры)',
+    crm_status_confirmed: 'Подтверждено / Оплачено',
+    crm_status_cancelled: 'Отменено',
+
+    // Login Page
+    login_portal: 'Admin Portal',
+    login_welcome: 'Добро пожаловать в панель управления администратора',
+    login_username: 'Имя пользователя (Username)',
+    login_password: 'Пароль (Password)',
+    login_btn: 'Войти',
+    login_checking: 'Проверка...',
+    login_view_site: '← Перейти на сайт',
+    login_secure: 'Безопасный вход',
+    login_copyright: 'Elaman Travel · Все права защищены © 2026',
+  },
+
+  tr: {
+    // Top Bar & Common Layout
+    nav_dashboard: 'Kontrol Paneli',
+    nav_all_tours: 'Tüm Turlar',
+    nav_group_tours: '👥 Grup Turları (Grup)',
+    nav_private_tours: '👤 Özel Turlar (Kişiye Özel)',
+    nav_dream_tours: '✨ Hayal Turu (Oluşturucu)',
+    nav_discounts: '🔥 İndirimli Turlar',
+    nav_route_details: 'Güzergah ve Detaylar',
+    nav_dates: 'Çıkış Tarihleri',
+    nav_bookings: 'Rezervasyonlar',
+    nav_messages: 'Talepler ve Mesajlar',
+    nav_reviews: 'Yorumlar',
+    nav_team: 'Rehberler ve Ekip',
+    nav_attractions: '🏞️ Gezilecek Yerler (Attractions)',
+    nav_destinations: '🌍 Destinasyonlar (Destinations)',
+    nav_settings: 'Site İçeriği ve Ayarlar',
+    nav_admin_menu: 'Yönetim Menüsü',
+    nav_view_site: 'Siteye Git',
+    nav_view_site_live: 'Siteyi Gör (Canlı)',
+    nav_admin_panel: 'Yönetici Paneli',
+    nav_online: 'Çevrimiçi',
+    nav_logout: 'Çıkış Yap',
+    nav_admin_badge: 'Yönetici',
+
+    // Dashboard
+    dash_portal_badge: 'Elaman Travel Yönetim Merkezi',
+    dash_welcome: 'Hoş geldiniz',
+    dash_welcome_sub: 'Buradan turları, tarihleri, rotaları, müşteri rezervasyonlarını ve ekibi kolayca yönetebilirsiniz.',
+    dash_add_tour: 'Yeni Tur Ekle',
+    dash_view_site: 'Siteyi Gör',
+    dash_key_metrics: 'Temel Göstergeler',
+    dash_refresh: 'Yenile',
+    dash_total_tours: 'Toplam Turlar',
+    dash_active_tours_hint: 'Veritabanındaki aktif turlar',
+    dash_all_bookings: 'Tüm Rezervasyonlar',
+    dash_clients_requests_hint: 'Müşterilerden gelen talepler',
+    dash_pending_requests: 'Bekleyen Talepler',
+    dash_pending_hint: 'İşlem bekleyen rezervasyonlar',
+    dash_sections: 'Yönetim Bölümleri',
+    dash_sections_sub: 'Verileri düzenlemek için aşağıdaki bölümlerden birini seçin',
+
+    // Dashboard Cards
+    dash_manage_tours: 'Tur Yönetimi',
+    dash_manage_tours_desc: 'Yeni tur ekleme, fiyatlandırma, fotoğraflar ve aktiflik durumunu düzenleme.',
+    dash_manage_routes: 'Güzergah & Detaylar',
+    dash_manage_routes_desc: 'Günlük tur programı, dahil olan hizmetler ve fotoğraf galerisi.',
+    dash_manage_dates: 'Çıkış Tarihleri & Takvim',
+    dash_manage_dates_desc: 'Tur takvimi, sezon fiyatları ve müsait koltuk kontrolü.',
+    dash_manage_bookings: 'Rezervasyon Listesi',
+    dash_manage_bookings_desc: 'Sipariş durumunu güncelleme (Onaylandı / Beklemede) ve müşteri bilgileri.',
+    dash_manage_inquiries: 'Talepler & Mesajlar',
+    dash_manage_inquiries_desc: 'Özel tur talepleri (Private Tours) ve site iletişim mesajları.',
+    dash_manage_analytics: 'Analitik & Grafikler',
+    dash_manage_analytics_desc: 'Finansal raporlar, aylık gelir grafikleri ve Excel formatında dışa aktarma.',
+    dash_manage_reviews: 'Yorum Yönetimi',
+    dash_manage_reviews_desc: 'Gezgin yorumlarını inceleme, yanıtlama, onaylama ve kaldırma.',
+    dash_manage_team: 'Rehberler ve Ekip',
+    dash_manage_team_desc: 'Ekip üyeleri, sertifikalı rehberler, şoförler ve bilinen diller.',
+    dash_manage_settings: 'Site Ayarları',
+    dash_manage_settings_desc: 'Şirket telefonu, WhatsApp, E-posta, adres ve sosyal medya bağlantıları.',
+    dash_manage_attractions: 'Gezilecek Yerler (Attractions)',
+    dash_manage_attractions_desc: 'Turistik mekanlar, fotoğraf galerileri ve 4 dilde açıklamalar.',
+    dash_manage_destinations: 'Destinasyonlar (Destinations)',
+    dash_manage_destinations_desc: 'Kırgızistan, Özbekistan, Kazakistan ve Türkiye rota merkezleri.',
+
+    // Common Buttons & Labels
+    btn_save: 'Kaydet',
+    btn_saving: 'Kaydediliyor...',
+    btn_cancel: 'İptal',
+    btn_delete: 'Sil',
+    btn_edit: 'Düzenle',
+    btn_add: 'Ekle',
+    btn_close: 'Kapat',
+    btn_search: 'Ara...',
+    btn_filter: 'Filtrele',
+    btn_all: 'Tümü',
+    btn_status: 'Durum',
+    btn_actions: 'İşlemler',
+    btn_export: "Excel'e Aktar",
+    btn_refresh: 'Yenile',
+    btn_view: 'Görüntüle',
+    btn_back: 'Geri',
+    btn_view_site: 'Sitede Gör',
+    btn_add_attraction: 'Yeni Yer Ekle',
+    btn_add_tour: 'Yeni Tur Ekle',
+    btn_add_date: 'Yeni Tarih Ekle',
+    btn_add_review: 'Yeni Yorum Ekle',
+    btn_add_member: 'Yeni Rehber Ekle',
+    btn_clear: 'Temizle',
+    btn_confirm_delete: 'Evet, Sil',
+
+    // Status Badges
+    status_active: 'Aktif',
+    status_inactive: 'Pasif',
+    status_pending: 'Beklemede',
+    status_confirmed: 'Onaylandı',
+    status_cancelled: 'İptal edildi',
+    status_completed: 'Tamamlandı',
+    status_published: 'Yayınlandı',
+    status_draft: 'Taslak',
+
+    // Attractions Page
+    attractions_badge: 'Gezilecek Yerler & Manzaralar CRM',
+    attractions_title: '🏔️ Gezilecek Yerler (Attractions)',
+    attractions_sub: 'Turistik yerler, fotoğraf galerileri ve 4 dildeki (KY, EN, RU, TR) açıklamaların yönetimi',
+    search_attractions: 'İsim, bölge veya kategoriye göre ara...',
+    filter_all_countries: '🌍 Tüm Ülkeler',
+    filter_all_categories: '🏷️ Tüm Kategoriler',
+    filter_all_statuses: 'Tüm Durumlar',
+    filter_published: '🟢 Yayınlananlar',
+    filter_draft: '⚪ Taslaklar',
+    order_label: 'Sıra',
+    photos_count: 'fotoğraf',
+    no_photo: 'Fotoğraf yok',
+    loading_attractions: 'Gezilecek yerler yükleniyor...',
+    not_found_attraction: 'Gezilecek yer bulunamadı',
+    not_found_hint: 'Arama kriterlerine uygun sonuç bulunamadı veya henüz hiçbir yer eklenmedi.',
+    btn_add_first_attraction: 'İlk yeri ekle',
+    delete_confirm_title: 'Bu gezilecek yeri silmek istediğinizden emin misiniz?',
+    delete_confirm_desc: 'Bu kayıt siteden ve veritabanından tamamen silinecektir. Bu işlem geri alınamaz.',
+    modal_edit_attraction: '✏️ Gezilecek Yeri Düzenle',
+    modal_add_attraction: '✨ Yeni Gezilecek Yer Ekle',
+    modal_lang_hint: 'Bilgileri önce Kırgızca girip otomatik olarak 4 dile çevirebilirsiniz',
+
+    // Tours & Dates
+    tours_badge: 'Turlar Bölümü',
+    tours_title: 'Tüm Turlar',
+    tours_all: 'Tüm Turlar',
+    tours_group: '👥 Grup Turları (Grup)',
+    tours_private: '👤 Özel Turlar (Kişiye Özel)',
+    tours_discounted: '🔥 İndirimli Turlar',
+    tours_main: 'Ana Turlar',
+    tours_section: 'Turlar Bölümü',
+    tours_sub: 'Sitedeki turları ekleme, düzenleme, tarih ve fiyatlarını yönetme',
+    tours_loading: 'Turlar yükleniyor...',
+    tours_empty: 'Henüz tur bulunmuyor.',
+    tours_empty_discounted: 'Henüz indirimli tur bulunmuyor.',
+    tours_empty_private: 'Henüz özel tur bulunmuyor.',
+    tours_empty_group: 'Henüz grup turu bulunmuyor.',
+    tours_add_first_discount: 'İlk turu indirime ekle',
+    tours_banner_title: 'Discounted Group Tours (Özel Fırsatlar)',
+    tours_banner_desc: 'Bu bölümdeki tüm turlar ana sayfadaki (index.html) «Discounted Group Tours» bölümünde indirim etiketi ve eski/yeni fiyatla gösterilir.',
+    tours_banner_btn: 'Turu indirime ekle',
+    th_tour_title_cat: 'Tur Başlığı & Kategori',
+    th_duration: 'Süre',
+    th_price: 'Fiyat',
+    th_discount: 'İndirim',
+    th_status: 'Durum',
+    th_actions: 'İşlemler',
+    th_dates_btn: 'Tarihler',
+    th_apply_discount: 'İndirim Yap',
+    label_savings: 'Tasarruf',
+    unit_days: 'gün',
+    unit_day: 'gün',
+    tag_group: '👥 Grup',
+    tag_private: '👤 Özel',
+    tag_hit_top1: '🏆 #1 En Çok Satan',
+    tag_top_sales: '🔥 Çok Satan',
+    modal_discount_title: 'Tur İndirim Ayarı',
+    modal_discount_toggle: 'İndirimi etkinleştir',
+    modal_discount_percent: 'İndirim yüzdesi (%)',
+    modal_original_price: 'Orijinal Fiyat',
+    modal_discounted_price: 'İndirimli Son Fiyat',
+    modal_save_discount: 'İndirimi Kaydet',
+    modal_remove_discount: 'İndirimi Kaldır',
+    btn_edit_tour: 'Turu Düzenle',
+    btn_new_tour: 'Yeni Tur Oluştur',
+    form_tour_title: 'Tur Başlığı',
+    form_slug: 'Slug (URL adresi)',
+
+    // Dates Page
+    dates_badge: 'Takvim Grafiği',
+    dates_title: 'Grup Turlarının Çıkış Tarihleri',
+    dates_sub: 'Müşterilerin rezervasyon yaparken seçeceği resmi çıkış ve dönüş tarihleri',
+    dates_add_date: 'Yeni Çıkış Tarihi Ekle',
+    dates_filter_all: 'Tüm Tarihler',
+    dates_filter_upcoming: 'Gelecek Tarihler',
+    dates_filter_past: 'Geçmiş Tarihler',
+    dates_th_tour: 'Tur Başlığı',
+    dates_th_start: 'Başlangıç Tarihi',
+    dates_th_end: 'Bitiş Tarihi',
+    dates_th_seats: 'Koltuklar',
+    dates_th_price: 'Fiyat',
+    dates_th_status: 'Durum',
+    dates_th_actions: 'İşlemler',
+    dates_seats_left: 'koltuk kaldı',
+    dates_guaranteed: 'Garantili',
+    dates_select_tour: 'Tur Seçin',
+
+    // Details & Itinerary
+    details_badge: 'Güzergah ve Detaylar CRM',
+    details_title: 'Tur Programı ve Güzergahı',
+    details_sub: 'Günlük tur planı, dahil olan hizmetler ve galeri',
+    details_select_tour: 'Turu Seçin',
+    details_itinerary_tab: 'Günlük Program',
+    details_included_tab: 'Dahil / Dahil Değil',
+    details_gallery_tab: 'Fotoğraf Galerisi',
+    details_map_tab: 'İnteraktif Harita & Güzergah',
+    details_save_all: 'Değişiklikleri Kaydet',
+    details_day: 'Gün',
+    details_add_day: 'Yeni Gün Ekle',
+
+    // Reviews
+    reviews_badge: 'Müşteri Yorumları',
+    reviews_title: 'Yorum Yönetimi',
+    reviews_sub: 'Sitedeki müşteri değerlendirme ve puanları',
+    reviews_add_btn: 'Yeni Yorum Ekle',
+    reviews_filter_all: 'Tüm Yorumlar',
+    reviews_filter_approved: 'Yayınlananlar',
+    reviews_filter_pending: 'Onay Bekleyenler',
+
+    // Team
+    team_badge: 'Ekip ve Rehberler',
+    team_title: 'Ekip ve Rehber Yönetimi',
+    team_sub: 'Sitedeki rehber profilleri, tecrübe ve dilleri',
+    team_add_btn: 'Yeni Üye Ekle',
+
+    // Destinations
+    dest_badge: 'Destinasyonlar & Merkezler',
+    dest_title: 'Destinasyonlar (Destinations)',
+    dest_sub: 'Kırgızistan, Özbekistan, Kazakistan, Türkiye merkezlerinin yönetimi',
+    dest_add_btn: 'Yeni Destinasyon Ekle',
+
+    // Dream Tour
+    dream_badge: 'Tur Sihirbazı Talepleri',
+    dream_title: 'Hayal Turu (Dream Tour) Talepleri',
+    dream_sub: 'Kullanıcıların kendi oluşturduğu özel seyahat talepleri',
+
+    // Settings
+    settings_badge: 'Site İçeriği & İletişim',
+    settings_title: 'Site Ayarları',
+    settings_sub: 'Logo, iletişim, sosyal medya ve SEO',
+    settings_save_btn: 'Ayarları Kaydet',
+    settings_tab_general: 'Genel Ayarlar',
+    settings_tab_contacts: 'İletişim & WhatsApp',
+    settings_tab_social: 'Sosyal Medya',
+    settings_tab_seo: 'SEO & Meta Etiketler',
+
+    // CRM & Bookings
+    bookings_crm_center: 'CRM & Rezervasyon Merkezi',
+    bookings_orders_title: 'Müşteri Siparişleri',
+    bookings_orders_sub: 'Siteden gelen tüm tur rezervasyonları, CRM durumları ve müşteri iletişimi',
+    bookings_export_xlsx: "Excel'e Aktar (.xlsx)",
+    bookings_search_placeholder: 'İsim, telefon veya tur ile ara...',
+    bookings_all: 'Tüm Rezervasyonlar',
+    search_found: 'Bulundu',
+    items_orders: 'sipariş',
+    items_inquiries: 'talep',
+    messages_client_title: 'Müşteri Talepleri',
+    messages_client_sub: 'İletişim formu, hayal turu (Dream Tour) ve sorulardan gelen başvurular',
+    messages_all: 'Tüm Talepler',
+    messages_search_placeholder: 'İsim, telefon, e-posta veya metin ile ara...',
+    crm_status_closed: 'Kapatıldı / İptal',
+    crm_status_pending: 'Yeni (Beklemede)',
+    crm_status_contacted: 'İletişime Geçildi (Görüşülüyor)',
+    crm_status_confirmed: 'Onaylandı / Ödendi',
+    crm_status_cancelled: 'İptal Edildi',
+
+    // Login Page
+    login_portal: 'Yönetici Portalı',
+    login_welcome: 'Yönetici kontrol paneline hoş geldiniz',
+    login_username: 'Kullanıcı Adı (Username)',
+    login_password: 'Şifre (Password)',
+    login_btn: 'Giriş Yap',
+    login_checking: 'Doğrulanıyor...',
+    login_view_site: '← Siteye Git',
+    login_secure: 'Güvenli Giriş',
+    login_copyright: 'Elaman Travel · Tüm hakları saklıdır © 2026',
+  },
+}
+
+// Normalized phrase dictionary for comprehensive DOM replacement
+const ADMIN_DOM_MAP = [
+  // Header / CRM Labels
+  {
+    ky: 'Landmarks & Landscapes CRM',
+    ru: 'CRM Достопримечательностей и Локаций',
+    tr: 'Gezilecek Yerler & Manzaralar CRM',
+  },
+  {
+    ky: '🏔️ Көрүнүктүү жерлер (Attractions)',
+    ru: '🏔️ Достопримечательности (Attractions)',
+    tr: '🏔️ Gezilecek Yerler (Attractions)',
+  },
+  {
+    ky: 'Көрүнүктүү жерлер (Attractions)',
+    ru: 'Достопримечательности (Attractions)',
+    tr: 'Gezilecek Yerler (Attractions)',
+  },
+  {
+    ky: 'Сайттагы туристтик жерлерди, сүрөт галереяларын жана 4 тилдеги (KY, EN, RU, TR) сүрөттөмөлөрүн башкаруу',
+    ru: 'Управление туристическими локациями, фотогалереями и описаниями на 4 языках (KY, EN, RU, TR)',
+    tr: 'Turistik yerler, fotoğraf galerileri ve 4 dildeki (KY, EN, RU, TR) açıklamaların yönetimi',
+  },
+  {
+    ky: 'Сайттан көрүү',
+    ru: 'Посмотреть на сайте',
+    tr: 'Sitede Gör',
+  },
+  {
+    ky: 'Жаңы жер кошуу',
+    ru: 'Добавить место',
+    tr: 'Yeni Yer Ekle',
+  },
+  {
+    ky: 'Аталышы, аймагы же категория боюнча издөө...',
+    ru: 'Поиск по названию, региону или категории...',
+    tr: 'İsim, bölge veya kategoriye göre ara...',
+  },
+  {
+    ky: '🌍 Бардык өлкөлөр',
+    ru: '🌍 Все страны',
+    tr: '🌍 Tüm Ülkeler',
+  },
+  {
+    ky: 'Бардык өлкөлөр',
+    ru: 'Все страны',
+    tr: 'Tüm Ülkeler',
+  },
+  {
+    ky: '🏷️ Бардык категориялар',
+    ru: '🏷️ Все категории',
+    tr: '🏷️ Tüm Kategoriler',
+  },
+  {
+    ky: 'Бардык категориялар',
+    ru: 'Все категории',
+    tr: 'Tüm Kategoriler',
+  },
+  {
+    ky: 'Бардык статустар',
+    ru: 'Все статусы',
+    tr: 'Tüm Durumlar',
+  },
+  {
+    ky: '🟢 Жарыялангандар',
+    ru: '🟢 Опубликованные',
+    tr: '🟢 Yayınlananlar',
+  },
+  {
+    ky: '⚪ Черновиктер',
+    ru: '⚪ Черновики',
+    tr: '⚪ Taslaklar',
+  },
+  {
+    ky: 'Жарыялангандар',
+    ru: 'Опубликованные',
+    tr: 'Yayınlananlar',
+  },
+  {
+    ky: 'Черновиктер',
+    ru: 'Черновики',
+    tr: 'Taslaklar',
+  },
+  {
+    ky: 'Жарыяланган',
+    ru: 'Опубликован',
+    tr: 'Yayında',
+  },
+  {
+    ky: 'Черновик',
+    ru: 'Черновик',
+    tr: 'Taslak',
+  },
+  {
+    ky: 'Сүрөт жок',
+    ru: 'Нет фото',
+    tr: 'Fotoğraf yok',
+  },
+  {
+    ky: 'Көрүнүктүү жер табылган жок',
+    ru: 'Достопримечательности не найдены',
+    tr: 'Gezilecek yer bulunamadı',
+  },
+  {
+    ky: 'Көрүнүктүү жерлер жүктөлүүдө...',
+    ru: 'Загрузка достопримечательностей...',
+    tr: 'Gezilecek yerler yükleniyor...',
+  },
+  {
+    ky: 'Биринчи жерди кошуу',
+    ru: 'Добавить первое место',
+    tr: 'İlk yeri ekle',
+  },
+  {
+    ky: 'Издөө талаптарына дал келген эч нерсе жок.',
+    ru: 'Ничего не найдено по критериям поиска.',
+    tr: 'Arama kriterlerine uygun sonuç bulunamadı.',
+  },
+  {
+    ky: 'Азырынча эч кандай көрүнүктүү жер кошула элек.',
+    ru: 'Пока не добавлено ни одной достопримечательности.',
+    tr: 'Henüz hiçbir gezilecek yer eklenmedi.',
+  },
+  {
+    ky: 'Ирети',
+    ru: 'Порядок',
+    tr: 'Sıra',
+  },
+  {
+    ky: 'Түзөтүү',
+    ru: 'Редактировать',
+    tr: 'Düzenle',
+  },
+  {
+    ky: 'Өчүрүү',
+    ru: 'Удалить',
+    tr: 'Sil',
+  },
+  {
+    ky: 'Көрүнүктүү жерди өчүрүүнү каалайсызбы?',
+    ru: 'Вы уверены, что хотите удалить эту достопримечательность?',
+    tr: 'Bu gezilecek yeri silmek istediğinizden emin misiniz?',
+  },
+  {
+    ky: 'Бул жазуу сайттан жана маалыматтар базасынан толугу менен өчүрүлөт. Бул аракетти артка кайтарууга болбойт.',
+    ru: 'Эта запись будет полностью удалена с сайта и из базы данных. Это действие нельзя отменить.',
+    tr: 'Bu kayıt siteden ve veritabanından tamamen silinecektir. Bu işlem geri alınamaz.',
+  },
+  {
+    ky: 'Ооба, өчүрүү',
+    ru: 'Да, удалить',
+    tr: 'Evet, Sil',
+  },
+  {
+    ky: 'Жокко чыгаруу',
+    ru: 'Отмена',
+    tr: 'İptal',
+  },
+  {
+    ky: '✏️ Көрүнүктүү жерди түзөтүү',
+    ru: '✏️ Редактировать достопримечательность',
+    tr: '✏️ Gezilecek Yeri Düzenle',
+  },
+  {
+    ky: '✨ Жаңы көрүнүктүү жер кошуу',
+    ru: '✨ Добавить новую достопримечательность',
+    tr: '✨ Yeni Gezilecek Yer Ekle',
+  },
+  {
+    ky: 'Маалыматтарды алгач Кыргызча киргизип, автоматтык түрдө 4 тилге которсоңуз болот',
+    ru: 'Сначала заполните данные на кыргызском, затем можно перевести на 4 языка автоматически',
+    tr: 'Bilgileri önce Kırgızca girip otomatik olarak 4 dile çevirebilirsiniz',
+  },
+  {
+    ky: 'Сайттагы абалы (Статус)',
+    ru: 'Статус на сайте',
+    tr: 'Sitedeki Durum',
+  },
+  {
+    ky: 'Сайтка чыгаруу (Активдүү)',
+    ru: 'Опубликовать (Активный)',
+    tr: 'Sitede Yayınla (Aktif)',
+  },
+  {
+    ky: 'Ирети (Sort order)',
+    ru: 'Порядок сортировки',
+    tr: 'Sıralama Sırası',
+  },
+  {
+    ky: 'Жайгашкан аймагы (Location)',
+    ru: 'Локация / Регион',
+    tr: 'Konum / Bölge',
+  },
+  {
+    ky: 'Деңиз деңгээлинен бийиктиги (Elevation)',
+    ru: 'Высота над уровнем моря',
+    tr: 'Rakım (Yükseklik)',
+  },
+  {
+    ky: 'Аралыгы (Distance)',
+    ru: 'Расстояние',
+    tr: 'Mesafe',
+  },
+  {
+    ky: 'Эң ыңгайлуу мезгили (Best season)',
+    ru: 'Лучший сезон',
+    tr: 'En Uygun Sezon',
+  },
+  {
+    ky: 'Сүрөттөр галереясы',
+    ru: 'Фотогалерея',
+    tr: 'Fotoğraf Galerisi',
+  },
+  {
+    ky: 'Сүрөт кошуу',
+    ru: 'Добавить фото',
+    tr: 'Fotoğraf Ekle',
+  },
+  {
+    ky: 'Сүрөттү жүктөө',
+    ru: 'Загрузить фото',
+    tr: 'Fotoğraf Yükle',
+  },
+  {
+    ky: 'Негизги кылуу',
+    ru: 'Сделать главным',
+    tr: 'Kapak Yap',
+  },
+  {
+    ky: 'Кыскача сүрөттөмө',
+    ru: 'Краткое описание',
+    tr: 'Kısa Açıklama',
+  },
+  {
+    ky: 'Толук сүрөттөмө',
+    ru: 'Полное описание',
+    tr: 'Tam Açıklama',
+  },
+  {
+    ky: 'Тур шилтемеси',
+    ru: 'Ссылка на тур',
+    tr: 'Tur Bağlantısı',
+  },
+  {
+    ky: 'Сактоо',
+    ru: 'Сохранить',
+    tr: 'Kaydet',
+  },
+  {
+    ky: 'Сакталууда...',
+    ru: 'Сохранение...',
+    tr: 'Kaydediliyor...',
+  },
+  // Tours & Dates
+  {
+    ky: 'Турлар бөлүмү',
+    ru: 'Раздел туров',
+    tr: 'Turlar Bölümü',
+  },
+  {
+    ky: 'Сайттагы турларды кошуу, оңдоо, даталарын жана бааларын башкаруу',
+    ru: 'Управление турами, датами и ценами на сайте',
+    tr: 'Sitedeki turları ekleme, düzenleme, tarih ve fiyatlarını yönetme',
+  },
+  {
+    ky: 'Бардык турларды Excel (.xlsx) форматында жүктөө',
+    ru: 'Скачать все туры в формате Excel (.xlsx)',
+    tr: 'Tüm turları Excel (.xlsx) formatında indir',
+  },
+  {
+    ky: 'Жаңы тур кошуу',
+    ru: 'Добавить новый тур',
+    tr: 'Yeni Tur Ekle',
+  },
+  {
+    ky: 'Календардык график',
+    ru: 'Календарный график',
+    tr: 'Takvim Grafiği',
+  },
+  {
+    ky: 'Группалык турлардын чыгуу даталары',
+    ru: 'Даты выездов групповых туров',
+    tr: 'Grup Turlarının Çıkış Tarihleri',
+  },
+  {
+    ky: 'Сайттын кардарлары брондоо жасоодо тандай турган расмий чыгуу жана аяктоо даталары',
+    ru: 'Официальные даты начала и завершения, выбираемые клиентами при бронировании',
+    tr: 'Müşterilerin rezervasyon yaparken seçeceği resmi çıkış ve dönüş tarihleri',
+  },
+  {
+    ky: 'Датаны график тизмесинен өчүрүү',
+    ru: 'Удалить дату из расписания',
+    tr: 'Tarihi takvimden sil',
+  },
+  // Reviews & Team
+  {
+    ky: 'Кардарлардын сын-пикирлери',
+    ru: 'Отзывы клиентов',
+    tr: 'Müşteri Yorumları',
+  },
+  {
+    ky: 'Сын-пикирлерди башкаруу',
+    ru: 'Управление отзывами',
+    tr: 'Yorumları Yönet',
+  },
+  {
+    ky: 'Сайттагы кардарлардын пикирлерин, баалоолорун кошуу, текшерүү жана өчүрүү',
+    ru: 'Добавление, проверка и удаление отзывов клиентов на сайте',
+    tr: 'Sitedeki müşteri değerlendirmelerini ve puanlarını ekleme, kontrol etme ve silme',
+  },
+  {
+    ky: 'Жаңы сын-пикир кошуу',
+    ru: 'Добавить отзыв',
+    tr: 'Yeni Yorum Ekle',
+  },
+  {
+    ky: 'Команда жана гиддер',
+    ru: 'Команда и гиды',
+    tr: 'Ekip ve Rehberler',
+  },
+  {
+    ky: 'Гиддер жана команда',
+    ru: 'Гиды и команда',
+    tr: 'Rehberler ve Ekip',
+  },
+  {
+    ky: 'Сайттагы команда мүчөлөрүн, гиддердин тажрыйбасын жана профилдерин жаңыртуу',
+    ru: 'Обновление профилей членов команды, гидов и их опыта',
+    tr: 'Ekip üyelerini, rehberlerin deneyimlerini ve profillerini güncelleme',
+  },
+  {
+    ky: 'Жаңы гид кошуу',
+    ru: 'Добавить гида',
+    tr: 'Yeni Rehber Ekle',
+  },
+  {
+    ky: 'Сайт контенти & Жөндөөлөр',
+    ru: 'Контент сайта и настройки',
+    tr: 'Site İçeriği ve Ayarlar',
+  },
+  {
+    ky: 'Сайттын жөндөөлөрү',
+    ru: 'Настройки сайта',
+    tr: 'Site Ayarları',
+  },
+  {
+    ky: 'Багыттар (Destinations)',
+    ru: 'Направления (Destinations)',
+    tr: 'Destinasyonlar (Destinations)',
+  },
+  {
+    ky: 'Yolculuk Destinasyonları',
+    ru: 'Направления путешествий',
+    tr: 'Yolculuk Destinasyonları',
+    ky: 'Саякат багыттары',
+  },
+  {
+    ky: 'Sayfa Üst Bilgileri & 4 Özellik (4 Dile Çeviri)',
+    ru: 'Шапка страницы и 4 преимущества (Перевод на 4 языка)',
+    tr: 'Sayfa Üst Bilgileri & 4 Özellik (4 Dile Çeviri)',
+    ky: 'Башкы маалымат жана 4 өзгөчөлүк (4 тилде)',
+  },
+  {
+    ky: 'Seyahat Merkezleri (Travel Hubs)',
+    ru: 'Туристические центры (Travel Hubs)',
+    tr: 'Seyahat Merkezleri (Travel Hubs)',
+    ky: 'Саякат хабдары (Travel Hubs)',
+  },
+  {
+    ky: 'Ülke Destinasyonları (Kyrgyzstan, Uzbekistan, Kazakhstan)',
+    ru: 'Направления по странам (Кыргызстан, Узбекистан, Казахстан)',
+    tr: 'Ülke Destinasyonları (Kırgızistan, Özbekistan, Kazakistan)',
+    ky: 'Өлкө багыттары (Кыргызстан, Өзбекстан, Казакстан)',
+  },
+  // Tours Table & Details
+  {
+    ky: 'Бардык турлар',
+    ru: 'Все туры',
+    tr: 'Tüm Turlar',
+  },
+  {
+    ky: 'Турдун аталышы & Категориясы',
+    ru: 'Название тура & Категория',
+    tr: 'Tur Başlığı & Kategori',
+  },
+  {
+    ky: 'Мөөнөтү',
+    ru: 'Длительность',
+    tr: 'Süre',
+  },
+  {
+    ky: 'Баасы',
+    ru: 'Цена',
+    tr: 'Fiyat',
+  },
+  {
+    ky: 'Скидка (Жеңилдик)',
+    ru: 'Скидка',
+    tr: 'İndirim',
+  },
+  {
+    ky: 'Статусу',
+    ru: 'Статус',
+    tr: 'Durum',
+  },
+  {
+    ky: 'Аракеттер',
+    ru: 'Действия',
+    tr: 'İşlemler',
+  },
+  {
+    ky: 'Скидка коюу',
+    ru: 'Задать скидку',
+    tr: 'İndirim Belirle',
+  },
+  {
+    ky: 'Скидканы өзгөртүү же алып салуу',
+    ru: 'Изменить или убрать скидку',
+    tr: 'İndirimi Düzenle veya Kaldır',
+  },
+  {
+    ky: 'Бул турга скидка коюу',
+    ru: 'Поставить скидку на этот тур',
+    tr: 'Bu tura indirim belirle',
+  },
+  {
+    ky: 'Активдүү',
+    ru: 'Активный',
+    tr: 'Aktif',
+  },
+  {
+    ky: 'Өчүк',
+    ru: 'Неактивный',
+    tr: 'Pasif',
+  },
+  {
+    ky: 'Скидкадагы турлар',
+    ru: 'Туры со скидкой',
+    tr: 'İndirimli Turlar',
+  },
+  {
+    ky: 'Негизги турлар',
+    ru: 'Основные туры',
+    tr: 'Ana Turlar',
+  },
+  {
+    ky: 'Турду скидкага кошуу',
+    ru: 'Добавить тур в скидки',
+    tr: 'Turu İndirime Ekle',
+  },
+  {
+    ky: 'Биринчи турду скидкага коюу',
+    ru: 'Поставить первый тур на скидку',
+    tr: 'İlk turu indirime koy',
+  },
+  {
+    ky: 'Турлар жүктөлүүдө...',
+    ru: 'Загрузка туров...',
+    tr: 'Turlar yükleniyor...',
+  },
+  {
+    ky: 'Тур өчүрүлдү.',
+    ru: 'Тур удален.',
+    tr: 'Tur silindi.',
+  },
+  {
+    ky: 'Азырынча скидкадагы тур жок.',
+    ru: 'Пока нет туров со скидкой.',
+    tr: 'Henüz indirimli tur yok.',
+  },
+  {
+    ky: 'Азырынча жеке (Private) тур жок.',
+    ru: 'Пока нет индивидуальных туров.',
+    tr: 'Henüz özel tur yok.',
+  },
+  {
+    ky: 'Азырынча топтогу (Group) тур жок.',
+    ru: 'Пока нет групповых туров.',
+    tr: 'Henüz grup turu yok.',
+  },
+  {
+    ky: 'Азырынча тур жок.',
+    ru: 'Пока нет туров.',
+    tr: 'Henüz tur yok.',
+  },
+  {
+    ky: 'Толук маалыматы жана күндөр программасы',
+    ru: 'Полная информация и программа по дням',
+    tr: 'Detaylı bilgi ve günlük program',
+  },
+  {
+    ky: 'Интерактивдүү Маршрут & Карта',
+    ru: 'Интерактивный маршрут и карта',
+    tr: 'Etkileşimli Güzergah ve Harita',
+  },
+  {
+    ky: 'Даталарды башкаруу',
+    ru: 'Управление датами',
+    tr: 'Tarihleri Yönet',
+  },
+  {
+    ky: 'Турду түзөтүү',
+    ru: 'Редактировать тур',
+    tr: 'Turu Düzenle',
+  },
+  {
+    ky: 'Жаңы тур түзүү',
+    ru: 'Создать новый тур',
+    tr: 'Yeni Tur Oluştur',
+  },
+  {
+    ky: 'Өзгөртүүлөрдү сактоо',
+    ru: 'Сохранить изменения',
+    tr: 'Değişiklikleri Kaydet',
+  },
+  {
+    ky: 'Турду кошуу',
+    ru: 'Добавить тур',
+    tr: 'Tur Ekle',
+  },
+  {
+    ky: 'Турдун аталышы',
+    ru: 'Название тура',
+    tr: 'Tur Başlığı',
+  },
+  {
+    ky: 'Жеңилдик пайызы (%)',
+    ru: 'Процент скидки (%)',
+    tr: 'İndirim Yüzdesi (%)',
+  },
+  {
+    ky: 'Жеңилдетилген баасы:',
+    ru: 'Цена со скидкой:',
+    tr: 'İndirimli Fiyat:',
+  },
+  {
+    ky: 'Тур сайтта активдүү жарыялансын',
+    ru: 'Опубликовать тур на сайте',
+    tr: 'Tur sitede aktif yayınlansın',
+  },
+]
+
+// Build fast normalized lookup tables
+const NORM_LOOKUP = new Map()
+
+function normKey(s) {
+  if (!s) return ''
+  return String(s).trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+ADMIN_DOM_MAP.forEach((item) => {
+  const kKy = normKey(item.ky)
+  const kRu = normKey(item.ru)
+  const kTr = normKey(item.tr)
+  if (kKy) NORM_LOOKUP.set(kKy, item)
+  if (kRu) NORM_LOOKUP.set(kRu, item)
+  if (kTr) NORM_LOOKUP.set(kTr, item)
+})
+
+const AdminLanguageContext = createContext({
+  adminLang: 'ky',
+  setAdminLang: () => {},
+  t: (key, fallback = '') => fallback || key,
+  languages: ADMIN_LANGUAGES,
+})
+
+export function AdminLanguageProvider({ children }) {
+  const [adminLang, setAdminLangState] = useState(() => {
+    try {
+      const stored = localStorage.getItem('elaman_admin_lang')
+      if (stored && (stored === 'ky' || stored === 'ru' || stored === 'tr')) {
+        return stored
+      }
+      const siteStored = localStorage.getItem('elaman_lang')
+      if (siteStored && (siteStored === 'ky' || siteStored === 'ru' || siteStored === 'tr')) {
+        return siteStored
+      }
+    } catch (_) {}
+    return 'ky'
+  })
+
+  function setAdminLang(code) {
+    if (code !== 'ky' && code !== 'ru' && code !== 'tr') return
+    setAdminLangState(code)
+    try {
+      localStorage.setItem('elaman_admin_lang', code)
+      window.dispatchEvent(new CustomEvent('admin-lang-changed', { detail: { lang: code } }))
+    } catch (_) {}
+  }
+
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (e.key === 'elaman_admin_lang' && e.newValue) {
+        if (['ky', 'ru', 'tr'].includes(e.newValue)) {
+          setAdminLangState(e.newValue)
+        }
+      }
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
+  // Automatic DOM Translator for Admin UI Chrome
+  const isTranslatingRef = useRef(false)
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+
+    function translateDomTree() {
+      if (isTranslatingRef.current) return
+      isTranslatingRef.current = true
+
+      try {
+        const root = document.getElementById('root') || document.body
+        if (!root) return
+
+        // In Kyrgyz (default admin language), React components render native text directly.
+        // We only restore any previously translated nodes if returning from RU/TR, and then exit.
+        if (adminLang === 'ky') {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null)
+          while (walker.nextNode()) {
+            const node = walker.currentNode
+            if (node._origAdminText !== undefined && node._adminTranslated) {
+              node.nodeValue = node._origAdminText
+              node._adminTranslated = false
+            }
+          }
+          root.querySelectorAll('select option').forEach((opt) => {
+            if (opt._origAdminText !== undefined && opt._adminTranslated) {
+              opt.textContent = opt._origAdminText
+              opt._adminTranslated = false
+            }
+          })
+          root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+            if (el._origAdminPlaceholder !== undefined && el._adminTranslated) {
+              el.setAttribute('placeholder', el._origAdminPlaceholder)
+              el._adminTranslated = false
+            }
+          })
+          root.querySelectorAll('[title]').forEach((el) => {
+            if (el._origAdminTitle !== undefined && el._adminTranslated) {
+              el.setAttribute('title', el._origAdminTitle)
+              el._adminTranslated = false
+            }
+          })
+          return
+        }
+
+        // 1. Text Nodes Walker (for Russian and Turkish)
+        const walker = document.createTreeWalker(
+          root,
+          NodeFilter.SHOW_TEXT,
+          {
+            acceptNode(node) {
+              const p = node.parentElement
+              if (!p) return NodeFilter.FILTER_REJECT
+              const tag = p.tagName
+              if (
+                tag === 'SCRIPT' ||
+                tag === 'STYLE' ||
+                tag === 'NOSCRIPT' ||
+                tag === 'CODE' ||
+                tag === 'PRE' ||
+                tag === 'TEXTAREA'
+              ) {
+                return NodeFilter.FILTER_REJECT
+              }
+              // Skip user data inputs or excluded sections
+              if (p.closest('[data-no-i18n]') || p.closest('.lang-selector-exclude')) {
+                return NodeFilter.FILTER_REJECT
+              }
+              if (!node.nodeValue || !node.nodeValue.trim()) {
+                return NodeFilter.FILTER_REJECT
+              }
+              return NodeFilter.FILTER_ACCEPT
+            },
+          }
+        )
+
+        const textNodes = []
+        while (walker.nextNode()) {
+          textNodes.push(walker.currentNode)
+        }
+
+        for (const node of textNodes) {
+          const currentVal = node.nodeValue || ''
+          const trimmedVal = currentVal.trim()
+
+          // Do NOT touch pure numbers, counts in parentheses, e.g. "(3)", "0", "$1,200"
+          if (/^\s*\(?\s*[\d,.]+\s*\)?\s*$/.test(trimmedVal)) {
+            continue
+          }
+
+          if (node._origAdminText === undefined) {
+            node._origAdminText = currentVal
+          }
+
+          const raw = node._origAdminText
+          const trimmed = raw.trim()
+          if (!trimmed) continue
+
+          // 1. Handle regex for "Ирети: #X"
+          const sortOrderMatch = trimmedVal.match(/^Ирети:\s*#(\d+)$/i) || trimmed.match(/^Ирети:\s*#(\d+)$/i)
+          if (sortOrderMatch) {
+            const num = sortOrderMatch[1]
+            let trText = `Ирети: #${num}`
+            if (adminLang === 'ru') trText = `Порядок: #${num}`
+            if (adminLang === 'tr') trText = `Sıra: #${num}`
+            if (node.nodeValue !== trText) {
+              node.nodeValue = trText
+              node._adminTranslated = true
+            }
+            continue
+          }
+
+          // 2. Handle regex for "X фото"
+          const photoMatch = trimmedVal.match(/^(\d+)\s+фото$/i) || trimmed.match(/^(\d+)\s+фото$/i)
+          if (photoMatch) {
+            const count = photoMatch[1]
+            let trText = `${count} фото`
+            if (adminLang === 'tr') trText = `${count} fotoğraf`
+            if (node.nodeValue !== trText) {
+              node.nodeValue = trText
+              node._adminTranslated = true
+            }
+            continue
+          }
+
+          // 7. Handle regex for "{N} күн"
+          const daysMatch = trimmedVal.match(/^([0-9]+)\s+күн$/i) || trimmed.match(/^([0-9]+)\s+күн$/i)
+          if (daysMatch) {
+            const days = daysMatch[1]
+            let trText = `${days} күн`
+            if (adminLang === 'ru') trText = `${days} дн.`
+            if (adminLang === 'tr') trText = `${days} gün`
+            if (node.nodeValue !== trText) {
+              node.nodeValue = trText
+              node._adminTranslated = true
+            }
+            continue
+          }
+
+          // 8. Handle regex for "{N} брондоо ({M} турист)"
+          const bookTurMatch = trimmedVal.match(/^(?:·\s*📦\s*)?([0-9]+)\s+брондоо\s*\(([0-9]+)\s+турист\)$/i) || trimmed.match(/^(?:·\s*📦\s*)?([0-9]+)\s+брондоо\s*\(([0-9]+)\s+турист\)$/i)
+          if (bookTurMatch) {
+            const b = bookTurMatch[1]
+            const tC = bookTurMatch[2]
+            let trText = `· 📦 ${b} брондоо (${tC} турист)`
+            if (adminLang === 'ru') trText = `· 📦 ${b} бронир. (${tC} туристов)`
+            if (adminLang === 'tr') trText = `· 📦 ${b} rezervasyon (${tC} turist)`
+            if (node.nodeValue !== trText) {
+              node.nodeValue = trText
+              node._adminTranslated = true
+            }
+            continue
+          }
+
+          // 9. Handle regex for "Үнөмдөө: {amount}"
+          const savingMatch = trimmedVal.match(/^Үнөмдөө:\s*(.+)$/i) || trimmed.match(/^Үнөмдөө:\s*(.+)$/i)
+          if (savingMatch) {
+            const amt = savingMatch[1]
+            let trText = `Үнөмдөө: ${amt}`
+            if (adminLang === 'ru') trText = `Экономия: ${amt}`
+            if (adminLang === 'tr') trText = `Tasarruf: ${amt}`
+            if (node.nodeValue !== trText) {
+              node.nodeValue = trText
+              node._adminTranslated = true
+            }
+            continue
+          }
+
+          // 10. Handle "🏆 Топ #1 Хит сатуу"
+          if (/^🏆\s*Топ\s*#1\s*Хит\s*сатуу$/i.test(trimmedVal) || /^🏆\s*Топ\s*#1\s*Хит\s*сатуу$/i.test(trimmed)) {
+            let trText = '🏆 Топ #1 Хит сатуу'
+            if (adminLang === 'ru') trText = '🏆 Топ #1 Хит продаж'
+            if (adminLang === 'tr') trText = '🏆 #1 En Çok Satan'
+            if (node.nodeValue !== trText) {
+              node.nodeValue = trText
+              node._adminTranslated = true
+            }
+            continue
+          }
+
+          // 11. Handle "🔥 Топ #{rank}"
+          const rankMatch = trimmedVal.match(/^🔥\s*Топ\s*#([0-9]+)$/i) || trimmed.match(/^🔥\s*Топ\s*#([0-9]+)$/i)
+          if (rankMatch) {
+            const rank = rankMatch[1]
+            let trText = `🔥 Топ #${rank}`
+            if (adminLang === 'ru') trText = `🔥 Топ #${rank}`
+            if (adminLang === 'tr') trText = `🔥 Çok Satan #${rank}`
+            if (node.nodeValue !== trText) {
+              node.nodeValue = trText
+              node._adminTranslated = true
+            }
+            continue
+          }
+
+          const entry = NORM_LOOKUP.get(normKey(trimmed))
+          if (entry) {
+            const target = entry[adminLang] || entry.ky || raw
+            const leading = raw.match(/^\s*/)[0]
+            const trailing = raw.match(/\s*$/)[0]
+            const nextVal = leading + target + trailing
+            if (node.nodeValue !== nextVal) {
+              node.nodeValue = nextVal
+              node._adminTranslated = true
+            }
+          }
+        }
+
+        // 2. Select Options
+        root.querySelectorAll('select option').forEach((opt) => {
+          const text = opt.textContent || ''
+          if (opt._origAdminText === undefined) {
+            opt._origAdminText = text
+          }
+          const raw = opt._origAdminText
+          const entry = NORM_LOOKUP.get(normKey(raw))
+          if (entry) {
+            const target = entry[adminLang] || entry.ky || raw
+            if (opt.textContent !== target) {
+              opt.textContent = target
+              opt._adminTranslated = true
+            }
+          }
+        })
+
+        // 3. Input & Textarea Placeholders
+        root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+          const ph = el.getAttribute('placeholder') || ''
+          if (el._origAdminPlaceholder === undefined) {
+            el._origAdminPlaceholder = ph
+          }
+          const raw = el._origAdminPlaceholder
+          const entry = NORM_LOOKUP.get(normKey(raw))
+          if (entry) {
+            const target = entry[adminLang] || entry.ky || raw
+            if (el.getAttribute('placeholder') !== target) {
+              el.setAttribute('placeholder', target)
+              el._adminTranslated = true
+            }
+          }
+        })
+
+        // 4. Buttons and Links [title]
+        root.querySelectorAll('[title]').forEach((el) => {
+          const tVal = el.getAttribute('title') || ''
+          if (el._origAdminTitle === undefined) {
+            el._origAdminTitle = tVal
+          }
+          const raw = el._origAdminTitle
+          const entry = NORM_LOOKUP.get(normKey(raw))
+          if (entry) {
+            const target = entry[adminLang] || entry.ky || raw
+            if (el.getAttribute('title') !== target) {
+              el.setAttribute('title', target)
+              el._adminTranslated = true
+            }
+          }
+        })
+      } finally {
+        isTranslatingRef.current = false
+      }
+    }
+
+    // Run immediately
+    translateDomTree()
+
+    // Mutation Observer with debounce
+    let timeoutId = null
+    const observer = new MutationObserver(() => {
+      if (timeoutId) clearTimeout(timeoutId)
+      timeoutId = setTimeout(translateDomTree, 40)
+    })
+
+    const root = document.getElementById('root') || document.body
+    if (root) {
+      observer.observe(root, { childList: true, subtree: true })
+    }
+
+    return () => {
+      observer.disconnect()
+      if (timeoutId) clearTimeout(timeoutId)
+    }
+  }, [adminLang])
+
+  function t(key, fallback = '') {
+    const dict = ADMIN_DICTIONARY[adminLang] || ADMIN_DICTIONARY.ky
+    if (dict && dict[key] !== undefined) {
+      return dict[key]
+    }
+    const defaultDict = ADMIN_DICTIONARY.ky
+    if (defaultDict && defaultDict[key] !== undefined) {
+      return defaultDict[key]
+    }
+    return fallback || key
+  }
+
+  return (
+    <AdminLanguageContext.Provider
+      value={{
+        adminLang,
+        setAdminLang,
+        t,
+        languages: ADMIN_LANGUAGES,
+      }}
+    >
+      {children}
+    </AdminLanguageContext.Provider>
+  )
+}
+
+export function useAdminLang() {
+  return useContext(AdminLanguageContext)
+}

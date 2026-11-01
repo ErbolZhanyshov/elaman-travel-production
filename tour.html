@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">Tour Details — Elaman Travel</title>
+  <meta name="description"
+    content="Explore detailed tour itinerary, day-by-day programme, inclusions, price, and route with Elaman Travel." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Leaflet Map CSS & JS (for Tour Route Roadmap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <!-- Browser Tab Favicon (Elaman Travel Logo) -->
+  <link rel="icon" id="siteFavicon" type="image/png" href="favicon.png" />
+  <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
+
+  <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="shared-logo.js?v=7.0"></script>
+  <style>
+    .booking-cta-card {
+      background: #ffffff !important;
+      border-radius: 28px !important;
+      padding: 38px 42px !important;
+      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+      color: #111827 !important;
+      width: 100% !important;
+      max-width: 620px !important;
+      margin-left: auto !important;
+      box-sizing: border-box !important;
+    }
+
+    .quote-card-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif !important;
+      font-size: 26px !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      letter-spacing: -0.02em !important;
+      margin: 0 0 8px 0 !important;
+      line-height: 1.25 !important;
+    }
+
+    .quote-card-subtitle {
+      font-size: 14px !important;
+      line-height: 1.5 !important;
+      color: #64748b !important;
+      margin: 0 0 24px 0 !important;
+    }
+
+    .tour-book-form {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+    }
+
+    .quote-form-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 18px 20px !important;
+      margin-bottom: 24px !important;
+    }
+
+    .quote-field-group {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+
+    .quote-field-group label {
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      letter-spacing: -0.01em !important;
+      margin: 0 !important;
+      display: block !important;
+    }
+
+    .quote-field-group input,
+    .quote-field-group textarea {
+      box-sizing: border-box !important;
+      width: 100% !important;
+      padding: 13px 16px !important;
+      border: 1.5px solid #E2E8F0 !important;
+      border-radius: 12px !important;
+      font-family: inherit !important;
+      font-size: 14px !important;
+      color: #0f172a !important;
+      background: #ffffff !important;
+      outline: none !important;
+      transition: all 0.2s ease !important;
+    }
+
+    .quote-field-group textarea {
+      min-height: 52px !important;
+      height: 52px !important;
+      resize: vertical !important;
+    }
+
+    .quote-field-group input::placeholder,
+    .quote-field-group textarea::placeholder {
+      color: #94a3b8 !important;
+    }
+
+    .quote-field-group input:focus,
+    .quote-field-group textarea:focus {
+      border-color: #0f172a !important;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    .btn-submit-quote {
+      width: 100% !important;
+      background: #0f172a !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      font-size: 15px !important;
+      padding: 16px 24px !important;
+      border-radius: 14px !important;
+      border: none !important;
+      cursor: pointer !important;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16) !important;
+      letter-spacing: -0.01em !important;
+    }
+
+    .btn-submit-quote:hover {
+      background: #000000 !important;
+      transform: translateY(-1px) !important;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24) !important;
+    }
+
+    @media (max-width: 640px) {
+      .booking-cta-card {
+        padding: 26px 20px !important;
+        border-radius: 20px !important;
+      }
+
+      .quote-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+      }
+
+      .quote-card-title {
+        font-size: 22px !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="tour-page-body">
+
+  <!-- ══════════════════════════════════════════
+       1. NAVBAR
+  ══════════════════════════════════════════ -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <a href="index.html" class="navbar__logo">
+        <span class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="14" y="2" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="2" y="14" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="14" y="14" width="8" height="8" rx="2" fill="#111827" />
+          </svg>
+        </span>
+        <span class="logo-text">Elaman Travel</span>
+      </a>
+
+      <nav class="navbar__nav" id="navLinks">
+        <a href="index.html" class="navbar__link">Home</a>
+        <div class="navbar__dropdown" id="toursDropdown">
+          <button type="button" class="navbar__link dropdown-toggle active" id="toursDropdownBtn" aria-haspopup="true"
+            aria-expanded="false">
+            <span>Tours</span>
+            <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">All Tours</span>
+                <span class="dropdown-item-desc">Browse group &amp; private expeditions</span>
+              </div>
+            </a>
+            <a href="group-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Group Tours</span>
+                <span class="dropdown-item-desc">Fixed departures &amp; small groups</span>
+              </div>
+            </a>
+            <a href="private-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Private Tours</span>
+                <span class="dropdown-item-desc">100% custom &amp; flexible pacing</span>
+              </div>
+            </a>
+            <a href="dream-tour.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Dream Tour</span>
+                <span class="dropdown-item-desc">Interactive itinerary builder</span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <a href="destinations.html" class="navbar__link">Destinations</a>
+        <a href="attractions.html" class="navbar__link">Attractions</a>
+        <a href="index.html#contact" class="navbar__link">Contact</a>
+      </nav>
+
+      <div class="navbar__right">
+        <!-- Language Dropdown (Compact Pill) -->
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="lang-dropdown__btn" id="langDropdownBtn" aria-label="Select Language">
+            <span class="lang-flag" id="langCurrentFlag">🇬🇧</span>
+            <span class="lang-code" id="langCurrentCode">EN</span>
+            <svg class="lang-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="lang-dropdown__menu" id="langDropdownMenu">
+            <button type="button" class="lang-dropdown__item active" data-lang="en">
+              <span class="lang-flag">🇬🇧</span>
+              <span class="lang-name">English</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ru">
+              <span class="lang-flag">🇷🇺</span>
+              <span class="lang-name">Русский</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ky">
+              <span class="lang-flag">🇰🇬</span>
+              <span class="lang-name">Кыргызча</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="tr">
+              <span class="lang-flag">🇹🇷</span>
+              <span class="lang-name">Türkçe</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="openBookingModal()" class="navbar__cta">Book This Tour</button>
+        <button class="navbar__burger" id="burger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       2. BREADCRUMBS
+  ══════════════════════════════════════════ -->
+  <div class="breadcrumbs-bar">
+    <div class="container">
+      <nav class="breadcrumbs">
+        <a href="index.html">Home</a>
+        <span class="sep">›</span>
+        <a href="group-tours.html">Group Tours</a>
+        <span class="sep">›</span>
+        <span class="current" id="breadcrumbTourName">Tour Details</span>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <!-- ══════════════════════════════════════════
+         3. HERO TOUR BANNER (Nomads Area / 57 Style)
+    ══════════════════════════════════════════ -->
+    <section class="tour-hero-section">
+      <div class="container">
+        <div class="tour-hero-card">
+          <img id="tourHeroImg" src="" alt="Tour Image" class="tour-hero-card__bg" />
+          <div class="tour-hero-card__overlay"></div>
+
+          <div class="tour-hero-card__content">
+            <div class="tour-hero-badges-top">
+              <span class="pill-badge pill-badge--glass" id="tourTypeBadge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                Group Tour
+              </span>
+              <span class="pill-badge pill-badge--yellow" id="tourCategoryBadge">Kyrgyzstan</span>
+              <span class="pill-badge pill-badge--discount" id="tourDiscountBadge">🔥 15% OFF</span>
+            </div>
+
+            <!-- Hero Discount Banner (Instantly visible on first view) -->
+            <div class="tour-hero-discount-alert" id="tourHeroDiscountAlert">
+              <span class="discount-alert-badge">🔥 Special offer</span>
+              <span class="discount-alert-text" id="tourHeroDiscountAlertText">Active promotion! Save <strong
+                  id="tourHeroDiscountSaveText">150 USD</strong> per person.</span>
+            </div>
+
+            <div class="tour-hero-main">
+              <div class="tour-hero-title-box">
+                <h1 class="tour-hero-title" id="tourTitle">Loading Tour...</h1>
+
+                <!-- Hero Price & Discount Row -->
+                <div class="tour-hero-pricing" id="tourHeroPricing">
+                  <div class="hero-pricing-box">
+                    <div class="hero-pricing-sub">Price per person</div>
+                    <div class="hero-pricing-row">
+                      <del class="hero-old-price" id="heroOldPrice">1,000 USD</del>
+                      <strong class="hero-new-price" id="heroNewPrice">850</strong>
+                      <span class="hero-currency" id="heroCurrency">USD</span>
+                      <span class="hero-discount-tag" id="heroDiscountTag">🔥 15% OFF</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tour-hero-actions">
+                  <button type="button" onclick="openBookingModal()" class="btn-hero-book">Book Now</button>
+                  <button class="btn-hero-wa" onclick="openWhatsAppTour()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.888 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
+                    WhatsApp Chat
+                  </button>
+                </div>
+              </div>
+
+              <!-- Key Meta Pills (Right Side) -->
+              <div class="tour-hero-meta-pills">
+                <span class="meta-pill">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                  </svg>
+                  <span id="tourDifficulty">Easy</span>
+                </span>
+                <span class="meta-pill">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span id="tourDurationPill">2 days</span>
+                </span>
+                <span class="meta-pill">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                  </svg>
+                  <span id="tourSeason">Warm / Summer</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         4. TOUR OVERVIEW & 4 STAT BOXES
+    ══════════════════════════════════════════ -->
+    <section class="tour-overview-section">
+      <div class="container">
+        <div class="overview-grid">
+          <div class="overview-left">
+            <h2 class="section-heading-sm" id="welcomeHeading">Welcome to the Tour!</h2>
+            <p class="overview-description" id="tourFullDesc">
+              Loading detailed overview...
+            </p>
+
+            <!-- 4 Stat Boxes (Duration, Group, Difficulty, Season) -->
+            <div class="stats-boxes-grid">
+              <div class="stat-box">
+                <span class="stat-box__label">Duration</span>
+                <strong class="stat-box__val" id="statDuration">2 days</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-box__label">Group Size</span>
+                <strong class="stat-box__val" id="statGroup">Up to 10</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-box__label">Difficulty</span>
+                <strong class="stat-box__val" id="statDifficulty">Easy</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-box__label">Season</span>
+                <strong class="stat-box__val" id="statSeason">May – Oct</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="overview-right">
+            <div class="overview-image-card">
+              <img id="tourOverviewImg" src="" alt="Overview scenery" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         5. TOUR PROGRAMME (Accordion by Day - Exactly like Nomads Area 57)
+    ══════════════════════════════════════════ -->
+    <section class="programme-section" id="programme">
+      <div class="container">
+        <div class="programme-header">
+          <div class="slanted-badge-wrap">
+            <span class="slanted-badge">Itinerary</span>
+          </div>
+          <h2 class="dest-headline">Tour Programme</h2>
+          <p class="section-subtext">Click on each day to reveal the full plan, activities, and photos.</p>
+        </div>
+
+        <div class="days-accordion" id="daysAccordionContainer">
+          <!-- Dynamically populated via JS with day accordions -->
+        </div>
+      </div>
+    </section>
+
+    <!-- RELATED TOURS: real tours loaded from the backend -->
+    <section class="places-section related-tours-section" id="relatedToursSection">
+      <div class="container">
+        <div class="dest-section-top">
+          <div>
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Explore More</span>
+            </div>
+            <h2 class="dest-headline">You May Also Like</h2>
+          </div>
+          <p class="places-subtext">Discover other available tours from our catalogue.</p>
+        </div>
+        <div class="places-grid" id="relatedToursGrid">
+          <p class="places-subtext">Loading tours…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         6.5 TOUR ROUTE (Interactive Roadmap Section - Matching NomadsArea)
+    ══════════════════════════════════════════ -->
+    <section class="tour-route-section" id="tour-route">
+      <div class="container">
+        <div class="dest-section-top">
+          <div>
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Roadmap</span>
+            </div>
+            <h2 class="dest-headline">Tour Route</h2>
+          </div>
+          <p class="places-subtext" id="routeSubtext">Interactive expedition roadmap & journey milestones</p>
+        </div>
+
+        <div class="tour-route-card">
+          <!-- Leaflet Interactive Map -->
+          <div id="tourRouteMap" class="tour-route-map"></div>
+
+          <!-- Bottom Waypoints Chips Bar -->
+          <div class="tour-route-footer" id="routeWaypointsBar">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         7. PRICE, INCLUDED & NOT INCLUDED (Nomads Area Split Layout)
+    ══════════════════════════════════════════ -->
+    <section class="inclusions-section">
+      <div class="container">
+        <div class="inclusions-grid">
+          <!-- Left Price Card -->
+          <div class="price-feature-card">
+            <div class="price-feature-tag-row">
+              <span class="price-tag-sub" id="priceTagSub">Price from</span>
+              <span class="price-discount-badge" id="priceDiscountBadge" style="display: none;">🔥 20% OFF</span>
+            </div>
+
+            <!-- Old price crossed out for discounts -->
+            <div class="price-old-wrap" id="priceOldWrap" style="display: none;">
+              <span class="price-old-label">Regular price:</span>
+              <del class="price-old-amount" id="priceOldAmount">840 USD</del>
+            </div>
+
+            <div class="price-feature-amount">
+              <strong id="priceAmount">450</strong>
+              <span class="currency" id="priceCurrency">USD</span>
+            </div>
+
+            <div class="price-private-tier-note" id="pricePrivateTierNote"
+              style="display: none; font-size: 11.5px; color: #64748b; margin-top: 4px; font-weight: 500;">
+              <span>Duo (2 pers):</span> <strong id="pricePrivateDuo">450 USD</strong> <span>/ pers · Solo:</span> <strong
+                id="pricePrivateSolo">650 USD</strong>
+            </div>
+
+            <div class="price-saving-note" id="priceSavingNote" style="display: none;">
+              <span>🎉 You save <strong id="priceSavingAmount">168 USD</strong></span>
+            </div>
+
+            <span class="per-person" id="pricePerPersonText">per person / all inclusive</span>
+
+            <button type="button" onclick="openBookingModal()" class="btn-book-feature">Book Now</button>
+          </div>
+
+          <!-- Right Included & Not Included -->
+          <div class="inclusions-details-card">
+            <div class="inclusions-col">
+              <h3 class="inclusions-heading inclusions-heading--included">
+                <span class="dot-status dot-status--green"></span>
+                Included in Price
+              </h3>
+              <ul class="inclusions-list" id="includedList">
+                <!-- Injected via JS -->
+              </ul>
+            </div>
+
+            <div class="inclusions-col">
+              <h3 class="inclusions-heading inclusions-heading--excluded">
+                <span class="dot-status dot-status--red"></span>
+                Not Included
+              </h3>
+              <ul class="inclusions-list" id="notIncludedList">
+                <!-- Injected via JS -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         8. EXTRA SERVICES (Matching Nomads Area)
+    ══════════════════════════════════════════ -->
+    <section class="extra-services-section" id="extra-services">
+      <div class="container">
+        <div class="dest-section-top">
+          <div>
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Add-Ons</span>
+            </div>
+            <h2 class="dest-headline">Extra Services</h2>
+          </div>
+          <p class="places-subtext">Review features before checkout or add them directly to your booking</p>
+        </div>
+
+        <div class="extra-services-grid" id="tourExtraServicesGrid">
+          <!-- Services are loaded from the admin-managed tour details API. -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         9. FAQ ACCORDION (Nomads Area Style)
+    ══════════════════════════════════════════ -->
+    <section class="faq-section">
+      <div class="container">
+        <div class="text-center" style="margin-bottom: 40px;">
+          <div class="slanted-badge-wrap">
+            <span class="slanted-badge">Need to Know</span>
+          </div>
+          <h2 class="dest-headline">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-accordion-box">
+          <div class="faq-item">
+            <button class="faq-trigger" onclick="toggleFaq(this)">
+              <span>What is included in the package price?</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <p>The price includes: comfortable 4x4 or Mercedes Sprinter transport, professional English-speaking
+                guide, accommodation in boutique hotels/traditional heated yurts, meals (3 times daily), park entry
+                permits, and drinking water.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" onclick="toggleFaq(this)">
+              <span>When is the best season for this tour?</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <p>The optimal season runs from May through late September. Summer months (June to August) offer the
+                warmest swimming temperatures in lakes and ideal weather for high-altitude passes.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" onclick="toggleFaq(this)">
+              <span>Can I join with children or as a solo traveler?</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <p>Yes! Solo travelers are warmly welcomed and paired with fellow adventurers or provided a private
+                room/yurt. Most itineraries are suitable for children aged 6 and older.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" onclick="toggleFaq(this)">
+              <span>How does booking and payment work?</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <p>You can reserve with a 20% advance deposit via credit card, wire transfer, or cash upon arrival. The
+                remaining balance is paid before the tour starts. Free cancellation is available up to 14 days before
+                departure.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         9. HAVE QUESTIONS? (Traveli Signature Luxury Split)
+    ══════════════════════════════════════════ -->
+    <section class="have-questions-section" id="booking-section">
+      <div class="container">
+        <div class="have-questions-grid">
+          <!-- Left: Dark Luxury Support Panel -->
+          <div class="hq-info-box">
+            <div>
+              <div class="slanted-badge-wrap">
+                <span class="slanted-badge slanted-badge--white">7/24 Seyahat Desteği</span>
+              </div>
+              <h2 class="hq-title">
+                Bu gezilecek yerleri<br />
+                tek bir turda<br />
+                birleştirmek ister misiniz?
+              </h2>
+              <p class="hq-info-sub">
+                Seyahat tasarımcılarımız bu öne çıkan yerlerden herhangi birini konforlu ulaşım ve yerel uzman rehberlerle kusursuz bir grup veya özel rotada birleştirebilir.
+              </p>
+
+              <div class="hq-whatsapp-card">
+                <div class="hq-wa-text">
+                  <h4>Anında WhatsApp Yardımı</h4>
+                  <p>+996 700 123 456</p>
+                </div>
+                <a href="https://wa.me/996700123456" target="_blank" rel="noopener noreferrer" class="btn-hq-write" onclick="if(typeof openWhatsAppTour==='function'){openWhatsAppTour();return false;}">
+                  <span>Şimdi Yazın</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="hq-contacts-list">
+              <h4>Doğrudan iletişim</h4>
+              <ul>
+                <li>
+                  <a href="tel:+996700123456">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    +996 700 123 456
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:info@elaman_travel_kg">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    info@elaman_travel_kg
+                  </a>
+                </li>
+                <li>
+                  <span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Bişkek, Kırgızistan / Orta Asya
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right: Clean White Consultation Card -->
+          <div class="hq-form-card">
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Hızlı Talep</span>
+            </div>
+            <h3 class="hq-form-title">Özel Rota Sorgusu</h3>
+            <p class="hq-form-desc">
+              Hangi yerleri görmeyi hayal ettiğinizi bize söyleyin. Sürüş süreleri ve fiyatlandırma ile optimize edilmiş bir rota programı hazırlayalım.
+            </p>
+
+            <form class="hq-form" id="tourInquiryForm">
+              <div class="hq-form-grid">
+                <div class="hq-form-group">
+                  <label for="elamanFullName">Adınız Soyadınız <span class="req">*</span></label>
+                  <input type="text" id="elamanFullName" name="full_name" class="hq-input" placeholder="Adınız Soyadınız" required />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="elamanEmail">E-posta Adresi <span class="req">*</span></label>
+                  <input type="email" id="elamanEmail" name="email" class="hq-input" placeholder="you@example.com" autocomplete="email" required maxlength="254" />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="elamanPhone">Telefon / WhatsApp <span class="req">*</span></label>
+                  <input type="tel" id="elamanPhone" name="phone" class="hq-input" placeholder="+996 ..." required />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="elamanMessage">Mesaj (isteğe bağlı)</label>
+                  <textarea id="elamanMessage" name="message" class="hq-textarea" placeholder="Planlarınızdan veya sorularınızdan bahsedin..."></textarea>
+                </div>
+              </div>
+
+              <div class="hq-form-trust">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>100% Free consultation · No spam · Instant reply on WhatsApp</span>
+              </div>
+
+              <div id="bookingSuccessMsg" class="form-success-banner" style="display: none; margin-top: 12px; color: #059669; font-weight: 600; font-size: 13px;">
+                ✓ Talebiniz başarıyla alındı! 15 dakika içinde sizinle iletişime geçeceğiz.
+              </div>
+
+              <button type="submit" class="btn-hq-submit" id="elamanMessageSubmit">
+                <span>Gezilecek Yerler Talebini Gönder</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    </section>
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       10. FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="navbar__logo">
+          <span class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="8" height="8" rx="2" fill="#111827" />
+              <rect x="14" y="2" width="8" height="8" rx="2" fill="#111827" />
+              <rect x="2" y="14" width="8" height="8" rx="2" fill="#111827" />
+              <rect x="14" y="14" width="8" height="8" rx="2" fill="#111827" />
+            </svg>
+          </span>
+          <span class="logo-text">Elaman Travel</span>
+        </a>
+        <p class="brand-desc">
+          Crafting unforgettable journeys for curious travelers worldwide. Verified operators, transparent billing, and
+          24/7 dedicated support.
+        </p>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Explore</h5>
+        <a href="group-tours.html">Group Tours</a>
+        <a href="private-tours.html">Private Tours</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="attractions.html">Attractions</a>
+        <a href="dream-tour.html">✨ Dream Tour</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Navigation</h5>
+        <a href="index.html">Home</a>
+        <a href="group-tours.html">All Group Tours</a>
+        <a href="private-tours.html">Private Tours</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="index.html#contact">Contact</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Contact</h5>
+        <p id="footerPhone">+996 700 123 456</p>
+        <p id="footerEmail">info@elaman_travel_kg</p>
+        <p id="footerAddress">Бишкек шаары, Чүй проспектиси 124</p>
+        <p id="footerHours">Дүйшөмбү - Ишемби: 09:00 - 19:00</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© 2026 Elaman Travel. All rights reserved. Made by <strong>Zero Digital</strong>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════
+       11. BOOKING MODAL (Nomads Area 51 Style)
+  ══════════════════════════════════════════ -->
+  <div class="bm-overlay" id="bookingModalOverlay" onclick="handleModalBackdropClick(event)" aria-hidden="true">
+    <div class="bm-modal" id="bookingModalDialog" role="dialog" aria-modal="true" aria-labelledby="bmModalTitle">
+
+      <!-- Close Button -->
+      <button type="button" class="bm-close-btn" onclick="closeBookingModal()" aria-label="Close modal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Modal Header -->
+      <div class="bm-header">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge" id="bmSlantedBadge">Group Reservation</span>
+        </div>
+        <h2 class="bm-title" id="bmModalTitle">Book Group Tour: <span class="bm-tour-highlight"
+            id="bmTourHighlight">"Oriental bazaars of Uzbekistan"</span></h2>
+        <p class="bm-subtitle" id="bmModalSubtitle">
+          After receiving your request, we will contact you to confirm the details. Your spot will be confirmed after a
+          30% deposit is made.
+        </p>
+      </div>
+
+      <!-- Main Form -->
+      <form id="bookingModalForm" onsubmit="handleModalSubmit(event)">
+
+        <!-- Row 1: Tour Date & Number of people -->
+        <div class="bm-grid-2">
+          <!-- Tour Date -->
+          <div class="bm-field-group">
+            <label class="bm-label" for="bmTourDate" id="bmDateLabel">Tour date</label>
+            <div class="bm-select-wrap" id="bmSelectWrap">
+              <select id="bmTourDate" required onchange="calculateModalTotal()">
+                <option value="" disabled selected>Select tour dates</option>
+              </select>
+              <svg class="bm-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <!-- Flexible date picker for Private Custom Tours -->
+            <input type="date" id="bmFlexibleDate" class="bm-input" style="display:none;"
+              onchange="calculateModalTotal()" />
+          </div>
+
+          <!-- Number of people -->
+          <div class="bm-field-group">
+            <label class="bm-label">Number of people</label>
+            <div class="bm-people-subgrid">
+              <div class="bm-subfield">
+                <span class="bm-sublabel">Adults</span>
+                <input type="number" id="bmAdults" min="1" max="25" value="1" oninput="calculateModalTotal()"
+                  required />
+              </div>
+              <div class="bm-subfield">
+                <span class="bm-sublabel">Children</span>
+                <input type="number" id="bmChildren" min="0" max="20" value="0" oninput="calculateModalTotal()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Tier Pricing Banner for Private Tours -->
+        <div id="bmPrivateTierBanner"
+          style="display:none; margin-bottom:18px; padding:12px 16px; background:linear-gradient(135deg, rgba(223, 138, 60, 0.08), rgba(16, 185, 129, 0.08)); border:1px solid rgba(223, 138, 60, 0.25); border-radius:14px;">
+          <div
+            style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; color:#0f172a; flex-wrap:wrap; gap:6px;">
+            <span id="bmTierLabel">🚙 Duo (2 travelers)</span>
+            <span id="bmTierPerPerson" style="color:#df8a3c; font-size:13.5px; font-weight:800;">$450 / person</span>
+          </div>
+          <div style="font-size:11.5px; color:#64748b; margin-top:4px;" id="bmTierSubtext">
+            💡 Tip: Groups of 4+ save 25% per person! Includes private 4x4 & personal guide.
+          </div>
+        </div>
+
+        <!-- Row 2: Name & Phone number -->
+        <div class="bm-grid-2">
+          <!-- Name -->
+          <div class="bm-field-group">
+            <label class="bm-label" for="bmName">Name <span class="req">*</span></label>
+            <input type="text" id="bmName" class="bm-input" placeholder="Enter your full name" required />
+          </div>
+
+          <!-- Phone number -->
+          <div class="bm-field-group">
+            <label class="bm-label" for="bmPhone">Phone number <span class="req">*</span></label>
+            <input type="tel" id="bmPhone" class="bm-input" placeholder="+X XXX XXX XX XX" required />
+          </div>
+        </div>
+
+        <!-- Email address -->
+        <div class="bm-field-group">
+          <label class="bm-label" for="bmEmail">Email address <span class="req">*</span></label>
+          <input type="email" id="bmEmail" class="bm-input" placeholder="you@example.com" autocomplete="email"
+            required />
+        </div>
+
+        <!-- Additional Services Section -->
+        <div class="bm-services-section">
+          <div class="bm-services-title">Additional services</div>
+
+          <div class="bm-notice-box">
+            <span class="bm-notice-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </span>
+            <span>Before selecting additional services, please review their features in the Extra Services section on
+              the tour page.</span>
+          </div>
+
+          <div class="bm-services-grid" id="bmServicesGrid">
+            <!-- Services are loaded from the admin-managed tour details API. -->
+          </div>
+        </div>
+
+        <!-- Comments field -->
+        <div class="bm-field-group bm-comments-group">
+          <label class="bm-label" for="bmComments">Any questions or comments?</label>
+          <input type="text" id="bmComments" class="bm-input" placeholder="For example, 1 vegetarian in the group" />
+        </div>
+
+        <!-- Bottom Total & Action Button -->
+        <div class="bm-footer">
+          <div class="bm-total-calc">
+            <span class="bm-total-label">Estimated Total</span>
+            <div class="bm-total-amount" id="bmTotalAmount">$890 USD</div>
+            <span class="bm-deposit-note" id="bmDepositNote">30% deposit required: $267 USD</span>
+            <span class="bm-discount-note" id="bmDiscountNote"
+              style="display: none; font-size: 13px; color: #10b981; font-weight: 700; margin-top: 4px;">🔥 20% discount
+              applied!</span>
+          </div>
+
+          <button type="submit" class="bm-submit-btn" id="bmSubmitBtn">
+            <span>Submit Request</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Success State -->
+        <div class="bm-success-state" id="bmSuccessState" style="display: none;">
+          <div class="bm-success-icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 class="bm-success-title">Booking Request Received!</h3>
+          <p class="bm-success-desc">
+            Thank you! Our tour coordinator will contact you shortly to confirm your departure dates and process the 30%
+            reservation deposit.
+          </p>
+          <div class="bm-success-summary" id="bmSuccessSummary"></div>
+          <div class="bm-success-actions">
+            <button type="button" class="btn-wa-confirm" id="bmWaConfirmBtn" onclick="openWhatsAppConfirmation()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.888 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+              </svg>
+              <span>Confirm on WhatsApp Instantly</span>
+            </button>
+            <button type="button" class="btn-modal-close-done" onclick="closeBookingModal()">Done</button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <script id="elaman-shared-message-form">
+    (function () {
+      const API_BASE = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+      const sourcePage = 'tour.html';
+      const form = document.getElementById('tourInquiryForm') || document.querySelector('.tour-book-form');
+      if (!form) return;
+
+      form.onsubmit = async function (event) {
+        event.preventDefault();
+        const btn = form.querySelector('#elamanMessageSubmit');
+        const feedback = form.querySelector('#bookingSuccessMsg');
+        const nameEl = form.querySelector('#elamanFullName');
+        const emailEl = form.querySelector('#elamanEmail');
+        const phoneEl = form.querySelector('#elamanPhone');
+        const msgEl = form.querySelector('#elamanMessage');
+
+    const payload = {
+      full_name: nameEl ? nameEl.value.trim() : '',
+      email: emailEl ? emailEl.value.trim() : '',
+      phone: phoneEl ? phoneEl.value.trim() : '',
+      message: msgEl ? (msgEl.value.trim() || null) : null,
+      source_page: sourcePage
+    };
+    if (!payload.full_name || !payload.email || !payload.phone) return;
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.origText = btn.textContent;
+      btn.textContent = 'Sending...';
+    }
+    if (feedback) { feedback.style.display = 'none'; }
+    try {
+      const response = await fetch(`${API_BASE}/private-inquiries/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.detail || 'Could not send your message. Please try again.');
+      form.reset();
+      if (feedback) {
+        feedback.style.display = 'block';
+        feedback.textContent = '✓ Thank you! Your request has been sent. We will get back to you within 15 minutes.';
+        feedback.style.color = '#059669';
+      }
+      if (btn) btn.textContent = '✓ Sent';
+    } catch (error) {
+      if (feedback) {
+        feedback.style.display = 'block';
+        feedback.textContent = error.message || 'Could not send your message. Please try again.';
+        feedback.style.color = '#b91c1c';
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.origText || 'Submit Request';
+      }
+    }
+  };
+})();
+</script>
+<script src="shared-inquiry.js?v=4.0"></script>
+<script src="translations.js?v=40.0"></script>
+  <script src="tour.js?v=29.0"></script>
+</body>
+
+</html>

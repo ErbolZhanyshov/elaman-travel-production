@@ -1,0 +1,466 @@
+from __future__ import annotations
+
+import json
+import re
+import ssl
+import urllib.parse
+import urllib.request
+from typing import Dict, List, Optional
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from database import get_db
+from models.setting import SiteSetting
+from security import require_admin
+
+router = APIRouter(prefix="/translations", tags=["Translations"])
+
+CUSTOM_TRANSLATIONS_KEY = "custom_translations"
+
+# ============================================================================
+# CENTRAL ASIA TOURISM GLOSSARY (Prevents mistranslation of proper nouns/terms)
+# Each entry maps canonical terms across EN, RU, KY, TR
+# ============================================================================
+TOURISM_GLOSSARY = [
+    {
+        "en": "Issyk-Kul",
+        "ru": "Иссык-Куль",
+        "ky": "Ысык-Көл",
+        "tr": "Issık Göl",
+        "variants": ["ысык-көл", "ысык көл", "иссык-куль", "иссык куль", "issyk-kul", "issyk kul", "issık göl"],
+    },
+    {
+        "en": "Song-Kul",
+        "ru": "Сон-Куль",
+        "ky": "Соң-Көл",
+        "tr": "Son-Göl",
+        "variants": ["соң-көл", "сон-көл", "сон-куль", "сон куль", "son-kul", "song-kul", "son-göl"],
+    },
+    {
+        "en": "Sary-Chelek",
+        "ru": "Сары-Челек",
+        "ky": "Сары-Челек",
+        "tr": "Sarı-Çelek",
+        "variants": ["сары-челек", "sary-chelek", "sarı-çelek"],
+    },
+    {
+        "en": "Ala-Archa",
+        "ru": "Ала-Арча",
+        "ky": "Ала-Арча",
+        "tr": "Ala-Arça",
+        "variants": ["ала-арча", "ala-archa", "ala-arça"],
+    },
+    {
+        "en": "Jeti-Oguz",
+        "ru": "Джети-Огуз",
+        "ky": "Жети-Өгүз",
+        "tr": "Ceti-Ögüz",
+        "variants": ["жети-өгүз", "джети-огуз", "jeti-oguz", "dzheti-oguz", "ceti-ögüz"],
+    },
+    {
+        "en": "Kel-Suu",
+        "ru": "Кель-Суу",
+        "ky": "Кел-Суу",
+        "tr": "Kel-Suu",
+        "variants": ["кел-суу", "кель-суу", "kel-suu"],
+    },
+    {
+        "en": "Tash-Rabat",
+        "ru": "Таш-Рабат",
+        "ky": "Таш-Рабат",
+        "tr": "Taş-Rabat",
+        "variants": ["таш-рабат", "tash-rabat", "taş-rabat"],
+    },
+    {
+        "en": "Ala-Kul",
+        "ru": "Ала-Куль",
+        "ky": "Ала-Көл",
+        "tr": "Ala-Kul",
+        "variants": ["ала-көл", "ала-куль", "ala-kul"],
+    },
+    {
+        "en": "Altyn-Arashan",
+        "ru": "Алтын-Арашан",
+        "ky": "Алтын-Арашан",
+        "tr": "Altın-Araşan",
+        "variants": ["алтын-арашан", "altyn-arashan", "altın-araşan"],
+    },
+    {
+        "en": "Skazka Canyon",
+        "ru": "Каньон Сказка",
+        "ky": "Жомок (Сказка) каньону",
+        "tr": "Masal (Skazka) Kanyonu",
+        "variants": ["сказка каньону", "каньон сказка", "skazka canyon", "fairytale canyon"],
+    },
+    {
+        "en": "Burana Tower",
+        "ru": "Башня Бурана",
+        "ky": "Бурана мунарасы",
+        "tr": "Burana Kulesi",
+        "variants": ["бурана мунарасы", "башня бурана", "burana tower", "burana kulesi"],
+    },
+    {
+        "en": "Chon-Kemin",
+        "ru": "Чон-Кемин",
+        "ky": "Чоң-Кемин",
+        "tr": "Çon-Kemin",
+        "variants": ["чоң-кемин", "чон-кемин", "chon-kemin", "çon-kemin"],
+    },
+    {
+        "en": "Barskoon",
+        "ru": "Барскоон",
+        "ky": "Барскоон",
+        "tr": "Barskoon",
+        "variants": ["барскоон", "barskoon"],
+    },
+    {
+        "en": "Karakol",
+        "ru": "Каракол",
+        "ky": "Каракол",
+        "tr": "Karakol",
+        "variants": ["каракол", "karakol"],
+    },
+    {
+        "en": "Cholpon-Ata",
+        "ru": "Чолпон-Ата",
+        "ky": "Чолпон-Ата",
+        "tr": "Çolpon-Ata",
+        "variants": ["чолпон-ата", "cholpon-ata", "çolpon-ata"],
+    },
+    {
+        "en": "Kochkor",
+        "ru": "Кочкор",
+        "ky": "Кочкор",
+        "tr": "Koçkor",
+        "variants": ["кочкор", "kochkor", "koçkor"],
+    },
+    {
+        "en": "Bokonbaevo",
+        "ru": "Боконбаево",
+        "ky": "Бөкөнбаев",
+        "tr": "Bökonbayevo",
+        "variants": ["бөкөнбаев", "боконбаево", "bokonbaevo"],
+    },
+    {
+        "en": "Arslanbob",
+        "ru": "Арсланбоб",
+        "ky": "Арсланбаб",
+        "ky_alt": "Арстанбап",
+        "tr": "Arslanbob",
+        "variants": ["арсланбаб", "арстанбап", "арсланбоб", "arslanbob"],
+    },
+    {
+        "en": "Sulaiman-Too",
+        "ru": "Сулайман-Тоо",
+        "ky": "Сулайман-Тоо",
+        "tr": "Süleyman Dağı",
+        "variants": ["сулайман-тоо", "sulaiman-too", "süleyman dağı"],
+    },
+    {
+        "en": "Bishkek",
+        "ru": "Бишкек",
+        "ky": "Бишкек",
+        "tr": "Bişkek",
+        "variants": ["бишкек", "bishkek", "bişkek"],
+    },
+    {
+        "en": "Osh",
+        "ru": "Ош",
+        "ky": "Ош",
+        "tr": "Oş",
+        "variants": ["ош шаары", "г. ош", "osh city"],
+    },
+    {
+        "en": "Naryn",
+        "ru": "Нарын",
+        "ky": "Нарын",
+        "tr": "Narın",
+        "variants": ["нарын", "naryn", "narın"],
+    },
+    {
+        "en": "Samarkand",
+        "ru": "Самарканд",
+        "ky": "Самарканд",
+        "tr": "Semerkant",
+        "variants": ["самарканд", "samarkand", "semerkant"],
+    },
+    {
+        "en": "Bukhara",
+        "ru": "Бухара",
+        "ky": "Бухара",
+        "tr": "Buhara",
+        "variants": ["бухара", "bukhara", "buhara"],
+    },
+    {
+        "en": "Tashkent",
+        "ru": "Ташкент",
+        "ky": "Ташкент",
+        "tr": "Taşkent",
+        "variants": ["ташкент", "tashkent", "taşkent"],
+    },
+    {
+        "en": "Almaty",
+        "ru": "Алматы",
+        "ky": "Алматы",
+        "tr": "Almatı",
+        "variants": ["алматы", "almaty", "almatı"],
+    },
+    {
+        "en": "Charyn Canyon",
+        "ru": "Чарынский каньон",
+        "ky": "Чарын каньону",
+        "tr": "Çarın Kanyonu",
+        "variants": ["чарын каньону", "чарынский каньон", "charyn canyon", "çarın kanyonu"],
+    },
+    {
+        "en": "Kolsai",
+        "ru": "Кольсай",
+        "ky": "Көлсай",
+        "tr": "Kolsay",
+        "variants": ["көлсай", "кольсай", "kolsai", "kolsay"],
+    },
+    {
+        "en": "Kaindy",
+        "ru": "Каинды",
+        "ky": "Кайыңды",
+        "tr": "Kayındı",
+        "variants": ["кайыңды", "каинды", "kaindy", "kayındı"],
+    },
+    {
+        "en": "Kyrgyzstan",
+        "ru": "Кыргызстан",
+        "ky": "Кыргызстан",
+        "tr": "Kırgızistan",
+        "variants": ["кыргызстан", "kyrgyzstan", "kırgızistan"],
+    },
+    {
+        "en": "Uzbekistan",
+        "ru": "Узбекистан",
+        "ky": "Өзбекстан",
+        "tr": "Özbekistan",
+        "variants": ["өзбекстан", "узбекистан", "uzbekistan", "özbekistan"],
+    },
+    {
+        "en": "Kazakhstan",
+        "ru": "Казахстан",
+        "ky": "Казакстан",
+        "tr": "Kazakistan",
+        "variants": ["казакстан", "казахстан", "kazakhstan", "kazakistan"],
+    },
+    {
+        "en": "Tien Shan",
+        "ru": "Тянь-Шань",
+        "ky": "Тянь-Шань",
+        "tr": "Tanrı Dağları",
+        "variants": ["тянь-шань", "tien shan", "tian shan", "tanrı dağları"],
+    },
+]
+
+# Common word/phrase dictionary for offline fallback translation
+WORD_MAP = [
+    {"en": "Tour", "ru": "Тур", "ky": "Тур", "tr": "Tur", "patterns": [r"\bтуру\b", r"\bтур\b", r"\btour\b", r"\bturu\b"]},
+    {"en": "Expedition", "ru": "Экспедиция", "ky": "Экспедициясы", "tr": "Ekspedisyonu", "patterns": [r"\bэкспедициясы\b", r"\bэкспедиция\b", r"\bexpedition\b"]},
+    {"en": "Lake", "ru": "Озеро", "ky": "Көлү", "tr": "Gölü", "patterns": [r"\bкөлү\b", r"\bкөл\b", r"\bозеро\b", r"\blake\b", r"\bgölü\b"]},
+    {"en": "Lakes", "ru": "Озёра", "ky": "Көлдөрү", "tr": "Gölleri", "patterns": [r"\bкөлдөрү\b", r"\bкөлдөр\b", r"\bозера\b", r"\bозёра\b", r"\blakes\b"]},
+    {"en": "Gorge", "ru": "Ущелье", "ky": "Капчыгайы", "tr": "Kanyonu", "patterns": [r"\bкапчыгайы\b", r"\bкапчыгай\b", r"\bущелье\b", r"\bgorge\b"]},
+    {"en": "Canyon", "ru": "Каньон", "ky": "Каньону", "tr": "Kanyonu", "patterns": [r"\bканьону\b", r"\bканьон\b", r"\bcanyon\b"]},
+    {"en": "Waterfall", "ru": "Водопад", "ky": "Шаркыратмасы", "tr": "Şelalesi", "patterns": [r"\bшаркыратмасы\b", r"\bшаркыратма\b", r"\bводопад\b", r"\bwaterfall\b"]},
+    {"en": "Mountains", "ru": "Горы", "ky": "Тоолору", "tr": "Dağları", "patterns": [r"\bтоолору\b", r"\bтоолор\b", r"\bгоры\b", r"\bmountains\b"]},
+    {"en": "and", "ru": "и", "ky": "жана", "tr": "ve", "patterns": [r"\bжана\b", r"\bи\b", r"\band\b", r"\bve\b"]},
+]
+
+
+def load_custom_translations(db: Session) -> Dict[str, Dict[str, str]]:
+    row = db.scalar(select(SiteSetting).where(SiteSetting.key == CUSTOM_TRANSLATIONS_KEY))
+    if not row or not row.value:
+        return {}
+    try:
+        parsed = json.loads(row.value)
+        if isinstance(parsed, dict):
+            return parsed
+    except Exception:
+        pass
+    return {}
+
+
+def save_custom_translations_to_db(db: Session, data: Dict[str, Dict[str, str]]) -> None:
+    row = db.scalar(select(SiteSetting).where(SiteSetting.key == CUSTOM_TRANSLATIONS_KEY))
+    json_str = json.dumps(data, ensure_ascii=False)
+    if row:
+        row.value = json_str
+    else:
+        db.add(SiteSetting(key=CUSTOM_TRANSLATIONS_KEY, value=json_str))
+    db.commit()
+
+
+def detect_source_lang(text: str) -> str:
+    s = text.lower()
+    if any(ch in s for ch in ("ө", "ү", "ң")):
+        return "ky"
+    if any(ch in s for ch in ("ğ", "ş", "ı", "ç")):
+        return "tr"
+    if re.search(r"[а-яё]", s):
+        # Could be KY or RU; check common Kyrgyz words
+        if re.search(r"\b(жана|менен|үчүн|шаары|көлү|тоолору|капчыгайы|туру|боюнча|кооз|күн)\b", s):
+            return "ky"
+        return "ru"
+    return "en"
+
+
+def apply_glossary_fixes(text: str, target_lang: str, source_text: str) -> str:
+    """Ensures Central Asian proper nouns match the exact tourism glossary in target_lang."""
+    result = text
+    src_lower = source_text.lower()
+    for item in TOURISM_GLOSSARY:
+        matched_in_source = any(v in src_lower for v in item["variants"])
+        if matched_in_source:
+            target_term = item.get(target_lang) or item["en"]
+            # Also replace any variant that leaked into the translated output
+            for v in item["variants"]:
+                pattern = re.compile(re.escape(v), re.IGNORECASE)
+                if pattern.search(result):
+                    result = pattern.sub(target_term, result)
+    return result
+
+
+def google_translate_single(text: str, target_lang: str, source_lang: str = "auto") -> Optional[str]:
+    if not text.strip():
+        return text
+    if source_lang == target_lang:
+        return text
+    try:
+        q = urllib.parse.quote(text)
+        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={source_lang}&tl={target_lang}&dt=t&q={q}"
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+            },
+        )
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(req, context=ctx, timeout=4.0) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+            if isinstance(payload, list) and payload and isinstance(payload[0], list):
+                translated = "".join(part[0] for part in payload[0] if part and part[0])
+                if translated:
+                    return apply_glossary_fixes(translated.strip(), target_lang, text)
+    except Exception:
+        pass
+    return None
+
+
+def offline_glossary_translate(text: str, target_lang: str, source_lang: str) -> str:
+    if source_lang == target_lang:
+        return text
+    res = text
+    # 1. Replace glossary terms (longest variants first)
+    for item in TOURISM_GLOSSARY:
+        target_term = item.get(target_lang) or item["en"]
+        for v in sorted(item["variants"], key=len, reverse=True):
+            res = re.sub(re.escape(v), target_term, res, flags=re.IGNORECASE)
+    # 2. Replace common tourism words
+    for wm in WORD_MAP:
+        target_w = wm.get(target_lang) or wm["en"]
+        for pat in wm["patterns"]:
+            res = re.sub(pat, target_w, res, flags=re.IGNORECASE)
+    return res
+
+
+def translate_text_to_all_langs(text: str, existing_custom: Dict[str, Dict[str, str]]) -> Dict[str, str]:
+    clean = (text or "").strip()
+    if not clean:
+        return {"en": "", "ru": "", "ky": "", "tr": ""}
+
+    if clean in existing_custom:
+        entry = existing_custom[clean]
+        if all(entry.get(k) for k in ("en", "ru", "ky", "tr")):
+            return {
+                "en": entry["en"],
+                "ru": entry["ru"],
+                "ky": entry["ky"],
+                "tr": entry["tr"],
+            }
+
+    src_lang = detect_source_lang(clean)
+    out: Dict[str, str] = {}
+    for lang in ("en", "ru", "ky", "tr"):
+        if lang == src_lang:
+            out[lang] = clean
+        else:
+            tr = google_translate_single(clean, lang, src_lang)
+            if not tr:
+                tr = offline_glossary_translate(clean, lang, src_lang)
+            out[lang] = tr
+    return out
+
+
+def ensure_texts_translated(db: Session, texts: List[Optional[str]]) -> None:
+    """Automatically translates and stores any new strings that are not yet in custom_translations."""
+    try:
+        existing = load_custom_translations(db)
+        changed = False
+        for raw in texts:
+            clean = (raw or "").strip()
+            if not clean:
+                continue
+            if clean not in existing or not all(existing[clean].get(k) for k in ("en", "ru", "ky", "tr")):
+                existing[clean] = translate_text_to_all_langs(clean, existing)
+                changed = True
+        if changed:
+            save_custom_translations_to_db(db, existing)
+    except Exception:
+        pass
+
+
+class AutoTranslateRequest(BaseModel):
+    texts: List[str]
+
+
+class SaveTranslationsRequest(BaseModel):
+    translations: Dict[str, Dict[str, str]]
+
+
+@router.get("/custom")
+def get_custom_translations(db: Session = Depends(get_db)):
+    return load_custom_translations(db)
+
+
+@router.post("/auto-translate")
+def auto_translate_texts(
+    body: AutoTranslateRequest,
+    db: Session = Depends(get_db),
+    admin: str = Depends(require_admin),
+):
+    existing = load_custom_translations(db)
+    result: Dict[str, Dict[str, str]] = {}
+    for raw in body.texts:
+        clean = (raw or "").strip()
+        if not clean:
+            continue
+        result[clean] = translate_text_to_all_langs(clean, existing)
+    return {"translations": result}
+
+
+@router.post("/save")
+def save_translations(
+    body: SaveTranslationsRequest,
+    db: Session = Depends(get_db),
+    admin: str = Depends(require_admin),
+):
+    existing = load_custom_translations(db)
+    for orig_key, lang_map in (body.translations or {}).items():
+        clean_key = (orig_key or "").strip()
+        if not clean_key or not isinstance(lang_map, dict):
+            continue
+        cleaned_langs = {
+            lang: (lang_map.get(lang) or "").strip()
+            for lang in ("en", "ru", "ky", "tr")
+            if (lang_map.get(lang) or "").strip()
+        }
+        if cleaned_langs:
+            existing[clean_key] = {**existing.get(clean_key, {}), **cleaned_langs}
+    save_custom_translations_to_db(db, existing)
+    return {"message": "Котормолор ийгиликтүү сакталды", "count": len(existing)}
