@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL } from '../../config/api'
 import {
   MessageSquare,
   RefreshCw,
@@ -18,7 +19,7 @@ import {
 } from 'lucide-react'
 import { exportInquiriesToExcel } from '../../utils/excelExport'
 
-const API_URL = 'http://localhost:8000'
+const API_URL = API_BASE_URL
 
 const CRM_MESSAGE_STATUSES = [
   {

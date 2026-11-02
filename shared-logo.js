@@ -16,16 +16,28 @@
     if (typeof window !== 'undefined' && window.ELAMAN_API_URL) {
       return window.ELAMAN_API_URL.replace(/\/$/, '');
     }
-    const host = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : 'localhost';
-    return `http://${host}:8000`;
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    if (isLocalDev) {
+      return 'http://localhost:8000';
+    }
+    const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
+      ? window.location.protocol
+      : 'https:';
+    return `${protocol}//${hostname || 'elamantravel.com'}`;
   }
 
   function resolveLogoUrl(rawUrl, apiBase) {
     if (!rawUrl) return '';
     let url = String(rawUrl).trim();
     if (!url) return '';
-    const host = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : 'localhost';
-    url = url.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/i, `http://${host}:8000`);
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    url = url.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/i, isLocalDev ? 'http://localhost:8000' : `${(typeof window !== 'undefined' && window.location && window.location.protocol) ? window.location.protocol : 'https:'}//${hostname || 'elamantravel.com'}`);
     if (/^(https?|file):\/\//i.test(url) || url.startsWith('data:')) {
       return url;
     }
@@ -182,11 +194,11 @@
 
   async function fetchAndApplyLogo() {
     const apiBase = getApiBase();
-    const candidates = [
-      apiBase,
-      'http://localhost:8000',
-      'http://127.0.0.1:8000'
-    ];
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    const candidates = [apiBase, ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [])];
 
     for (const base of candidates) {
       try {

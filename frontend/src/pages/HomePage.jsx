@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
+import { API_BASE_URL, PUBLIC_SITE_URL } from '../config/api'
 
 export default function HomePage() {
   useEffect(() => {
-    // Automatically redirect to the modern public website on port 3000
+    // Automatically redirect to the configured public website URL.
     const timer = setTimeout(() => {
-      window.location.href = 'http://localhost:3000'
+      window.location.href = PUBLIC_SITE_URL
     }, 1500)
     return () => clearTimeout(timer)
   }, [])
@@ -66,12 +67,12 @@ export default function HomePage() {
           lineHeight: '1.6',
           marginBottom: '28px'
         }}>
-          Сиз React иштеп чыгуу серверин ачтыңыз. Жаңы заманбап сайт <strong>port 3000</strong> дарегинде иштейт.
+          Сиз React иштеп чыгуу серверин ачтыңыз. Жаңы заманбап сайт <strong>{PUBLIC_SITE_URL}</strong> дарегинде иштейт.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <a
-            href="http://localhost:3000"
+            href={PUBLIC_SITE_URL}
             style={{
               background: 'linear-gradient(135deg, #df8a3c, #c2782e)',
               color: '#fff',
@@ -87,7 +88,7 @@ export default function HomePage() {
               boxShadow: '0 8px 20px rgba(223, 138, 60, 0.35)'
             }}
           >
-            🌐 Негизги жаңы сайтты ачуу (Port 3000) →
+            🌐 Негизги жаңы сайтты ачуу →
           </a>
 
           <a
@@ -111,7 +112,7 @@ export default function HomePage() {
           </a>
 
           <a
-            href="http://localhost:8000/docs"
+            href={`${API_BASE_URL}/docs`}
             target="_blank"
             rel="noreferrer"
             style={{
@@ -122,7 +123,7 @@ export default function HomePage() {
               fontWeight: '500'
             }}
           >
-            ⚡ FastAPI Backend Swagger (Port 8000)
+            ⚡ FastAPI Backend Swagger
           </a>
         </div>
       </div>

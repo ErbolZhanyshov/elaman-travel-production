@@ -6619,10 +6619,17 @@
 
   async function fetchDynamicCustomTranslations() {
     if (typeof window.fetch !== "function") return;
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
+      ? window.location.protocol
+      : 'https:';
     const endpoints = [
-      "http://localhost:8000/settings/",
-      "http://127.0.0.1:8000/settings/"
-    ];
+      window.ELAMAN_API_URL,
+      ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [`${protocol}//${hostname || 'elamantravel.com'}`])
+    ].filter(Boolean).map(base => `${String(base).replace(/\/$/, '')}/settings/`);
     for (const url of endpoints) {
       try {
         const res = await fetch(url, { cache: "no-store" });
@@ -7775,12 +7782,16 @@
   }
 
   async function syncSettingsFromBackend() {
-    const host = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : '127.0.0.1';
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
+      ? window.location.protocol
+      : 'https:';
     const apiCandidates = [
       window.ELAMAN_API_URL,
-      `http://${host}:8000`,
-      'http://localhost:8000',
-      'http://127.0.0.1:8000'
+      ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [`${protocol}//${hostname || 'elamantravel.com'}`])
     ].filter(Boolean);
 
     for (const base of apiCandidates) {

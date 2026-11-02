@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL } from '../../config/api'
 import {
   ArrowLeft,
   Plus,
@@ -16,7 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 
-const API_URL = 'http://localhost:8000'
+const API_URL = API_BASE_URL
 
 export default function AdminTourDatesPage() {
   const navigate = useNavigate()

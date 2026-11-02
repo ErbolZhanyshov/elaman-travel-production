@@ -2,13 +2,9 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { LockKeyhole, UserRound, ArrowRight, ShieldCheck } from 'lucide-react'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL, PUBLIC_SITE_URL } from '../../config/api'
 
-const getApiUrl = () => {
-  if (typeof window !== 'undefined' && window.location?.hostname) {
-    return `http://${window.location.hostname}:8000`
-  }
-  return 'http://localhost:8000'
-}
+const getApiUrl = () => API_BASE_URL
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('')
@@ -112,7 +108,7 @@ export default function AdminLoginPage() {
         {/* Top bar with back to site & language switcher */}
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100 gap-2">
           <a
-            href="http://localhost:3000"
+            href={PUBLIC_SITE_URL}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-black transition"
           >
             {t('login_view_site', '← Сайтты көрүү')}

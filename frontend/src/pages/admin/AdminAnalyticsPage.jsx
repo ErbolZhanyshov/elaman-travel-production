@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL } from '../../config/api'
 import {
   TrendingUp,
   DollarSign,
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react'
 import { exportAnalyticsReportToExcel } from '../../utils/excelExport'
 
-const API_URL = 'http://localhost:8000'
+const API_URL = API_BASE_URL
 
 export default function AdminAnalyticsPage() {
   const { t, adminLang } = useAdminLang()

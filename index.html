@@ -18,6 +18,7 @@
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
 
   <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
   <script src="attractions-data.js?v=28.0"></script>
   <script src="shared-logo.js?v=7.0"></script>
 </head>
@@ -1489,7 +1490,7 @@
         <div class="social-grid">
           <!-- Post 1 -->
           <a href="https://www.instagram.com/p/DebRnAYjqhG/?utm_source=ig_web_copy_link&amp;mdxt=MzRlODBiNWFlZA==&amp;srtk=MzRlODBiNWFlZA==" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard1" aria-label="View Instagram post 1">
-            <img src="http://localhost:8000/media/images/settings/859d34ee03fb42449f2440a88ad9536f.jpg" alt="Instagram Post 1" id="igPostImg1" loading="lazy" />
+            <img src="https://elamantravel.com/media/images/settings/859d34ee03fb42449f2440a88ad9536f.jpg" alt="Instagram Post 1" id="igPostImg1" loading="lazy" />
             <div class="social-photo-overlay">
               <div class="social-photo-stats" id="igPostStats1">
                 <span class="ig-stat-item" title="Лайк">
@@ -1816,7 +1817,7 @@
   <script>
     // Load active tours from the FastAPI backend and preserve the existing card design.
     (function loadUpcomingTours() {
-      const API_BASE_URL = (window.ELAMAN_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+      const API_BASE_URL = (window.ELAMAN_API_URL || "https://api.elamantravel.com").replace(/\/$/, "");
       const container = document.getElementById("toursTable");
       if (!container) return;
 
@@ -2049,7 +2050,7 @@
   </script>
   <script>
     (function loadDiscountTours() {
-      const API_BASE_URL = (window.ELAMAN_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+      const API_BASE_URL = (window.ELAMAN_API_URL || "https://api.elamantravel.com").replace(/\/$/, "");
       const container = document.getElementById('discountToursGrid');
       if (!container) return;
       const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -2217,9 +2218,11 @@
   (function loadSiteSettings(){
     const getApiHost = () => {
       if (window.ELAMAN_API_URL) return window.ELAMAN_API_URL.replace(/\/$/, '');
-      const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
-      const host = window.location.hostname || 'localhost';
-      return `${proto}//${host}:8000`;
+      const hostname = (window.location && window.location.hostname) ? String(window.location.hostname).toLowerCase() : 'elamantravel.com';
+      const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+      if (isLocalDev) return 'http://localhost:8000';
+      const proto = window.location.protocol || 'https:';
+      return `${proto}//${hostname || 'elamantravel.com'}`;
     };
 
     function fetchSettings(url) {
@@ -2228,8 +2231,7 @@
 
     const primaryApi = getApiHost();
     fetchSettings(primaryApi)
-      .catch(() => fetchSettings('http://localhost:8000'))
-      .catch(() => fetchSettings('http://127.0.0.1:8000'))
+      .catch(() => fetchSettings(window.ELAMAN_API_URL || 'https://api.elamantravel.com'))
       .then(s => {
         if (!s) return;
         applySettings(s);
@@ -2581,7 +2583,7 @@
 <script>
 (function loadTeamMembers(){
  const grid=document.getElementById('teamMembersGrid'); if(!grid)return;
- const apiBase=(window.ELAMAN_API_URL||'http://127.0.0.1:8000').replace(/\/$/,'');
+ const apiBase=(window.ELAMAN_API_URL||'https://api.elamantravel.com').replace(/\/$/, '');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const resolveImg=raw=>{const v=String(raw||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(v.startsWith('/media/'))return`${apiBase}${v}`;return`${apiBase}/media/images/${v.replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/')}`};
  fetch(`${apiBase}/team-members/`).then(r=>{if(!r.ok)throw new Error('Team API error');return r.json()}).then(members=>{
@@ -2593,7 +2595,7 @@
 
 (function loadClientReviews(){
  const grid=document.getElementById('reviewsGrid'); if(!grid)return;
- const apiBase=(window.ELAMAN_API_URL||'http://127.0.0.1:8000').replace(/\/$/,'');
+ const apiBase=(window.ELAMAN_API_URL||'https://api.elamantravel.com').replace(/\/$/, '');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const defaultAvatars=[
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
@@ -2643,7 +2645,7 @@ window.handleExploreNow = handleExploreNow;
 </style>
 <script id="elaman-shared-message-form">
 (function () {
-  const API_BASE = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  const API_BASE = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
   const sourcePage = 'index.html';
   const form = document.querySelector('.lead-form');
   if (!form) return;

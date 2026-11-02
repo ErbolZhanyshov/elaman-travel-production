@@ -10,9 +10,17 @@
 
 /* Elaman Travel API integration: public booking creation. */
 
-const defaultApiHost = (typeof window !== 'undefined' && window.location && window.location.hostname === 'localhost')
-  ? 'http://localhost:8000'
-  : 'http://127.0.0.1:8000';
+const defaultApiHost = (() => {
+  const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+    ? String(window.location.hostname).toLowerCase()
+    : 'elamantravel.com';
+  const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+  if (isLocalDev) return 'http://localhost:8000';
+  const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
+    ? window.location.protocol
+    : 'https:';
+  return `${protocol}//${hostname || 'elamantravel.com'}`;
+})();
 const ELAMAN_API_BASE = (window.ELAMAN_API_URL || defaultApiHost).replace(/\/$/, '');
 window.ELAMAN_SITE_WHATSAPP = window.ELAMAN_SITE_WHATSAPP || '+996 700 123 456';
 window.ELAMAN_SITE_FAQ = window.ELAMAN_SITE_FAQ || [
@@ -188,12 +196,16 @@ function renderFaqForLanguage(targetLang) {
 }
 
 async function loadSiteSettings() {
-  const host = (typeof window !== 'undefined' && window.location.hostname) ? window.location.hostname : '127.0.0.1';
+  const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+    ? String(window.location.hostname).toLowerCase()
+    : 'elamantravel.com';
+  const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+  const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
+    ? window.location.protocol
+    : 'https:';
   const apiCandidates = [
     window.ELAMAN_API_URL,
-    `http://${host}:8000`,
-    'http://localhost:8000',
-    'http://127.0.0.1:8000'
+    ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [`${protocol}//${hostname || 'elamantravel.com'}`])
   ].filter(Boolean);
 
   const activeLang = getCurrentTourLanguage();

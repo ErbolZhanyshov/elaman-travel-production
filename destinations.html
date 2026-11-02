@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Destinations — Elaman Travel | Kyrgyzstan, Kazakhstan & Uzbekistan</title>
   <meta name="description" content="Discover Central Asia countries: alpine lakes and nomadic culture in Kyrgyzstan, canyons and steppes in Kazakhstan, and Silk Road architecture in Uzbekistan." />
-  <link rel="canonical" href="http://localhost:3000/destinations.html" />
+  <link rel="canonical" href="https://elamantravel.com/destinations.html" />
 
   <!-- Fonts Preload -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,6 +22,7 @@
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
 
   <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
   <script src="shared-logo.js?v=7.0"></script>
 </head>
 <body class="group-tours-page">
@@ -705,7 +706,7 @@
   </script>
   <script id="elaman-shared-message-form">
 (function () {
-  const API_BASE = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  const API_BASE = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
   const sourcePage = 'destinations.html';
   const form = document.querySelector('.hq-form');
   if (!form) return;

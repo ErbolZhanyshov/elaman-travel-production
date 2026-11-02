@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL, PUBLIC_SITE_URL } from '../../config/api'
 import {
   Compass,
   CalendarCheck,
@@ -20,12 +21,7 @@ import {
   Globe,
 } from 'lucide-react'
 
-const getApiUrl = () => {
-  if (typeof window !== 'undefined' && window.location?.hostname) {
-    return `http://${window.location.hostname}:8000`
-  }
-  return 'http://localhost:8000'
-}
+const getApiUrl = () => API_BASE_URL
 
 export default function AdminDashboardPage() {
   const [checking, setChecking] = useState(true)
@@ -240,7 +236,7 @@ export default function AdminDashboardPage() {
             </Link>
 
             <a
-              href="http://localhost:3000"
+              href={PUBLIC_SITE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-pill-outline text-xs py-2.5 px-5"

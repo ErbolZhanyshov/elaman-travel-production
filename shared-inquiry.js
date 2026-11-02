@@ -13,10 +13,20 @@
   'use strict';
 
   function getApiUrl() {
-    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-      return 'http://' + window.location.hostname + ':8000';
+    if (typeof window !== 'undefined' && window.ELAMAN_API_URL) {
+      return window.ELAMAN_API_URL.replace(/\/$/, '');
     }
-    return 'http://127.0.0.1:8000';
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    if (isLocalDev) {
+      return 'http://localhost:8000';
+    }
+    const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
+      ? window.location.protocol
+      : 'https:';
+    return `${protocol}//${hostname || 'elamantravel.com'}`;
   }
 
   function getCurrentLanguage() {

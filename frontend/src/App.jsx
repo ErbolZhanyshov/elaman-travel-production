@@ -7,6 +7,7 @@ import {
   Navigate,
 } from 'react-router-dom'
 
+import { API_BASE_URL, PUBLIC_SITE_URL } from './config/api'
 import HomePage from './pages/HomePage'
 
 import AdminLoginPage from './pages/admin/AdminLoginPage'
@@ -39,9 +40,11 @@ function ScrollToTop() {
 }
 
 function RedirectToSite({ path = '' }) {
+  const targetUrl = path ? `${PUBLIC_SITE_URL}/${path.replace(/^\/+/, '')}` : PUBLIC_SITE_URL
+
   useEffect(() => {
-    window.location.href = `http://localhost:3000/${path}`
-  }, [path])
+    window.location.href = targetUrl
+  }, [targetUrl])
 
   return (
     <div style={{
@@ -68,10 +71,10 @@ function RedirectToSite({ path = '' }) {
           Жаңы сайт ачылууда...
         </h2>
         <p style={{ color: '#94a3b8', fontSize: '14px', marginBottom: '20px' }}>
-          Негизги заманбап сайт <strong>http://localhost:3000/{path}</strong> дарегинде иштейт.
+          Негизги заманбап сайт <strong>{targetUrl}</strong> дарегинде иштейт.
         </p>
         <a
-          href={`http://localhost:3000/${path}`}
+          href={targetUrl}
           style={{
             display: 'block',
             background: 'linear-gradient(135deg, #df8a3c, #c2782e)',
@@ -82,7 +85,7 @@ function RedirectToSite({ path = '' }) {
             textDecoration: 'none'
           }}
         >
-          Сайтты ачуу (Port 3000) →
+          Сайтты ачуу →
         </a>
       </div>
     </div>
@@ -314,7 +317,7 @@ function AppRoutes({ tours }) {
                   Админ панелге кирүү →
                 </a>
                 <a
-                  href="http://localhost:3000"
+                  href={PUBLIC_SITE_URL}
                   style={{
                     display: 'block',
                     background: '#334155',
@@ -325,7 +328,7 @@ function AppRoutes({ tours }) {
                     textDecoration: 'none'
                   }}
                 >
-                  Негизги сайтка өтүү (Port 3000)
+                  Негизги сайтка өтүү
                 </a>
               </div>
             </div>
@@ -340,8 +343,7 @@ export default function App() {
   const [tours, setTours] = useState([])
 
   useEffect(() => {
-    const host = typeof window !== 'undefined' && window.location?.hostname ? window.location.hostname : '127.0.0.1'
-    fetch(`http://${host}:8000/tours/?active_only=true`)
+    fetch(`${API_BASE_URL}/tours/?active_only=true`)
       .then((response) => {
         if (!response.ok) {
           throw new Error(`API error: ${response.status}`)

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL, PUBLIC_SITE_URL } from '../../config/api'
 import {
   Sparkles,
   RefreshCw,
@@ -35,7 +36,7 @@ import {
 } from 'lucide-react'
 import { exportInquiriesToExcel } from '../../utils/excelExport'
 
-const API_URL = 'http://localhost:8000'
+const API_URL = API_BASE_URL
 
 const DREAM_STATUSES = [
   {
@@ -796,7 +797,7 @@ export default function AdminDreamTourPage() {
 
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
             <a
-              href="http://localhost:3000/dream-tour.html"
+              href={`${PUBLIC_SITE_URL}/dream-tour.html`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 sm:flex-initial btn-pill-outline text-xs py-2 px-3.5 flex items-center justify-center gap-1.5 text-gray-700 hover:text-gray-900 whitespace-nowrap"

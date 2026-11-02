@@ -13,8 +13,9 @@ import {
   saveCustomTranslationsMap,
 } from '../../utils/i18nAutoTranslate'
 import AdminRouteMapBuilder from '../../components/admin/AdminRouteMapBuilder'
+import { API_BASE_URL } from '../../config/api'
 
-const API_URL = 'http://localhost:8000'
+const API_URL = API_BASE_URL
 
 const PRESET_DESTINATIONS = [
   { label: '— Тизмеден тандаңыз —', name: '', city: '', lat: null, lng: null },

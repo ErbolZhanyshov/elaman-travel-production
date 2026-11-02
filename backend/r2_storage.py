@@ -15,6 +15,10 @@ logger = logging.getLogger(__name__)
 BASE_UPLOAD_DIR = Path(__file__).resolve().parent / "uploads"
 
 
+def is_production_environment() -> bool:
+    return (os.getenv("ENVIRONMENT") or "development").strip().lower() == "production"
+
+
 class LocalStorageClient:
     """Local disk storage client that mimics S3 / R2 client interface."""
 
@@ -95,6 +99,10 @@ def is_r2_configured() -> bool:
 
 def create_r2_client():
     if not is_r2_configured():
+        if is_production_environment():
+            raise RuntimeError(
+                "Cloudflare R2 is required in production. Configure R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME before starting the application."
+            )
         return LocalStorageClient(BASE_UPLOAD_DIR)
 
     try:
@@ -111,6 +119,10 @@ def create_r2_client():
             config=Config(signature_version="s3v4"),
         )
     except Exception as exc:
+        if is_production_environment():
+            raise RuntimeError(
+                "Failed to initialize Cloudflare R2 client in production. Check the R2 environment variables and bucket configuration."
+            ) from exc
         logger.warning(
             "Failed to initialize R2 client, falling back to local storage: %s",
             exc,

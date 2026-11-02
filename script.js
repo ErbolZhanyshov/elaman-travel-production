@@ -10,8 +10,29 @@
 
 'use strict';
 
+function getConfiguredBaseUrl(configuredValue, localFallback, productionFallback) {
+  const value = typeof configuredValue === 'string' ? configuredValue.trim() : '';
+  if (value) return value.replace(/\/+$/, '');
+
+  const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+    ? String(window.location.hostname).toLowerCase()
+    : '';
+  const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+
+  if (isLocalDev) {
+    return localFallback.replace(/\/+$/, '');
+  }
+
+  const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
+    ? window.location.protocol
+    : 'https:';
+  const productionHost = hostname || 'elamantravel.com';
+  return (productionFallback || `${protocol}//${productionHost}`).replace(/\/+$/, '');
+}
+
 // Backend URL used by the booking-enabled pages.
-window.ELAMAN_API_URL = window.ELAMAN_API_URL || 'http://127.0.0.1:8000';
+window.ELAMAN_API_URL = getConfiguredBaseUrl(window.ELAMAN_API_URL, 'http://localhost:8000', 'https://api.elamantravel.com');
+window.ELAMAN_PUBLIC_SITE_URL = getConfiguredBaseUrl(window.ELAMAN_PUBLIC_SITE_URL, 'http://localhost:3000', 'https://elamantravel.com');
 window.ELAMAN_SITE_WHATSAPP = window.ELAMAN_SITE_WHATSAPP || '+996 700 123 456';
 window.ELAMAN_SITE_FAQ = window.ELAMAN_SITE_FAQ || [
   {
@@ -196,12 +217,16 @@ function updateWhatsAppLinks() {
 }
 
 async function loadSiteSettings() {
-  const host = (typeof window !== 'undefined' && window.location.hostname) ? window.location.hostname : '127.0.0.1';
+  const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+    ? String(window.location.hostname).toLowerCase()
+    : 'elamantravel.com';
+  const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+  const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
+    ? window.location.protocol
+    : 'https:';
   const apiCandidates = [
     window.ELAMAN_API_URL,
-    `http://${host}:8000`,
-    'http://localhost:8000',
-    'http://127.0.0.1:8000'
+    ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [`${protocol}//${hostname || 'elamantravel.com'}`])
   ].filter(Boolean);
 
   const activeLang = getCurrentSiteLanguage();
@@ -835,7 +860,7 @@ toursDatabase['sary-chelek'] = toursDatabase['57'];
 
 // Dynamically sync toursDatabase with live Backend Top-Selling Tours
 (function syncLiveToursIntoDatabase() {
-  const apiBase = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  const apiBase = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
   fetch(`${apiBase}/tours/?active_only=true&sort=bestselling`)
     .then(r => r.ok ? r.json() : null)
     .then(tours => {
@@ -1298,7 +1323,7 @@ async function sendAiMessage(userText) {
 
   // 3. Request Live AI Concierge from Backend
   let responseData = null;
-  const apiBase = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  const apiBase = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
 
   try {
     const res = await fetch(`${apiBase}/ai/concierge`, {

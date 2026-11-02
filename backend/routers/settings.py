@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+import os
 
 from database import get_db
 from models.setting import SiteSetting
@@ -20,6 +21,20 @@ from routers.translations import (
 )
 
 router = APIRouter(prefix="/settings", tags=["Settings"])
+
+
+def _is_production_environment() -> bool:
+    return (os.getenv("ENVIRONMENT") or "development").strip().lower() == "production"
+
+
+def _get_default_media_base_url() -> str:
+    if _is_production_environment():
+        configured = os.getenv("API_BASE_URL", "").strip()
+        if configured:
+            return configured.rstrip("/")
+        return "https://api.elamantravel.com"
+    return "http://localhost:8000"
+
 
 def normalize_whatsapp_digits(phone: str) -> str:
     """Strips formatting (+, spaces, dashes, brackets) and ensures clean wa.me digits."""
@@ -121,8 +136,7 @@ DEFAULT_SETTINGS = {
 
     # ── 6. Инстаграм лентасы (6 посттун конкреттүү шилтемелери & маалыматы) ──
     "ig_post_1_url": "https://www.instagram.com/p/DebRnAYjqhG/?utm_source=ig_web_copy_link&mdxt=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA==",
-    "ig_post_1_image": "http://localhost:8000/media/images/settings/859d34ee03fb42449f2440a88ad9536f.jpg",
-    "ig_post_1_likes": "278",
+    "ig_post_1_image": f"{_get_default_media_base_url()}/media/images/settings/859d34ee03fb42449f2440a88ad9536f.jpg",    "ig_post_1_likes": "278",
     "ig_post_1_comments": "14",
     "ig_post_1_shares": "3",
 

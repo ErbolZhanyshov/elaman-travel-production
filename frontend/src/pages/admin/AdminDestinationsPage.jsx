@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL, PUBLIC_SITE_URL } from '../../config/api'
 import {
   Globe,
   Plus,
@@ -21,12 +22,7 @@ import {
   Tag,
 } from 'lucide-react'
 
-const getApiUrl = () => {
-  if (typeof window !== 'undefined' && window.location?.hostname) {
-    return `http://${window.location.hostname}:8000`
-  }
-  return 'http://localhost:8000'
-}
+const getApiUrl = () => API_BASE_URL
 
 const API_URL = getApiUrl()
 
@@ -738,7 +734,7 @@ export default function AdminDestinationsPage() {
 
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
           <button
-            onClick={() => window.open('http://localhost:3000/destinations.html', '_blank')}
+            onClick={() => window.open(`${PUBLIC_SITE_URL}/destinations.html`, '_blank')}
             className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition whitespace-nowrap"
           >
             <ExternalLink className="w-4 h-4 text-slate-500" />

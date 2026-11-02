@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL, PUBLIC_SITE_URL, apiUrl } from '../../config/api'
 import {
   Settings,
   Phone,
@@ -60,10 +61,7 @@ function InstagramIcon({ size = 16, className = '' }) {
   )
 }
 
-const API_URL =
-  typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'
-    ? `${window.location.protocol}//${window.location.hostname}:8000`
-    : 'http://localhost:8000'
+const API_URL = API_BASE_URL
 
 // Helper to parse video embed info from various URL formats
 function parseVideoEmbed(rawUrl) {
@@ -487,7 +485,7 @@ export default function AdminSettingsPage() {
 
     // 7. Instagram 6 Posts
     ig_post_1_url: 'https://www.instagram.com/p/DebRnAYjqhG/?utm_source=ig_web_copy_link&mdxt=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA==',
-    ig_post_1_image: 'http://localhost:8000/media/images/settings/859d34ee03fb42449f2440a88ad9536f.jpg',
+    ig_post_1_image: apiUrl('/media/images/settings/859d34ee03fb42449f2440a88ad9536f.jpg'),
     ig_post_1_likes: '278',
     ig_post_1_comments: '14',
     ig_post_1_shares: '3',
@@ -1607,7 +1605,7 @@ export default function AdminSettingsPage() {
 
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <a
-            href="http://localhost:3000"
+            href={PUBLIC_SITE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 sm:flex-initial justify-center btn-pill-outline text-xs py-2 sm:py-2.5 px-3.5 sm:px-4 whitespace-nowrap inline-flex items-center gap-1.5"

@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import re
 import secrets
@@ -12,6 +13,19 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parent / ".env"
 load_dotenv(ENV_FILE)
+
+LOCAL_DEV_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+]
 
 
 class AdminSettings(BaseSettings):
@@ -36,11 +50,51 @@ _ALLOWED_ORIGIN_RE = re.compile(
 _RATE_LIMIT_BUCKETS: dict[str, list[float]] = defaultdict(list)
 
 
+def _normalize_origin(value: str | None) -> str | None:
+    if not value:
+        return None
+    normalized = value.strip().rstrip("/")
+    return normalized or None
+
+
+def get_allowed_origins() -> set[str]:
+    configured = os.getenv("CORS_ALLOWED_ORIGINS", "")
+    origins: set[str] = set()
+
+    for item in configured.split(","):
+        normalized = _normalize_origin(item)
+        if normalized:
+            origins.add(normalized)
+
+    if origins:
+        return origins
+
+    env_name = (os.getenv("ENVIRONMENT") or "development").strip().lower()
+    if env_name == "production":
+        return set()
+
+    return set(LOCAL_DEV_ORIGINS)
+
+
 def is_allowed_origin(origin: str | None) -> bool:
-    """Validate that an Origin header matches our allowed local/LAN origins."""
+    """Validate that an Origin header matches an explicitly trusted origin or local dev origin."""
     if not origin:
         return False
-    return bool(_ALLOWED_ORIGIN_RE.match(origin.strip()))
+
+    normalized = _normalize_origin(origin)
+    if not normalized:
+        return False
+
+    allowed = get_allowed_origins()
+    env_name = (os.getenv("ENVIRONMENT") or "development").strip().lower()
+
+    if normalized in allowed:
+        return True
+
+    if env_name == "production":
+        return False
+
+    return bool(_ALLOWED_ORIGIN_RE.match(normalized))
 
 
 def get_client_ip(request: Request) -> str:

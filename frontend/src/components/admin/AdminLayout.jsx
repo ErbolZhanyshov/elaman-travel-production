@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL, PUBLIC_SITE_URL } from '../../config/api'
 import {
   LayoutDashboard,
   Compass,
@@ -23,12 +24,7 @@ import {
   Globe,
 } from 'lucide-react'
 
-const getApiUrl = () => {
-  if (typeof window !== 'undefined' && window.location?.hostname) {
-    return `http://${window.location.hostname}:8000`
-  }
-  return 'http://localhost:8000'
-}
+const getApiUrl = () => API_BASE_URL
 
 const NAV_ITEMS = [
   {
@@ -427,7 +423,7 @@ export default function AdminLayout({ children }) {
         <div className="p-4 border-t border-gray-100 bg-[#F9FAFB] space-y-3">
           {/* Quick link to live public site */}
           <a
-            href="http://localhost:3000"
+            href={PUBLIC_SITE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-pill-outline w-full justify-between text-xs py-2 px-3.5 hover:border-black"
@@ -437,7 +433,7 @@ export default function AdminLayout({ children }) {
               {t('nav_view_site_live', 'Сайтты көрүү (Live)')}
             </span>
             <span className="text-[10px] bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-bold">
-              :3000
+              {new URL(PUBLIC_SITE_URL).host}
             </span>
           </a>
 
@@ -518,7 +514,7 @@ export default function AdminLayout({ children }) {
             </div>
 
             <a
-              href="http://localhost:3000"
+              href={PUBLIC_SITE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-pill-dark text-xs py-1.5 sm:py-2 px-2.5 sm:px-4 whitespace-nowrap flex-shrink-0 inline-flex items-center gap-1.5"

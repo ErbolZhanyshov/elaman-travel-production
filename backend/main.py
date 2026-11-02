@@ -1,5 +1,6 @@
 
 import json
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,6 +35,50 @@ from routers.destinations import router as destinations_router
 
 from security import settings
 
+
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _get_cors_allowed_origins() -> list[str]:
+    configured = os.getenv("CORS_ALLOWED_ORIGINS", "").strip()
+    if configured:
+        return [origin.strip() for origin in configured.split(",") if origin.strip()]
+
+    environment = (os.getenv("ENVIRONMENT") or "development").strip().lower()
+    if environment == "production":
+        return []
+
+    return [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ]
+
+
+def _get_session_cookie_settings() -> tuple[bool, str]:
+    environment = (os.getenv("ENVIRONMENT") or "development").strip().lower()
+    https_only = _env_bool("SESSION_HTTPS_ONLY", environment == "production")
+    same_site = (os.getenv("SESSION_SAME_SITE") or "lax").strip().lower()
+
+    if same_site not in {"lax", "strict", "none"}:
+        same_site = "lax"
+
+    if same_site == "none" and not https_only:
+        same_site = "lax"
+
+    return https_only, same_site
+
 from models.tour_details import (
     TourDetail,
     TourDay,
@@ -49,17 +94,22 @@ from routers.translations import router as translations_router
 from routers.ai_concierge import router as ai_concierge_router
 
 
-Base.metadata.create_all(bind=engine)
+def _is_production_environment() -> bool:
+    return (os.getenv("ENVIRONMENT") or "development").strip().lower() == "production"
 
-from sqlalchemy import text
 
-try:
-    with engine.connect() as _conn:
-        _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;"))
-        _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;"))
-        _conn.commit()
-except Exception as _e:
-    print(f"Tour locations columns verify notice: {_e}")
+if not _is_production_environment():
+    Base.metadata.create_all(bind=engine)
+
+    from sqlalchemy import text
+
+    try:
+        with engine.connect() as _conn:
+            _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;"))
+            _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;"))
+            _conn.commit()
+    except Exception as _e:
+        print(f"Tour locations columns verify notice: {_e}")
 
 
 def seed_default_faqs():
@@ -112,11 +162,12 @@ def seed_default_faqs():
         db.commit()
 
 
-seed_default_faqs()
+if not _is_production_environment():
+    seed_default_faqs()
 
-from seed_attractions import seed_default_attractions
-with SessionLocal() as db:
-    seed_default_attractions(db)
+    from seed_attractions import seed_default_attractions
+    with SessionLocal() as db:
+        seed_default_attractions(db)
 
 
 app = FastAPI(
@@ -125,32 +176,26 @@ app = FastAPI(
     version="1.0.0",
 )
 
+session_https_only, session_same_site = _get_session_cookie_settings()
+
 app.add_middleware(
     SessionMiddleware,
     secret_key=settings.session_secret_key,
     session_cookie="session",
-    same_site="lax",
-    https_only=False,  # Yalnızca yerel geliştirme için.
+    same_site=session_same_site,
+    https_only=session_https_only,
     max_age=60 * 60 * 8,
 )
 
+cors_allowed_origins = _get_cors_allowed_origins()
+allow_origin_regex = None
+if (os.getenv("ENVIRONMENT") or "development").strip().lower() != "production":
+    allow_origin_regex = r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$"
+
 app.add_middleware(
     CORSMiddleware,
-    # Local development origins used by Vite, Next.js, and VS Code Live Server.
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:3001",
-        "http://127.0.0.1:3001",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:5500",
-        "http://127.0.0.1:5500",
-    ],
-    # Also support other localhost and local network ports during local development.
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$",
+    allow_origins=cors_allowed_origins,
+    allow_origin_regex=allow_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

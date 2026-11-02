@@ -7,7 +7,7 @@
   <title>Private Tours — Elaman Travel | Central Asia Tailor-Made Expeditions</title>
   <meta name="description"
     content="Travel at your own pace across Kyrgyzstan, Kazakhstan, and Uzbekistan. Private 4x4 expeditions with personal certified guides, custom dates, and luxury nomadic comfort." />
-  <link rel="canonical" href="http://localhost:3000/private-tours.html" />
+  <link rel="canonical" href="https://elamantravel.com/private-tours.html" />
 
   <!-- Fonts Preload -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +26,7 @@
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
 
   <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
   <script src="shared-logo.js?v=7.0"></script>
 </head>
 
@@ -1272,7 +1273,7 @@
 
     // Load real tours from the existing FastAPI API. The first existing card is used
     // only as a markup template so the original CSS/layout remains unchanged.
-    const PRIVATE_TOURS_API = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+    const PRIVATE_TOURS_API = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
     const escapeTourText = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     const normalizeCountry = (value) => String(value || '').trim().toLowerCase();
     async function loadRealPrivateTours() {

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
+import { API_BASE_URL } from '../../config/api'
 import { ArrowLeft, Plus, Pencil, Trash2, RefreshCw, Users, X, Award, Globe, Check, Sparkles, SlidersHorizontal, Upload, Camera, CheckCircle } from 'lucide-react'
 
-const API_URL = 'http://localhost:8000'
+const API_URL = API_BASE_URL
 
 const AVAILABLE_LANGUAGES = [
   { code: 'KG', label: 'Кыргызча', flag: '🇰🇬' },

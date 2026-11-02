@@ -7,7 +7,7 @@
   <title>Dream Tour Builder — Elaman Travel | Design Your Custom Central Asia Journey</title>
   <meta name="description"
     content="Plan your dream trip to Kyrgyzstan, Kazakhstan, or Uzbekistan. Take our 2-minute interactive tour builder quiz and get an instant custom itinerary and quote." />
-  <link rel="canonical" href="http://localhost:3000/dream-tour.html" />
+  <link rel="canonical" href="https://elamantravel.com/dream-tour.html" />
 
   <!-- Fonts Preload -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +26,7 @@
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
 
   <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
   <script src="shared-logo.js?v=7.0"></script>
 </head>
 
@@ -939,7 +940,7 @@
   <script src="dream-tour.js?v=2.0"></script>
   <script id="elaman-shared-message-form">
     (function () {
-      const API_BASE = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+      const API_BASE = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
       const sourcePage = 'dream-tour.html';
       const form = document.querySelector('#hqInquiryForm');
       if (!form) return;
