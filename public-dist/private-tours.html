@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Tours — Elaman Travel | Central Asia Tailor-Made Expeditions</title>
+  <meta name="description"
+    content="Travel at your own pace across Kyrgyzstan, Kazakhstan, and Uzbekistan. Private 4x4 expeditions with personal certified guides, custom dates, and luxury nomadic comfort." />
+  <link rel="canonical" href="https://elamantravel.com/private-tours.html" />
+
+  <!-- Fonts Preload -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <!-- Browser Tab Favicon (Elaman Travel Logo) -->
+  <link rel="icon" id="siteFavicon" type="image/png" href="favicon.png" />
+  <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
+
+  <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
+  <script src="shared-logo.js?v=7.0"></script>
+</head>
+
+<body class="group-tours-page">
+
+  <!-- ══════════════════════════════════════════
+       1. UNIFIED NAVBAR
+  ══════════════════════════════════════════ -->
+  <header class="navbar navbar--white" id="mainNavbar">
+    <div class="container navbar__inner">
+      <a href="index.html" class="navbar__logo">
+        <span class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="14" y="2" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="2" y="14" width="8" height="8" rx="2" fill="#111827" />
+            <rect x="14" y="14" width="8" height="8" rx="2" fill="#111827" />
+          </svg>
+        </span>
+        <span class="logo-text">Elaman Travel</span>
+      </a>
+
+      <nav class="navbar__nav" id="navLinks">
+        <a href="index.html" class="navbar__link">Home</a>
+        <div class="navbar__dropdown" id="toursDropdown">
+          <button type="button" class="navbar__link dropdown-toggle active" id="toursDropdownBtn" aria-haspopup="true"
+            aria-expanded="false">
+            <span>Tours</span>
+            <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">All Tours</span>
+                <span class="dropdown-item-desc">Browse group &amp; private expeditions</span>
+              </div>
+            </a>
+            <a href="group-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Group Tours</span>
+                <span class="dropdown-item-desc">Fixed departures &amp; small groups</span>
+              </div>
+            </a>
+            <a href="private-tours.html" class="dropdown-item active">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Private Tours</span>
+                <span class="dropdown-item-desc">100% custom &amp; flexible pacing</span>
+              </div>
+            </a>
+            <a href="dream-tour.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Dream Tour</span>
+                <span class="dropdown-item-desc">Interactive itinerary builder</span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <a href="destinations.html" class="navbar__link">Destinations</a>
+        <a href="attractions.html" class="navbar__link">Attractions</a>
+        <a href="index.html#contact" class="navbar__link">Contact</a>
+      </nav>
+
+      <div class="navbar__right">
+        <!-- Language Dropdown (Compact Pill) -->
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="lang-dropdown__btn" id="langDropdownBtn" aria-label="Select Language">
+            <span class="lang-flag" id="langCurrentFlag">🇬🇧</span>
+            <span class="lang-code" id="langCurrentCode">EN</span>
+            <svg class="lang-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="lang-dropdown__menu" id="langDropdownMenu">
+            <button type="button" class="lang-dropdown__item active" data-lang="en">
+              <span class="lang-flag">🇬🇧</span>
+              <span class="lang-name">English</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ru">
+              <span class="lang-flag">🇷🇺</span>
+              <span class="lang-name">Русский</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ky">
+              <span class="lang-flag">🇰🇬</span>
+              <span class="lang-name">Кыргызча</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="tr">
+              <span class="lang-flag">🇹🇷</span>
+              <span class="lang-name">Türkçe</span>
+            </button>
+          </div>
+        </div>
+
+        <a href="dream-tour.html" class="navbar__cta">Plan A Tour</a>
+        <button class="navbar__burger" id="burger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       2. BREADCRUMBS
+  ══════════════════════════════════════════ -->
+  <div class="breadcrumbs-bar">
+    <div class="container">
+      <nav class="breadcrumbs">
+        <a href="index.html">Home</a>
+        <span class="sep">›</span>
+        <span class="current">Private Tours</span>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <!-- ══════════════════════════════════════════
+         3. HERO HEADER & TRUST BADGES
+    ══════════════════════════════════════════ -->
+    <section class="group-tours-hero-page">
+      <div class="container">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">Tailor-Made Expeditions</span>
+        </div>
+        <h1 class="dest-headline" style="font-size: clamp(38px, 5.5vw, 56px); margin-bottom: 12px;">Private Tours</h1>
+        <p class="group-tours-hero-sub">
+          Travel at your own pace across Central Asia — just you, your personal certified guide, and unforgettable
+          mountain landscapes
+        </p>
+
+        <!-- Marketing Trust Row -->
+        <div class="group-hero-benefits-row">
+          <div class="group-benefit-item">
+            <span class="g-ben-icon">⭐</span>
+            <span class="g-ben-text">100% Custom Itineraries</span>
+          </div>
+          <div class="group-benefit-item">
+            <span class="g-ben-icon">🚙</span>
+            <span class="g-ben-text">Private 4x4 SUV Comfort</span>
+          </div>
+          <div class="group-benefit-item">
+            <span class="g-ben-icon">🧭</span>
+            <span class="g-ben-text">Personal Expert Guide</span>
+          </div>
+          <div class="group-benefit-item">
+            <span class="g-ben-icon">📅</span>
+            <span class="g-ben-text">Flexible Departure Any Day</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 14px; justify-content: center; margin-top: 32px; flex-wrap: wrap;">
+          <a href="#private-catalog" class="btn-pill-dark" style="padding: 13px 28px; font-size: 15px;">Browse Private
+            Itineraries ↓</a>
+          <a href="https://wa.me/996700123456?text=Hi%20Elaman%20Travel!%20I%20would%20like%20to%20plan%20a%20private%20custom%20tour."
+            target="_blank" rel="noopener noreferrer" class="btn-pill-wa"
+            style="display: inline-flex; align-items: center; gap: 8px; background: #25D366; color: #fff; padding: 13px 26px; border-radius: var(--radius-pill); font-weight: 700; text-decoration: none;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+              <path
+                d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+              <path
+                d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+            </svg>
+            <span>Request Custom Tour via WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         4. PRIVATE TOURS CATALOG WITH FILTER SIDEBAR
+    ══════════════════════════════════════════ -->
+    <section class="nomads-catalog-section" id="private-catalog">
+      <div class="container">
+        <div class="dest-section-top">
+          <div class="dest-title-wrap">
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">VIP & Individual</span>
+            </div>
+            <h2 class="dest-headline">Curated Private Itineraries</h2>
+            <p class="section-subtext" style="color: #6B7280; font-size: 16px; margin-top: 8px;">
+              Every route can be fine-tuned to your dates, hotel preferences, and activities
+            </p>
+          </div>
+          <div class="nomads-tours-found">
+            Available itineraries: <strong id="privateToursCount">10</strong>
+          </div>
+        </div>
+
+        <!-- Mobile Drawer Backdrop -->
+        <div class="nomads-filter-backdrop" id="nomadsFilterBackdrop" onclick="closeNomadsMobileFilters()"></div>
+
+        <div class="nomads-catalog-layout">
+          <!-- Sidebar Filters -->
+          <aside class="nomads-filter-sidebar">
+            <div class="nomads-sidebar-head">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <button type="button" class="btn-close-filter-drawer" onclick="closeNomadsMobileFilters()" aria-label="Close filters">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+                <h3>Filters</h3>
+              </div>
+              <button type="button" class="btn-reset-filters" onclick="resetPrivateFilters()">Reset all</button>
+            </div>
+
+            <!-- Country Filter -->
+            <div class="nomads-filter-group">
+              <div class="nomads-filter-title">Country</div>
+              <div class="nomads-filter-options">
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterCountry" value="all" class="nomads-radio-input" checked
+                    onchange="applyPrivateFilters()" />
+                  All countries
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterCountry" value="Kyrgyzstan" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  🇰🇬 Kyrgyzstan
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterCountry" value="Uzbekistan" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  🇺🇿 Uzbekistan
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterCountry" value="Kazakhstan" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  🇰🇿 Kazakhstan
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterCountry" value="Turkey" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  🇹🇷 Turkey
+                </label>
+              </div>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="nomads-filter-group">
+              <div class="nomads-filter-title">Category</div>
+              <div class="nomads-filter-options">
+                <label class="nomads-filter-label"><input type="radio" name="filterCategory" value="all"
+                    class="nomads-radio-input" checked onchange="applyPrivateFilters()" /> All categories</label>
+                <label class="nomads-filter-label"><input type="radio" name="filterCategory" value="Private Tour"
+                    class="nomads-radio-input" onchange="applyPrivateFilters()" /> Private Tour</label>
+                <label class="nomads-filter-label"><input type="radio" name="filterCategory" value="Group Tour"
+                    class="nomads-radio-input" onchange="applyPrivateFilters()" /> Group Tour</label>
+                <label class="nomads-filter-label"><input type="radio" name="filterCategory" value="Cultural"
+                    class="nomads-radio-input" onchange="applyPrivateFilters()" /> Cultural</label>
+                <label class="nomads-filter-label"><input type="radio" name="filterCategory" value="Adventure"
+                    class="nomads-radio-input" onchange="applyPrivateFilters()" /> Adventure</label>
+                <label class="nomads-filter-label"><input type="radio" name="filterCategory" value="Nature"
+                    class="nomads-radio-input" onchange="applyPrivateFilters()" /> Nature</label>
+                <label class="nomads-filter-label"><input type="radio" name="filterCategory" value="Historical"
+                    class="nomads-radio-input" onchange="applyPrivateFilters()" /> Historical</label>
+              </div>
+            </div>
+
+            <!-- Difficulty -->
+            <div class="nomads-filter-group">
+              <div class="nomads-filter-title">Difficulty</div>
+              <div class="nomads-filter-options">
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterDifficulty" value="all" class="nomads-radio-input" checked
+                    onchange="applyPrivateFilters()" />
+                  All levels
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterDifficulty" value="Easy" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  Easy (Leisure & Culture)
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterDifficulty" value="Medium" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  Medium (Active & Nature)
+                </label>
+              </div>
+            </div>
+
+            <!-- Season -->
+            <div class="nomads-filter-group">
+              <div class="nomads-filter-title">Season</div>
+              <div class="nomads-filter-options">
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterSeason" value="all" class="nomads-radio-input" checked
+                    onchange="applyPrivateFilters()" />
+                  All seasons
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterSeason" value="Year-round" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  Year-round
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterSeason" value="Warm season" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  Warm season
+                </label>
+              </div>
+            </div>
+
+            <!-- Duration -->
+            <div class="nomads-filter-group">
+              <div class="nomads-filter-title">Duration</div>
+              <div class="nomads-filter-options">
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterDuration" value="all" class="nomads-radio-input" checked
+                    onchange="applyPrivateFilters()" />
+                  Any duration
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterDuration" value="short" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  Up to 4 days
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterDuration" value="medium" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  5–7 days
+                </label>
+                <label class="nomads-filter-label">
+                  <input type="radio" name="filterDuration" value="long" class="nomads-radio-input"
+                    onchange="applyPrivateFilters()" />
+                  8+ days
+                </label>
+              </div>
+            </div>
+
+            <!-- Price USD -->
+            <div class="nomads-filter-group">
+              <div class="nomads-filter-title">Price, USD</div>
+              <div class="nomads-price-inputs">
+                <div class="nomads-price-field">
+                  <span>From</span>
+                  <input type="number" id="privatePriceMin" class="nomads-price-input" placeholder="0" min="0"
+                    oninput="applyPrivateFilters()" />
+                </div>
+                <div class="nomads-price-field">
+                  <span>To</span>
+                  <input type="number" id="privatePriceMax" class="nomads-price-input" placeholder="2500" min="0"
+                    oninput="applyPrivateFilters()" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Mobile Drawer Sticky Footer -->
+            <div class="nomads-sidebar-mobile-footer">
+              <button type="button" class="btn-sidebar-apply" onclick="closeNomadsMobileFilters()">
+                <span>View Tours</span> (<strong id="mobileApplyCount">10</strong>)
+              </button>
+            </div>
+          </aside>
+
+          <!-- Main Grid -->
+          <div class="nomads-catalog-main">
+            <div class="nomads-catalog-top-bar">
+              <div class="nomads-tours-found">
+                Showing <strong id="privateCardsCountDisplay">10</strong> private itineraries · Flexible start on any
+                date
+              </div>
+
+              <div class="nomads-top-controls-row">
+                <!-- Mobile Filter Trigger Button -->
+                <button type="button" class="btn-mobile-filter-trigger" onclick="openNomadsMobileFilters()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="21" x2="4" y2="14"></line>
+                    <line x1="4" y1="10" x2="4" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12" y2="3"></line>
+                    <line x1="20" y1="21" x2="20" y2="16"></line>
+                    <line x1="20" y1="12" x2="20" y2="3"></line>
+                    <line x1="1" y1="14" x2="7" y2="14"></line>
+                    <line x1="9" y1="8" x2="15" y2="8"></line>
+                    <line x1="17" y1="16" x2="23" y2="16"></line>
+                  </svg>
+                  <span>Filters</span>
+                  <span class="nomads-filter-count-badge" id="mobileFilterCountBadge" style="display:none;">0</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Filter Country Chips -->
+            <div class="nomads-quick-chips">
+              <button type="button" class="nomads-chip active" data-country="all" onclick="selectQuickCountryFilter('all', this)">All</button>
+              <button type="button" class="nomads-chip" data-country="Kyrgyzstan" onclick="selectQuickCountryFilter('Kyrgyzstan', this)">🇰🇬 Kyrgyzstan</button>
+              <button type="button" class="nomads-chip" data-country="Uzbekistan" onclick="selectQuickCountryFilter('Uzbekistan', this)">🇺🇿 Uzbekistan</button>
+              <button type="button" class="nomads-chip" data-country="Kazakhstan" onclick="selectQuickCountryFilter('Kazakhstan', this)">🇰🇿 Kazakhstan</button>
+            </div>
+
+            <div class="nomads-cards-grid" id="privateCardsGrid">
+
+              <!-- Tour 1 -->
+              <article class="nomads-tour-grid-card" data-country="Uzbekistan" data-diff="Easy" data-season="Year-round"
+                data-days="5" data-price="960">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&auto=format&fit=crop&q=80"
+                    alt="Gastronomic tour of Uzbekistan" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Uzbekistan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Gastronomic Tour of Uzbekistan</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Tashkent, Samarkand, Bukhara
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Easy</span>
+                    <span class="nomads-pill-tag">5 days</span>
+                    <span class="nomads-pill-tag">Year-round</span>
+                    <span class="nomads-pill-tag">Masterclasses</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$960 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=51" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20the%20Private%20Gastronomic%20Tour%20of%20Uzbekistan"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 2 -->
+              <article class="nomads-tour-grid-card" data-country="Uzbekistan" data-diff="Easy" data-season="Year-round"
+                data-days="6" data-price="1280">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800&auto=format&fit=crop&q=80"
+                    alt="Luxury Uzbekistan Heritage Tour" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Uzbekistan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Luxury Uzbekistan Heritage VIP Tour</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Boutique Hotels & High-Speed Train
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Easy</span>
+                    <span class="nomads-pill-tag">6 days</span>
+                    <span class="nomads-pill-tag">Year-round</span>
+                    <span class="nomads-pill-tag">VIP Concierge</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$1,280 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=50" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Luxury%20Uzbekistan%20Heritage%20VIP%20Tour"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 3 -->
+              <article class="nomads-tour-grid-card" data-country="Uzbekistan" data-diff="Easy" data-season="Year-round"
+                data-days="3" data-price="730">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&auto=format&fit=crop&q=80"
+                    alt="Individual tour of Samarkand" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Uzbekistan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Individual Tour of Samarkand</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Registan, Gur-Emir & Shah-i Zinda
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Easy</span>
+                    <span class="nomads-pill-tag">3 days</span>
+                    <span class="nomads-pill-tag">Year-round</span>
+                    <span class="nomads-pill-tag">Private Guide</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$730 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=49" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Individual%20Tour%20of%20Samarkand"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 4 -->
+              <article class="nomads-tour-grid-card" data-country="Kazakhstan" data-diff="Medium"
+                data-season="Warm season" data-days="6" data-price="1220">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1508873696983-2df5293cb32f?w=800&auto=format&fit=crop&q=80"
+                    alt="Photo tour of Kazakhstan" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Kazakhstan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Photo Tour of Kazakhstan</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Altyn-Emel, Charyn & Alpine Lakes
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Medium</span>
+                    <span class="nomads-pill-tag">6 days</span>
+                    <span class="nomads-pill-tag">Warm season</span>
+                    <span class="nomads-pill-tag">4x4 Land Cruiser</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$1,220 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=45" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Photo%20Tour%20of%20Kazakhstan"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 5 -->
+              <article class="nomads-tour-grid-card" data-country="Kazakhstan" data-diff="Medium"
+                data-season="Warm season" data-days="4" data-price="1050">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&auto=format&fit=crop&q=80"
+                    alt="Charyn, Kolsai and Kaindy privately" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Kazakhstan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Charyn, Kolsai and Kaindy Privately</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Sunken Forest & Valley of Castles
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Medium</span>
+                    <span class="nomads-pill-tag">4 days</span>
+                    <span class="nomads-pill-tag">Warm season</span>
+                    <span class="nomads-pill-tag">Private Eco-Lodge</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$1,050 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=44" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Charyn,%20Kolsai%20and%20Kaindy%20Privately"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 6 -->
+              <article class="nomads-tour-grid-card" data-country="Kazakhstan" data-diff="Easy" data-season="Year-round"
+                data-days="4" data-price="800">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=800&auto=format&fit=crop&q=80"
+                    alt="Individual tour of Almaty and the mountains" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Kazakhstan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Individual Tour of Almaty & Mountains</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Medeu, Shymbulak & Kok-Tobe
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Easy</span>
+                    <span class="nomads-pill-tag">4 days</span>
+                    <span class="nomads-pill-tag">Year-round</span>
+                    <span class="nomads-pill-tag">City & Nature</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$800 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=43" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Individual%20Tour%20of%20Almaty%20and%20the%20mountains"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 7 -->
+              <article class="nomads-tour-grid-card" data-country="Kyrgyzstan" data-diff="Medium"
+                data-season="Warm season" data-days="7" data-price="1150">
+                <div class="nomads-card-media">
+                  <img src="https://images.unsplash.com/photo-1553610575-6bf6c049e4a5?w=800&auto=format&fit=crop&q=80"
+                    alt="Photo tour of Tien Shan & Issyk-Kul" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Kyrgyzstan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Photo Tour of Tien Shan & Issyk-Kul</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Skazka Canyon, Jeti-Oguz, Karakol
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Medium</span>
+                    <span class="nomads-pill-tag">7 days</span>
+                    <span class="nomads-pill-tag">Warm season</span>
+                    <span class="nomads-pill-tag">Lakeside Resorts</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$1,150 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=38" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Photo%20Tour%20of%20Tien%20Shan%20and%20Issyk-Kul"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 8 -->
+              <article class="nomads-tour-grid-card" data-country="Kyrgyzstan" data-diff="Medium"
+                data-season="Warm season" data-days="5" data-price="890">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80"
+                    alt="Exclusive Horseback Expedition to Son-Kul" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Kyrgyzstan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Horseback Expedition to Son-Kul</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Nomadic Pastures at 3,016m Altitude
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Medium</span>
+                    <span class="nomads-pill-tag">5 days</span>
+                    <span class="nomads-pill-tag">Warm season</span>
+                    <span class="nomads-pill-tag">Private Yurt Camp</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$890 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=39" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Horseback%20Expedition%20to%20Son-Kul"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 9 -->
+              <article class="nomads-tour-grid-card" data-country="Kyrgyzstan" data-diff="Easy" data-season="Year-round"
+                data-days="3" data-price="620">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=800&auto=format&fit=crop&q=80"
+                    alt="Ala-Archa & Issyk-Kul Private Escape" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 Kyrgyzstan</span>
+                  <span class="nomads-card-private-badge">⭐ Private VIP</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Ala-Archa & Issyk-Kul Private Escape</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Bishkek, Gorge Hikes & Pearl of KG
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Easy</span>
+                    <span class="nomads-pill-tag">3 days</span>
+                    <span class="nomads-pill-tag">Year-round</span>
+                    <span class="nomads-pill-tag">Quick Weekend</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$620 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=37" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Ala-Archa%20and%20Issyk-Kul%20Private%20Escape"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Tour 10 -->
+              <article class="nomads-tour-grid-card" data-country="Kyrgyzstan" data-diff="Medium"
+                data-season="Warm season" data-days="14" data-price="2450">
+                <div class="nomads-card-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80"
+                    alt="Grand Silk Road 3-Country Odyssey" class="nomads-card-img" />
+                  <span class="nomads-card-country-badge">📍 KG · KZ · UZ</span>
+                  <span class="nomads-card-private-badge">⭐ Grand Tour</span>
+                </div>
+                <div class="nomads-card-content">
+                  <h3 class="nomads-card-title">Grand Silk Road 3-Country Odyssey</h3>
+                  <div class="nomads-card-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                    </svg>
+                    Kyrgyzstan, Kazakhstan & Uzbekistan
+                  </div>
+                  <div class="nomads-card-pills">
+                    <span class="nomads-pill-tag">Medium</span>
+                    <span class="nomads-pill-tag">14 days</span>
+                    <span class="nomads-pill-tag">Warm season</span>
+                    <span class="nomads-pill-tag">All-Inclusive VIP</span>
+                  </div>
+                  <div class="nomads-card-footer">
+                    <div class="nomads-card-price-col">
+                      <span class="nomads-card-price-label">Price per person</span>
+                      <span class="nomads-card-price-val">$2,450 <span>USD</span></span>
+                    </div>
+                    <div class="nomads-card-actions">
+                      <a href="tour.html?id=57" class="btn-card-details">View Details</a>
+                      <a href="https://wa.me/996700123456?text=Hi!%20I%20am%20interested%20in%20Grand%20Silk%20Road%203-Country%20Odyssey"
+                        target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp"
+                        title="Chat on WhatsApp">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                          <path
+                            d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                          <path
+                            d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         5. WHY TRAVEL PRIVATELY WITH ELAMAN TRAVEL?
+    ══════════════════════════════════════════ -->
+    <section class="private-benefits-section">
+      <div class="container">
+        <div style="text-align: center; max-width: 700px; margin: 0 auto;">
+          <div class="slanted-badge-wrap">
+            <span class="slanted-badge">Uncompromising Quality</span>
+          </div>
+          <h2 class="dest-headline">Why Choose A Private Tour?</h2>
+          <p class="section-subtext" style="color: #6B7280; font-size: 16px; margin-top: 8px;">
+            The luxury of freedom, personalized pacing, and authentic access to nomadic life
+          </p>
+        </div>
+
+        <div class="private-benefits-grid">
+          <div class="private-benefit-card">
+            <div class="private-benefit-icon">⏱️</div>
+            <h3 class="private-benefit-title">Your Own Schedule</h3>
+            <p class="private-benefit-text">
+              Wake up when you feel rested, linger at mountain viewpoints, or pause for tea in yurt settlements whenever
+              you desire.
+            </p>
+          </div>
+
+          <div class="private-benefit-card">
+            <div class="private-benefit-icon">👨‍👩‍👧‍👦</div>
+            <h3 class="private-benefit-title">Just Your Group</h3>
+            <p class="private-benefit-text">
+              Travel exclusively with family, partner, or friends. No waiting for strangers, no rigid group dynamics.
+            </p>
+          </div>
+
+          <div class="private-benefit-card">
+            <div class="private-benefit-icon">🚙</div>
+            <h3 class="private-benefit-title">Comfortable 4x4 Fleet</h3>
+            <p class="private-benefit-text">
+              Rugged Toyota Land Cruisers, Lexus, or premium Mercedes Sprinters maintained to top safety standards.
+            </p>
+          </div>
+
+          <div class="private-benefit-card">
+            <div class="private-benefit-icon">🛎️</div>
+            <h3 class="private-benefit-title">24/7 Concierge Support</h3>
+            <p class="private-benefit-text">
+              From border permits and special dietary requirements to last-minute flight adjustments, we handle every
+              detail.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         6. HAVE QUESTIONS? (Traveli Signature Luxury Split)
+    ══════════════════════════════════════════ -->
+    <section class="have-questions-section" id="have-questions">
+      <div class="container">
+        <div class="have-questions-grid">
+          <!-- Left: Dark Luxury Support Panel -->
+          <div class="hq-info-box">
+            <div>
+              <div class="slanted-badge-wrap">
+                <span class="slanted-badge slanted-badge--white">24/7 Travel Support</span>
+              </div>
+              <h2 class="hq-title">
+                Have questions?<br />
+                Let's plan your<br />
+                private journey.
+              </h2>
+              <p class="hq-info-sub">
+                Speak directly with our senior expedition designers. We customize routes, dates, hotel tiers, and
+                special activities for private travelers.
+              </p>
+
+              <div class="hq-whatsapp-card">
+                <div class="hq-wa-text">
+                  <h4>Instant WhatsApp Chat</h4>
+                  <p>+996 700 123 456</p>
+                </div>
+                <a href="https://wa.me/996700123456?text=Hi%20Elaman%20Travel!%20I%20have%20questions%20about%20private%20tours." target="_blank" rel="noopener noreferrer" class="btn-hq-write">
+                  <span>Chat Now</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="hq-contacts-list">
+              <h4>Direct contacts</h4>
+              <ul>
+                <li>
+                  <a href="tel:+996700123456">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    +996 700 123 456
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:info@elaman_travel_kg">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                    info@elaman_travel_kg
+                  </a>
+                </li>
+                <li>
+                  <span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    Bishkek, Kyrgyzstan / Central Asia
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right: Crisp White Consultation Card -->
+          <div class="hq-form-box">
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Quick Inquiry</span>
+            </div>
+            <h3 class="hq-form-title">Request A Private Tour Quote</h3>
+            <p class="hq-form-sub">
+              Tell us your approximate dates and interests. We will send you a tailored proposal and quote within 15
+              minutes.
+            </p>
+
+            <form class="hq-form" id="hqPrivateInquiryForm" onsubmit="handlePrivateInquiry(event)">
+              <div class="hq-form-grid">
+                <div class="hq-form-group">
+                  <label for="pName">Full Name <span class="req">*</span></label>
+                  <input type="text" id="pName" name="full_name" class="hq-input" placeholder="Enter your full name"
+                    autocomplete="name" required maxlength="200" />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="pEmail">Email <span class="req">*</span></label>
+                  <input type="email" id="pEmail" name="email" class="hq-input" placeholder="you@example.com"
+                    autocomplete="email" required maxlength="254" />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="pPhone">Phone Number <span class="req">*</span></label>
+                  <input type="tel" id="pPhone" name="phone" class="hq-input" placeholder="+996 ..." autocomplete="tel"
+                    required maxlength="80" />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="pMessage">Message (optional)</label>
+                  <textarea id="pMessage" name="message" class="hq-textarea"
+                    placeholder="Write your message (optional)..." maxlength="5000"></textarea>
+                </div>
+              </div>
+
+              <div class="hq-form-trust">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>We will contact you using the details provided.</span>
+              </div>
+
+              <p id="pInquiryFeedback" role="status" aria-live="polite" style="display:none"></p>
+              <button type="submit" class="btn-hq-submit" id="pSubmitBtn">
+                <span>Submit Private Tour Request</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         7. FOLLOW US ON SOCIAL MEDIA
+    ══════════════════════════════════════════ -->
+    <section class="nomads-social-section">
+      <div class="container">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">Social Community</span>
+        </div>
+        <h2 class="dest-headline">Follow us on social media</h2>
+        <p class="section-subtext" style="color: #6B7280; font-size: 16px; margin: 8px auto 0; max-width: 600px;">
+          Live stories from high mountain passes, turquoise alpine lakes, and historic Silk Road alleys
+        </p>
+        <div class="nomads-social-grid">
+          <!-- Instagram -->
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer"
+            class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80"
+                alt="Instagram" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top ig-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                </svg>
+                <span>Instagram</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Daily stories & reels</span>
+                <h4 class="social-meta-title">@elaman_travel_kg</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Follow on Instagram</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- YouTube -->
+          <a href="https://youtube.com/@elamantravel" target="_blank" rel="noopener noreferrer"
+            class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1596793393989-9a1ac5a66574?w=800&auto=format&fit=crop&q=80"
+                alt="YouTube" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top yt-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+                <span>YouTube</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">4K expedition travel films</span>
+                <h4 class="social-meta-title">Elaman Travel KG</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Watch Expeditions</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- Telegram -->
+          <a href="https://t.me/elamantravel" target="_blank" rel="noopener noreferrer" class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800&auto=format&fit=crop&q=80"
+                alt="Telegram" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top tg-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.536-.194 1.006.131.832.946z" />
+                </svg>
+                <span>Telegram</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Route announcements & chats</span>
+                <h4 class="social-meta-title">@elamantravel</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Join Channel</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- WhatsApp -->
+          <a href="https://wa.me/996700123456?text=Hi%20Elaman%20Travel!%20I%20have%20questions%20about%20tours."
+            target="_blank" rel="noopener noreferrer" class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80"
+                alt="WhatsApp" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top wa-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z" />
+                  <path
+                    d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z" />
+                </svg>
+                <span>WhatsApp</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Direct manager support & booking</span>
+                <h4 class="social-meta-title">+996 700 123 456</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Chat with Us</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       8. UNIFIED FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a href="index.html" class="navbar__logo">
+          <span class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="8" height="8" rx="2" fill="#df8a3c" />
+              <rect x="14" y="2" width="8" height="8" rx="2" fill="#df8a3c" />
+              <rect x="2" y="14" width="8" height="8" rx="2" fill="#df8a3c" />
+              <rect x="14" y="14" width="8" height="8" rx="2" fill="#df8a3c" />
+            </svg>
+          </span>
+          <span class="logo-text">Elaman Travel</span>
+        </a>
+        <p class="brand-desc">
+          Authentic group &amp; private tours across Central Asia. Discover nomadic culture and breathtaking landscapes
+          with local expert guides.
+        </p>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Explore</h5>
+        <a href="group-tours.html">Group Tours</a>
+        <a href="private-tours.html">Private Tours</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="attractions.html">Attractions</a>
+        <a href="dream-tour.html">✨ Dream Tour</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Company</h5>
+        <a href="index.html#about">About Us</a>
+        <a href="index.html#team">Our Team</a>
+        <a href="index.html#how-to-join">How to Join</a>
+        <a href="index.html#discounts">Discounts</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#social">Social Media</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Contact</h5>
+        <p id="footerPhone">+996 700 123 456</p>
+        <p id="footerEmail">info@elaman_travel_kg</p>
+        <p id="footerAddress">Бишкек шаары, Чүй проспектиси 124</p>
+        <p id="footerHours">Дүйшөмбү - Ишемби: 09:00 - 19:00</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© 2026 Elaman Travel. All rights reserved. Made by <strong>Zero Digital</strong>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════
+       9. SCRIPT
+  ══════════════════════════════════════════ -->
+  <script>
+    'use strict';
+
+    // Load real tours from the existing FastAPI API. The first existing card is used
+    // only as a markup template so the original CSS/layout remains unchanged.
+    const PRIVATE_TOURS_API = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
+    const escapeTourText = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const normalizeCountry = (value) => String(value || '').trim().toLowerCase();
+    async function loadRealPrivateTours() {
+      const grid = document.getElementById('privateCardsGrid');
+      if (!grid) return;
+      const template = grid.querySelector('.nomads-tour-grid-card');
+      if (!template) return;
+      try {
+        const response = await fetch(`${PRIVATE_TOURS_API}/tours/?active_only=true&sort=bestselling`);
+        if (!response.ok) throw new Error(`Tour API returned ${response.status}`);
+        const tours = await response.json();
+        if (!Array.isArray(tours)) throw new Error('Tour API response is not a list');
+        const rows = await Promise.all(tours.map(async (tour) => {
+          try {
+            const detailResponse = await fetch(`${PRIVATE_TOURS_API}/tours/${tour.id}/details`);
+            const details = detailResponse.ok ? await detailResponse.json() : {};
+            return { ...tour, details };
+          } catch (_) { return { ...tour, details: {} }; }
+        }));
+        const query = new URLSearchParams(window.location.search);
+        const selectedCountry = query.get('country');
+        const getFallbackImg = (t) => {
+          const s = `${t.title || ''} ${t.slug || ''}`.toLowerCase();
+          if (s.includes('uzbek') || s.includes('samarkand') || s.includes('bazaar')) return 'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=700&auto=format&fit=crop&q=80';
+          if (s.includes('kazak') || s.includes('charyn') || s.includes('almaty')) return 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=700&auto=format&fit=crop&q=80';
+          if (s.includes('sary') || s.includes('issyk') || s.includes('lake')) return 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=700&auto=format&fit=crop&q=80';
+          return 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80';
+        };
+        const privateRows = rows.filter((tour) => {
+          const cat = ((tour.details?.category || tour.category || '')).toLowerCase();
+          return cat.includes('private') || !cat.includes('group');
+        });
+
+        grid.innerHTML = '';
+        privateRows.forEach((tour) => {
+          const details = tour.details || {};
+          const card = template.cloneNode(true);
+          const country = details.country || tour.country || '';
+          const category = details.category || tour.category || '';
+          const difficulty = details.difficulty || tour.difficulty || 'Easy';
+          const season = details.season || tour.season || 'Year-round';
+          const days = Number(tour.duration_days) || 0;
+          const price = Number(tour.price) || 0;
+          const currency = tour.currency || 'USD';
+          const locations = Array.isArray(details.locations) ? details.locations : [];
+          const locationText = locations.map((item) => item.city || item.name).filter(Boolean).slice(0, 3).join(', ') || tour.location_summary || '';
+          // The Private Tours card must use the admin's 'Genel bakış fotoğrafı' first.
+          const image = details.overview_image || details.hero_image || tour.overview_image || tour.hero_image || (Array.isArray(details.days) ? details.days.find((day) => day.image_url)?.image_url : '') || getFallbackImg(tour);
+          card.dataset.country = country;
+          card.dataset.category = category;
+          card.dataset.diff = difficulty;
+          card.dataset.season = season;
+          card.dataset.days = String(days);
+          card.dataset.price = String(price);
+          const imageEl = card.querySelector('.nomads-card-img');
+          if (imageEl) {
+            if (image) {
+              const imageValue = String(image).trim();
+              let imageUrl = imageValue;
+              if (/^https?:\/\//i.test(imageValue)) {
+                imageUrl = imageValue;
+              } else if (imageValue.startsWith('/')) {
+                imageUrl = `${PRIVATE_TOURS_API}${imageValue}`;
+              } else {
+                // Admin stores uploaded images as keys; resolve them through the backend media endpoint.
+                const encodedKey = imageValue.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+                imageUrl = `${PRIVATE_TOURS_API}/media/images/${encodedKey}`;
+              }
+              imageEl.src = imageUrl;
+              imageEl.alt = tour.title || 'Tour';
+              imageEl.style.display = '';
+              imageEl.onerror = () => { imageEl.src = getFallbackImg(tour); };
+            } else { imageEl.removeAttribute('src'); imageEl.alt = ''; imageEl.style.display = 'none'; }
+          }
+          const countryBadge = card.querySelector('.nomads-card-country-badge');
+          if (countryBadge) {
+            const rankTag = (tour.sales_rank === 1 && tour.bookings_count > 0) ? '🏆 #1 Bestseller · ' : (tour.is_bestseller ? '🔥 Top Seller · ' : '');
+            countryBadge.textContent = country ? `${rankTag}📍 ${country}` : `${rankTag}📍 Central Asia`;
+          }
+          const title = card.querySelector('.nomads-card-title');
+          if (title) title.textContent = tour.title || 'Tour';
+          const location = card.querySelector('.nomads-card-location');
+          if (location) {
+            const svg = location.querySelector('svg');
+            location.textContent = locationText || (details.overview_description || tour.description || 'Explore this tour');
+            if (svg) location.prepend(svg);
+          }
+          const pills = card.querySelector('.nomads-card-pills');
+          if (pills) {
+            const privatePills = ['⭐ 100% Private', '🚙 4x4 Included', 'Flexible Dates', difficulty, `${days} days`];
+            pills.innerHTML = privatePills.map((value) => `<span class="nomads-pill-tag">${escapeTourText(value)}</span>`).join('');
+          }
+          const isDisc = Boolean(tour.is_discounted) && Number(tour.discount_percent || 0) > 0;
+          const discPercent = Number(tour.discount_percent || 0);
+          const baseEffective = isDisc ? Math.round(price * (1 - discPercent / 100)) : price;
+          const tier4Price = Math.round(baseEffective * 0.75); // Group of 4+
+          const priceEl = card.querySelector('.nomads-card-price-val');
+          if (priceEl) {
+            priceEl.innerHTML = `
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <div style="font-size:10.5px;font-weight:700;color:#df8a3c;letter-spacing:0.5px;">From (group of 4+):</div>
+                <div style="display:flex;align-items:baseline;gap:4px;">
+                  <strong style="color:#0f172a;font-size:21px;font-weight:800;">$${tier4Price.toLocaleString('en-US')}</strong>
+                  <span style="font-size:11.5px;color:#64748b;font-weight:600;">/ person</span>
+                </div>
+                <div style="font-size:10.5px;color:#94a3b8;font-weight:500;">Duo (2 pers): $${baseEffective.toLocaleString('en-US')} / pers</div>
+              </div>
+            `;
+          }
+          const detailsLink = card.querySelector('.btn-card-details');
+          if (detailsLink) detailsLink.href = `tour.html?id=${encodeURIComponent(tour.id)}`;
+          const waLink = card.querySelector('.btn-card-wa');
+          if (waLink) {
+            const message = `Hi! I am interested in ${tour.title || 'a tour'}${country ? ` in ${country}` : ''}.`;
+            waLink.href = `https://wa.me/996700123456?text=${encodeURIComponent(message)}`;
+          }
+          grid.appendChild(card);
+        });
+        const count = document.getElementById('privateCardsCountDisplay');
+        if (count) count.textContent = String(rows.length);
+        if (selectedCountry) {
+          const countryOption = Array.from(document.querySelectorAll('input[name="filterCountry"]')).find((input) => normalizeCountry(input.value) === normalizeCountry(selectedCountry));
+          if (countryOption) countryOption.checked = true;
+        }
+        applyPrivateFilters();
+      } catch (error) {
+        console.error('Could not load real tours:', error);
+        grid.innerHTML = '<p style="grid-column:1/-1;padding:24px;text-align:center;">Tours could not be loaded. Please check that the Elaman Travel API is running.</p>';
+        const count = document.getElementById('privateCardsCountDisplay');
+        if (count) count.textContent = '0';
+      }
+    }
+
+        // Mobile Drawer Handlers
+    function openNomadsMobileFilters() {
+      const sidebar = document.querySelector('.nomads-filter-sidebar');
+      const backdrop = document.getElementById('nomadsFilterBackdrop');
+      if (sidebar) sidebar.classList.add('mobile-open');
+      if (backdrop) backdrop.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeNomadsMobileFilters() {
+      const sidebar = document.querySelector('.nomads-filter-sidebar');
+      const backdrop = document.getElementById('nomadsFilterBackdrop');
+      if (sidebar) sidebar.classList.remove('mobile-open');
+      if (backdrop) backdrop.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // Quick Country Filter Pills Handler
+    function selectQuickCountryFilter(countryVal, chipBtn) {
+      const radio = document.querySelector(`input[name="filterCountry"][value="${countryVal}"]`);
+      if (radio) {
+        radio.checked = true;
+      }
+      document.querySelectorAll('.nomads-chip').forEach(el => el.classList.remove('active'));
+      if (chipBtn) chipBtn.classList.add('active');
+      applyPrivateFilters();
+    }
+
+    // Close mobile drawer on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeNomadsMobileFilters();
+      }
+    });
+
+    function applyPrivateFilters() {
+      const countryVal = document.querySelector('input[name="filterCountry"]:checked')?.value || 'all';
+      const categoryVal = document.querySelector('input[name="filterCategory"]:checked')?.value || 'all';
+      const diffVal = document.querySelector('input[name="filterDifficulty"]:checked')?.value || 'all';
+      const seasonVal = document.querySelector('input[name="filterSeason"]:checked')?.value || 'all';
+      const durVal = document.querySelector('input[name="filterDuration"]:checked')?.value || 'all';
+      const priceMin = parseFloat(document.getElementById('privatePriceMin')?.value) || 0;
+      const priceMaxVal = document.getElementById('privatePriceMax')?.value;
+      const priceMax = priceMaxVal ? parseFloat(priceMaxVal) : Infinity;
+
+      const cards = document.querySelectorAll('#privateCardsGrid .nomads-tour-grid-card');
+      let visible = 0;
+
+      cards.forEach(card => {
+        const cCountry = card.getAttribute('data-country');
+        const cCategory = card.getAttribute('data-category') || '';
+        const cDiff = card.getAttribute('data-diff');
+        const cSeason = card.getAttribute('data-season');
+        const cDays = parseInt(card.getAttribute('data-days'), 10) || 0;
+        const cPrice = parseFloat(card.getAttribute('data-price')) || 0;
+
+        let matchCountry = (countryVal === 'all' || normalizeCountry(cCountry) === normalizeCountry(countryVal));
+        let matchCategory = (categoryVal === 'all' || cCategory === categoryVal);
+        let matchDiff = (diffVal === 'all' || cDiff === diffVal);
+        let matchSeason = (seasonVal === 'all' || cSeason === seasonVal);
+
+        let matchDur = true;
+        if (durVal === 'short') matchDur = (cDays <= 4);
+        else if (durVal === 'medium') matchDur = (cDays >= 5 && cDays <= 7);
+        else if (durVal === 'long') matchDur = (cDays >= 8);
+
+        let matchPrice = (cPrice >= priceMin && cPrice <= priceMax);
+
+        if (matchCountry && matchCategory && matchDiff && matchSeason && matchDur && matchPrice) {
+          card.style.display = 'flex';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      const countEl = document.getElementById('privateToursCount');
+      if (countEl) countEl.textContent = visible;
+      const displayEl = document.getElementById('privateCardsCountDisplay');
+      if (displayEl) displayEl.textContent = visible;
+      const mobileApplyEl = document.getElementById('mobileApplyCount');
+      if (mobileApplyEl) mobileApplyEl.textContent = visible;
+
+      // Sync Quick Country Chips
+      const currentCountry = countryVal;
+      document.querySelectorAll('.nomads-chip').forEach(chip => {
+        if (chip.getAttribute('data-country') === currentCountry) {
+          chip.classList.add('active');
+        } else {
+          chip.classList.remove('active');
+        }
+      });
+
+      // Update Mobile Filter Active Count Badge
+      let activeFilterCount = 0;
+      if (countryVal !== 'all') activeFilterCount++;
+      if (categoryVal !== 'all') activeFilterCount++;
+      if (diffVal !== 'all') activeFilterCount++;
+      if (seasonVal !== 'all') activeFilterCount++;
+      if (durVal !== 'all') activeFilterCount++;
+      if (priceMin > 0 || (priceMaxVal && String(priceMaxVal).trim() !== '')) activeFilterCount++;
+
+      const badge = document.getElementById('mobileFilterCountBadge');
+      const triggerBtn = document.querySelector('.btn-mobile-filter-trigger');
+      if (badge) {
+        if (activeFilterCount > 0) {
+          badge.textContent = activeFilterCount;
+          badge.style.display = 'inline-flex';
+          if (triggerBtn) triggerBtn.classList.add('active');
+        } else {
+          badge.style.display = 'none';
+          if (triggerBtn) triggerBtn.classList.remove('active');
+        }
+      }
+    }
+
+    function resetPrivateFilters() {
+      const countryAll = document.querySelector('input[name="filterCountry"][value="all"]');
+      if (countryAll) countryAll.checked = true;
+
+      const categoryAll = document.querySelector('input[name="filterCategory"][value="all"]');
+      if (categoryAll) categoryAll.checked = true;
+
+      const diffAll = document.querySelector('input[name="filterDifficulty"][value="all"]');
+      if (diffAll) diffAll.checked = true;
+
+      const seasonAll = document.querySelector('input[name="filterSeason"][value="all"]');
+      if (seasonAll) seasonAll.checked = true;
+
+      const durAll = document.querySelector('input[name="filterDuration"][value="all"]');
+      if (durAll) durAll.checked = true;
+
+      const minInp = document.getElementById('privatePriceMin');
+      const maxInp = document.getElementById('privatePriceMax');
+      if (minInp) minInp.value = '';
+      if (maxInp) maxInp.value = '';
+
+      applyPrivateFilters();
+    }
+
+    async function handlePrivateInquiry(e) {
+      e.preventDefault();
+      const form = document.getElementById('hqPrivateInquiryForm');
+      const btn = document.getElementById('pSubmitBtn');
+      const feedback = document.getElementById('pInquiryFeedback');
+      const originalButton = btn ? btn.innerHTML : '';
+      if (!form) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      if (feedback) { feedback.style.display = 'none'; feedback.textContent = ''; }
+      const payload = {
+        full_name: document.getElementById('pName')?.value.trim() || '',
+        phone: document.getElementById('pPhone')?.value.trim() || '',
+        email: document.getElementById('pEmail')?.value.trim() || '',
+        message: document.getElementById('pMessage')?.value.trim() || null
+      };
+      try {
+        const response = await fetch(`${PRIVATE_TOURS_API}/private-inquiries/`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || 'Your request could not be sent. Please try again.');
+        if (feedback) { feedback.textContent = 'Thank you! Your message has been sent successfully.'; feedback.style.display = 'block'; feedback.style.color = '#047857'; }
+        form.reset();
+        if (btn) { btn.textContent = '✓ Request Sent!'; btn.style.background = '#25D366'; }
+      } catch (error) {
+        if (feedback) { feedback.textContent = error.message || 'Could not connect to the server. Please try again.'; feedback.style.display = 'block'; feedback.style.color = '#b91c1c'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = originalButton; }
+      }
+    }
+
+    // Burger menu toggle
+    const burger = document.getElementById('burger');
+    const navLinks = document.getElementById('navLinks');
+    if (burger && navLinks) {
+      burger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = navLinks.classList.toggle('open');
+        navLinks.classList.toggle('active', isOpen);
+        burger.classList.toggle('open', isOpen);
+        burger.classList.toggle('active', isOpen);
+      });
+    }
+
+    window.applyPrivateFilters = applyPrivateFilters;
+    window.resetPrivateFilters = resetPrivateFilters;
+    window.handlePrivateInquiry = handlePrivateInquiry;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadRealPrivateTours);
+    else loadRealPrivateTours();
+  </script>
+  <script src="shared-inquiry.js?v=4.0"></script>
+  <script src="shared-social.js?v=1.0"></script>
+  <script src="translations.js?v=40.0"></script>
+</body>
+
+</html>

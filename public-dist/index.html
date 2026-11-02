@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elaman Travel — Discover Kyrgyzstan with Locals</title>
+  <meta name="description" content="Elaman Travel is a premier tour agency offering authentic group and private tours in Kyrgyzstan and Central Asia." />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <!-- Browser Tab Favicon (Elaman Travel Logo) -->
+  <link rel="icon" id="siteFavicon" type="image/png" href="favicon.png" />
+  <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
+
+  <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
+  <script src="attractions-data.js?v=28.0"></script>
+  <script src="shared-logo.js?v=7.0"></script>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       1. NAVBAR (Exact Traveli Header)
+  ══════════════════════════════════════════ -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <!-- Logo -->
+      <a href="#" class="navbar__logo">
+        <span class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="8" height="8" rx="2" fill="#111827"/>
+            <rect x="14" y="2" width="8" height="8" rx="2" fill="#111827"/>
+            <rect x="2" y="14" width="8" height="8" rx="2" fill="#111827"/>
+            <rect x="14" y="14" width="8" height="8" rx="2" fill="#111827"/>
+          </svg>
+        </span>
+        <span class="logo-text">Elaman Travel</span>
+      </a>
+
+      <!-- Center Links -->
+      <nav class="navbar__nav" id="navLinks">
+        <a href="index.html" class="navbar__link active">Home</a>
+        <div class="navbar__dropdown" id="toursDropdown">
+          <button type="button" class="navbar__link dropdown-toggle" id="toursDropdownBtn" aria-haspopup="true" aria-expanded="false">
+            <span>Tours</span>
+            <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">All Tours</span>
+                <span class="dropdown-item-desc">Browse group &amp; private expeditions</span>
+              </div>
+            </a>
+            <a href="group-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Group Tours</span>
+                <span class="dropdown-item-desc">Fixed departures &amp; small groups</span>
+              </div>
+            </a>
+            <a href="private-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Private Tours</span>
+                <span class="dropdown-item-desc">100% custom &amp; flexible pacing</span>
+              </div>
+            </a>
+            <a href="dream-tour.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Dream Tour</span>
+                <span class="dropdown-item-desc">Interactive itinerary builder</span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <a href="destinations.html" class="navbar__link">Destinations</a>
+        <a href="attractions.html" class="navbar__link">Attractions</a>
+        <a href="#contact" class="navbar__link">Contact</a>
+      </nav>
+
+      <!-- Right Action & Language Switcher -->
+      <div class="navbar__right">
+        <!-- Language Dropdown (Compact Pill) -->
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="lang-dropdown__btn" id="langDropdownBtn" aria-label="Select Language">
+            <span class="lang-flag" id="langCurrentFlag">🇬🇧</span>
+            <span class="lang-code" id="langCurrentCode">EN</span>
+            <svg class="lang-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="lang-dropdown__menu" id="langDropdownMenu">
+            <button type="button" class="lang-dropdown__item active" data-lang="en">
+              <span class="lang-flag">🇬🇧</span>
+              <span class="lang-name">English</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ru">
+              <span class="lang-flag">🇷🇺</span>
+              <span class="lang-name">Русский</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ky">
+              <span class="lang-flag">🇰🇬</span>
+              <span class="lang-name">Кыргызча</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="tr">
+              <span class="lang-flag">🇹🇷</span>
+              <span class="lang-name">Türkçe</span>
+            </button>
+          </div>
+        </div>
+
+        <a href="dream-tour.html" class="navbar__cta">Plan A Tour</a>
+        
+        <button class="navbar__burger" id="burger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ══════════════════════════════════════════
+         2. HERO SECTION (Screenshot 1 Exact Replicant)
+    ══════════════════════════════════════════ -->
+    <section class="hero-section" id="home">
+      <div class="hero-container">
+        <!-- Rounded Hero Card with Background Image -->
+        <div class="hero-card">
+          <img
+            id="heroCardBg"
+            src="https://images.unsplash.com/photo-1610720684893-619cd7a5cde5?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+            alt="Scenic mountain lake travel adventure"
+            class="hero-card__bg"
+          />
+          <div class="hero-card__overlay"></div>
+
+          <div class="hero-card__content">
+            <!-- Left Headline -->
+            <div class="hero-card__left">
+              <h1 class="hero-card__title" id="heroCardTitle">
+                Discover Kyrgyzstan<br />
+                with Locals
+              </h1>
+
+              <p class="hero-card__subtitle" id="heroCardSubtitle">
+                Culturally rich group &amp; private tours throughout Kyrgyzstan and Central Asia
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frosted Glass Booking Card (Desktop: positioned in hero; Tablet & Mobile: elegant floating search dock below wallpaper) -->
+        <div class="hero-booking-card">
+              <div class="booking-grid">
+                <!-- Where to -->
+                <div class="booking-field">
+                  <label>Where to</label>
+                  <div class="custom-select-wrap" id="whereToCustomWrap">
+                    <button type="button" class="custom-select-trigger" id="whereToTrigger" onclick="toggleHeroDropdown(event, 'whereToCustomWrap')" aria-label="Select Destination">
+                      <span class="custom-select-value" id="whereToDisplay">Country</span>
+                      <svg class="field-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <select id="heroWhereTo" style="display: none;" aria-hidden="true">
+                      <option value="all" selected>Country</option>
+                      <option value="kyrgyzstan">Kyrgyzstan</option>
+                      <option value="uzbekistan">Uzbekistan</option>
+                      <option value="kazakhstan">Kazakhstan</option>
+                      <option value="turkey">Turkey</option>
+                    </select>
+                    <div class="custom-select-menu" id="whereToMenu">
+                      <div class="custom-select-item active" data-value="all" onclick="selectHeroOption(event, 'whereToCustomWrap', 'all', 'Country')">
+                        <span class="item-text">Country</span>
+                      </div>
+                      <div class="custom-select-item" data-value="kyrgyzstan" onclick="selectHeroOption(event, 'whereToCustomWrap', 'kyrgyzstan', 'Kyrgyzstan')">
+                        <span class="item-text">Kyrgyzstan</span>
+                      </div>
+                      <div class="custom-select-item" data-value="uzbekistan" onclick="selectHeroOption(event, 'whereToCustomWrap', 'uzbekistan', 'Uzbekistan')">
+                        <span class="item-text">Uzbekistan</span>
+                      </div>
+                      <div class="custom-select-item" data-value="kazakhstan" onclick="selectHeroOption(event, 'whereToCustomWrap', 'kazakhstan', 'Kazakhstan')">
+                        <span class="item-text">Kazakhstan</span>
+                      </div>
+                      <div class="custom-select-item" data-value="turkey" onclick="selectHeroOption(event, 'whereToCustomWrap', 'turkey', 'Turkey')">
+                        <span class="item-text">Turkey</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Departure -->
+                <div class="booking-field">
+                  <label>Departure</label>
+                  <div class="booking-input-wrap">
+                    <input type="text" placeholder="mm/dd/yyyy" id="heroDeparture" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'" />
+                    <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </div>
+                </div>
+
+                <!-- Return Date -->
+                <div class="booking-field">
+                  <label>Return date</label>
+                  <div class="booking-input-wrap">
+                    <input type="text" placeholder="mm/dd/yyyy" id="heroReturn" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'" />
+                    <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </div>
+                </div>
+
+                <!-- Traveler -->
+                <div class="booking-field">
+                  <label>Traveler</label>
+                  <div class="custom-select-wrap" id="travelerCustomWrap">
+                    <button type="button" class="custom-select-trigger" id="travelerTrigger" onclick="toggleHeroDropdown(event, 'travelerCustomWrap')" aria-label="Select Travelers">
+                      <span class="custom-select-value" id="travelerDisplay">01 person</span>
+                      <svg class="field-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <select id="heroTraveler" style="display: none;" aria-hidden="true">
+                      <option selected>01 person</option>
+                      <option>02 persons</option>
+                      <option>03 persons</option>
+                      <option>04+ persons</option>
+                    </select>
+                    <div class="custom-select-menu" id="travelerMenu">
+                      <div class="custom-select-item active" data-value="01 person" onclick="selectHeroOption(event, 'travelerCustomWrap', '01 person', '01 person')">
+                        <span class="item-text">01 person</span>
+                      </div>
+                      <div class="custom-select-item" data-value="02 persons" onclick="selectHeroOption(event, 'travelerCustomWrap', '02 persons', '02 persons')">
+                        <span class="item-text">02 persons</span>
+                      </div>
+                      <div class="custom-select-item" data-value="03 persons" onclick="selectHeroOption(event, 'travelerCustomWrap', '03 persons', '03 persons')">
+                        <span class="item-text">03 persons</span>
+                      </div>
+                      <div class="custom-select-item" data-value="04+ persons" onclick="selectHeroOption(event, 'travelerCustomWrap', '04+ persons', '04+ persons')">
+                        <span class="item-text">04+ persons</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Explore Button -->
+              <button class="booking-submit-btn" onclick="handleExploreNow()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                Explore Now
+              </button>
+            </div>
+
+        <!-- Hero Sub-bar Features (Screenshot 1 Bottom) -->
+        <div class="hero-features-bar">
+          <div class="hero-feature-item">
+            <span id="heroBadge1">🚙 Group &amp; Private Tours</span>
+          </div>
+          <div class="hero-feature-item">
+            <span id="heroBadge2">🏔️ Authentic Nomadic Routes</span>
+          </div>
+          <div class="hero-feature-item">
+            <span id="heroBadge3">🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 English, Russian, Turkish &amp; Kyrgyz</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         3. WHY US / OUR HISTORY (Traveli Fanned Cards Signature Style)
+    ══════════════════════════════════════════ -->
+    <section class="why-fanned-section" id="why-us">
+      <div class="container">
+        <!-- Top Pill Tag -->
+        <div class="why-fanned-tag-wrap">
+          <span class="why-fanned-tag" id="historyTag">Our History</span>
+        </div>
+
+        <!-- Big Centered Headline -->
+        <h2 class="why-fanned-headline" id="historyHeadline">
+          We don't sell trips. We<br />craft journeys.
+        </h2>
+
+        <!-- 4 Tilted / Fanned Photo Cards -->
+        <div class="why-fanned-cards-wrap">
+          <!-- Card 1: Misty Pine Forest -->
+          <div class="why-fanned-card why-fanned-card--1">
+            <img id="historyCard1Img" src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80" alt="Mountain nature" />
+          </div>
+
+          <!-- Card 2: Majestic Mountains -->
+          <div class="why-fanned-card why-fanned-card--2">
+            <img id="historyCard2Img" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=80" alt="Mountain valley" />
+          </div>
+
+          <!-- Card 3: Modern Architecture -->
+          <div class="why-fanned-card why-fanned-card--3">
+            <img id="historyCard3Img" src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&auto=format&fit=crop&q=80" alt="Modern architecture" />
+          </div>
+
+          <!-- Card 4: Sunset Beach / Shore -->
+          <div class="why-fanned-card why-fanned-card--4">
+            <img id="historyCard4Img" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Sunset beach" />
+          </div>
+        </div>
+
+        <!-- Quote below -->
+        <p class="why-fanned-quote" id="historyQuote">
+          &ldquo;We built Elaman Travel for the traveler we used to be &mdash;<br />curious, budget-aware, and looking for authentic adventures with people who<br />actually cared.&rdquo;
+        </p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         3.5 ABOUT US (With Video Player & Key Stats)
+    ══════════════════════════════════════════ -->
+    <section class="about-us-section" id="about">
+      <div class="container">
+        <div class="about-us-grid">
+          <!-- Left Column: Story & 3 Key Stats -->
+          <div class="about-us-content">
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge" id="aboutTag">Our Story</span>
+            </div>
+            <h2 class="about-us-headline" id="aboutHeadline">About us</h2>
+            <p class="about-us-desc" id="aboutDesc">
+              Elaman Travel is a young and dynamic team of professionals with a fresh perspective on travel. We bring innovation to itineraries and create truly fun trips through the mountains and authentic corners of Central Asia, keeping the nomadic spirit alive in every journey.
+            </p>
+
+            <div class="about-stats-row">
+              <div class="about-stat-item">
+                <p class="stat-number" id="aboutStat1Num">5+</p>
+                <p class="stat-label" id="aboutStat1Label">Years of experience</p>
+              </div>
+              <div class="about-stat-item">
+                <p class="stat-number" id="aboutStat2Num">1200+</p>
+                <p class="stat-label" id="aboutStat2Label">Happy travellers</p>
+              </div>
+              <div class="about-stat-item">
+                <p class="stat-number" id="aboutStat3Num">41+</p>
+                <p class="stat-label" id="aboutStat3Label">Routes &amp; Tours</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Video Preview Card -->
+          <div class="about-video-card" onclick="openElamanVideoModal()">
+            <img id="aboutVideoCover" src="https://images.unsplash.com/photo-1596793393989-9a1ac5a66574?w=1200&auto=format&fit=crop&q=80" alt="Central Asia Travel Video" />
+            <button type="button" class="video-play-btn" aria-label="Play video">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </button>
+            <div class="video-card-badge" id="aboutVideoBadge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              Watch: The Magic of Kyrgyzstan (1:45)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Modal Dialog -->
+    <div class="elaman-video-modal" id="elamanVideoModal" onclick="closeElamanVideoModal(event)">
+      <div class="elaman-video-dialog" onclick="event.stopPropagation()">
+        <button type="button" class="btn-close-video" onclick="closeElamanVideoModal()" aria-label="Close video">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <!-- YouTube / Embed video iframe -->
+        <iframe id="elamanVideoIframe" src="" title="Discover Kyrgyzstan with Elaman Travel" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width: 100%; height: 100%; border: none;"></iframe>
+        <!-- Local / Uploaded MP4 / WebM / MOV direct video player -->
+        <video id="elamanVideoPlayer" controls playsinline style="width: 100%; height: 100%; object-fit: contain; display: none; background: #000;"></video>
+        <!-- External Direct Watch Pill -->
+        <div id="elamanVideoExternalBar" style="position: absolute; bottom: 12px; right: 14px; z-index: 10; display: none;">
+          <a id="elamanVideoExternalLink" href="#" target="_blank" rel="noopener noreferrer" style="background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(8px); color: #fff; font-size: 11.5px; font-weight: 700; padding: 6px 14px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: transform 0.2s;">
+            <span>↗ YouTube'дон ачуу</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         3.6 CORE VALUES
+    ══════════════════════════════════════════ -->
+    <section class="story-values-section" style="padding: 80px 0; background: #ffffff;">
+      <div class="container text-center">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge" id="valuesTag">Our Standards</span>
+        </div>
+        <h2 class="dest-headline" id="valuesHeadline" style="margin-bottom: 40px;">Built on trust, safety, and care</h2>
+        
+        <div class="about-values-container">
+          <div class="about-values-grid">
+            <!-- Box 1: Certified Local Guides -->
+            <div class="about-value-item">
+              <div class="about-value-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+              </div>
+              <h3 class="about-value-title" id="valueTitle1">Certified Local Guides</h3>
+              <p class="about-value-desc" id="valueDesc1">Native mountain guides fluent in English, Russian, and Turkish. Deep historical knowledge, certified safety training, and authentic Kyrgyz hospitality.</p>
+            </div>
+
+            <!-- Box 2: Comfortable 4x4 Transport -->
+            <div class="about-value-item">
+              <div class="about-value-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                  <circle cx="7" cy="17" r="2"/>
+                  <path d="M9 17h6"/>
+                  <circle cx="17" cy="17" r="2"/>
+                </svg>
+              </div>
+              <h3 class="about-value-title" id="valueTitle2">Comfortable 4x4 Transport</h3>
+              <p class="about-value-desc" id="valueDesc2">Modern off-road expedition vehicles (Land Cruiser, Lexus GX) with professional mountain drivers, climate control, and regular technical inspection.</p>
+            </div>
+
+            <!-- Box 3: Authentic Nomadic Stays -->
+            <div class="about-value-item">
+              <div class="about-value-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m3.5 21 8.5-18 8.5 18H3.5z"/>
+                  <path d="M12 3v18"/>
+                  <path d="m9 21 3-6 3 6"/>
+                </svg>
+              </div>
+              <h3 class="about-value-title" id="valueTitle3">Authentic Nomadic Stays</h3>
+              <p class="about-value-desc" id="valueDesc3">Handpicked traditional yurt camps along alpine lakes and boutique guesthouses. Experience real nomadic culture, fresh national cuisine, and starry skies.</p>
+            </div>
+
+            <!-- Box 4: All-Inclusive & Transparent -->
+            <div class="about-value-item">
+              <div class="about-value-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+              <h3 class="about-value-title" id="valueTitle4">All-Inclusive & Transparent</h3>
+              <p class="about-value-desc" id="valueDesc4">No hidden fees or surprise costs. Accommodation, 3 hot meals daily, national park permits, transport, and equipment are completely covered.</p>
+            </div>
+
+            <!-- Box 5: Safety & 24/7 Assistance -->
+            <div class="about-value-item">
+              <div class="about-value-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+              <h3 class="about-value-title" id="valueTitle5">Safety & 24/7 Assistance</h3>
+              <p class="about-value-desc" id="valueDesc5">Direct WhatsApp concierge, certified mountain first-aid kits, GPS navigation, and vetted high-altitude safety protocols on every remote route.</p>
+            </div>
+
+            <!-- Box 6: Tailored & Small Groups -->
+            <div class="about-value-item">
+              <div class="about-value-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+                  <line x1="9" y1="3" x2="9" y2="18"/>
+                  <line x1="15" y1="6" x2="15" y2="21"/>
+                </svg>
+              </div>
+              <h3 class="about-value-title" id="valueTitle6">Tailored & Small Groups</h3>
+              <p class="about-value-desc" id="valueDesc6">Intimate groups of 6–10 travelers or 100% bespoke private expeditions. Flexible pacing, photo stops whenever you want, and personalized routes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         4. TOP DESTINATIONS (Screenshot 3 Exact Replicant)
+    ══════════════════════════════════════════ -->
+    <section class="destinations-section" id="destinations">
+      <div class="container">
+        <!-- Section Top Header with Angled Badge & More Button -->
+        <div class="dest-section-top">
+          <div class="dest-title-wrap">
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Find Your Tour</span>
+            </div>
+            <h2 class="dest-headline">
+              Top #01 destinations<br />
+              traveler's love
+            </h2>
+          </div>
+
+          <a href="#tours-schedule" class="btn-pill-outline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            More Destinations
+          </a>
+        </div>
+
+        <!-- 6 Destination Cards Grid (Asymmetric layout driven by Top-Selling Tours Algorithm) -->
+        <div class="dest-grid-layout" id="topDestinationsGrid">
+          <!-- Card 1: #1 Bestseller -->
+          <div class="dest-item" onclick="window.location.href='tour.html?id=2'">
+            <div class="dest-item__card">
+              <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?w=700&auto=format&fit=crop&q=80" alt="Oriental Bazaars of Uzbekistan" />
+              <span class="dest-item__badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                🏆 #1 · Uzbekistan
+              </span>
+            </div>
+            <div class="dest-item__info">
+              <h3>Oriental Bazaars of Uzbekistan</h3>
+              <p class="dest-item__price">$690 <span>/Per person</span></p>
+            </div>
+          </div>
+
+          <!-- Card 2: #2 Top Seller -->
+          <div class="dest-item" onclick="window.location.href='tour.html?id=3'">
+            <div class="dest-item__card">
+              <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=700&auto=format&fit=crop&q=80" alt="Samarkand & Bukhara Express" />
+              <span class="dest-item__badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                🔥 #2 · Samarkand
+              </span>
+            </div>
+            <div class="dest-item__info">
+              <h3>Samarkand &amp; Bukhara Express</h3>
+              <p class="dest-item__price">$840 <span>/Per person</span></p>
+            </div>
+          </div>
+
+          <!-- Card 3: #3 Top Seller (Wide) -->
+          <div class="dest-item dest-item--wide" onclick="window.location.href='tour.html?id=1'">
+            <div class="dest-item__card">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop&q=80" alt="Sary-Chelek Alpine Lakes Expedition" />
+              <span class="dest-item__badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                🔥 #3 · Kyrgyzstan
+              </span>
+            </div>
+            <div class="dest-item__info">
+              <h3>Sary-Chelek Alpine Lakes Expedition</h3>
+              <p class="dest-item__price">$680 <span>/Per person</span></p>
+            </div>
+          </div>
+
+          <!-- Card 4: #4 Popular (Wide) -->
+          <div class="dest-item dest-item--wide" onclick="window.location.href='tour.html?id=4'">
+            <div class="dest-item__card">
+              <img src="https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=900&auto=format&fit=crop&q=80" alt="Issyk-Kul & Song-Kul Nomad Odyssey" />
+              <span class="dest-item__badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                ✨ Issyk-Kul &amp; Son-Kul
+              </span>
+            </div>
+            <div class="dest-item__info">
+              <h3>Issyk-Kul &amp; Song-Kul Nomad Odyssey</h3>
+              <p class="dest-item__price">$550 <span>/Per person</span></p>
+            </div>
+          </div>
+
+          <!-- Card 5: #5 Popular -->
+          <div class="dest-item" onclick="window.location.href='tour.html?id=6'">
+            <div class="dest-item__card">
+              <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80" alt="Ala-Archa Peak & Bishkek Cultural Tour" />
+              <span class="dest-item__badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                🔥 30% OFF · Bishkek
+              </span>
+            </div>
+            <div class="dest-item__info">
+              <h3>Ala-Archa Peak &amp; Bishkek Cultural Tour</h3>
+              <p class="dest-item__price">$196 <span>/Per person</span></p>
+            </div>
+          </div>
+
+          <!-- Card 6: #6 Popular -->
+          <div class="dest-item" onclick="window.location.href='tour.html?id=5'">
+            <div class="dest-item__card">
+              <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=700&auto=format&fit=crop&q=80" alt="Charyn Canyon & Almaty Lakes" />
+              <span class="dest-item__badge">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                🔥 20% OFF · Kazakhstan
+              </span>
+            </div>
+            <div class="dest-item__info">
+              <h3>Charyn Canyon &amp; Almaty Lakes</h3>
+              <p class="dest-item__price">$392 <span>/Per person</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         5. DESTINATION PLAN (Screenshot 4 Exact Replicant)
+    ══════════════════════════════════════════ -->
+    <section class="destination-plan-section" id="destination-plan">
+      <!-- Dark Cinematic Backdrop -->
+      <div class="plan-bg-overlay"></div>
+      
+      <div class="container relative z-10 text-center">
+        <!-- Slanted Pill Badge -->
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge slanted-badge--white">Attractions</span>
+        </div>
+
+        <h2 class="plan-headline">
+          Top notch attractions for<br />
+          your next adventure
+        </h2>
+        <p style="color: rgba(255, 255, 255, 0.82); font-size: 16px; max-width: 680px; margin: 14px auto 44px; line-height: 1.6;">
+          Discover the most breathtaking alpine lakes, canyons, and Silk Road heritage across Central Asia. Click any attraction to view detailed guides and photos.
+        </p>
+
+        <!-- Feature Attractions Cards Grid (Exact Attractions Page Style) -->
+        <div class="attractions-cards-grid" id="homepageAttractionsGrid">
+          <!-- 1. Issyk-Kul Lake -->
+          <article class="attraction-card" data-country="Kyrgyzstan" onclick="window.openAttractionModal('issyk-kul', event)" title="Click to view details &amp; photos of Issyk-Kul Lake">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Issyk-Kul Lake" loading="lazy" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">Alpine Lake</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Issyk-Kul Lake</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Issyk-Kul Region (1,607 m)
+              </div>
+              <p class="attraction-desc">
+                The world's second-largest alpine lake, surrounded by snow-dusted Tien Shan peaks. Known as the "Warm Lake" because it never freezes even in bitter winter cold.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours" onclick="event.stopPropagation()">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20tours%20to%20Issyk-Kul%20Lake" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp" onclick="event.stopPropagation()">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Son-Kul Lake -->
+          <article class="attraction-card" data-country="Kyrgyzstan" onclick="window.openAttractionModal('son-kul', event)" title="Click to view details &amp; photos of Son-Kul Lake">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80" alt="Son-Kul Lake" loading="lazy" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">Nomadic Highlands</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Son-Kul Lake</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Naryn Region (3,016 m)
+              </div>
+              <p class="attraction-desc">
+                High-altitude alpine pasture where Kyrgyz semi-nomads graze herds of horses and welcome travelers into authentic felt yurts under the brightest star-filled skies.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours" onclick="event.stopPropagation()">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Son-Kul%20yurt%20tours" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp" onclick="event.stopPropagation()">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Ala-Archa National Park -->
+          <article class="attraction-card" data-country="Kyrgyzstan" onclick="window.openAttractionModal('ala-archa', event)" title="Click to view details &amp; photos of Ala-Archa National Park">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=800&auto=format&fit=crop&q=80" alt="Ala-Archa Gorge" loading="lazy" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">National Park</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Ala-Archa National Park</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Chuy Valley (45 mins from Bishkek)
+              </div>
+              <p class="attraction-desc">
+                Dramatic alpine gorge with glacier-fed torrents, scented juniper forests, and climbing routes up to Ak-Sai waterfall and towering 4,000m summits.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours" onclick="event.stopPropagation()">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20day%20treks%20in%20Ala-Archa" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp" onclick="event.stopPropagation()">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Sary-Chelek Biosphere -->
+          <article class="attraction-card" data-country="Kyrgyzstan" onclick="window.openAttractionModal('sary-chelek', event)" title="Click to view details &amp; photos of Sary-Chelek Biosphere">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&auto=format&fit=crop&q=80" alt="Sary-Chelek Biosphere" loading="lazy" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">UNESCO Biosphere</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Sary-Chelek Reserve</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Jalal-Abad Region (1,878 m)
+              </div>
+              <p class="attraction-desc">
+                Enchanting mountain lake encircled by ancient walnut groves, wild fruit forests, and rugged Chatkal peaks with seven tranquil satellite lakes.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours" onclick="event.stopPropagation()">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20visiting%20Sary-Chelek%20Reserve" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp" onclick="event.stopPropagation()">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Skazka (Fairy Tale) Canyon -->
+          <article class="attraction-card" data-country="Kyrgyzstan" onclick="window.openAttractionModal('skazka', event)" title="Click to view details &amp; photos of Skazka Canyon">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80" alt="Skazka Fairy Tale Canyon" loading="lazy" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">Red Canyon</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Skazka (Fairy Tale) Canyon</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                South Shore, Issyk-Kul
+              </div>
+              <p class="attraction-desc">
+                Eroded red clay and sandstone formations resembling dragons, palaces, and sleeping giants against the deep blue backdrop of Lake Issyk-Kul.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours" onclick="event.stopPropagation()">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20visiting%20Skazka%20Canyon" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp" onclick="event.stopPropagation()">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Registan Square -->
+          <article class="attraction-card" data-country="Uzbekistan" onclick="window.openAttractionModal('registan', event)" title="Click to view details &amp; photos of Registan Square">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&auto=format&fit=crop&q=80" alt="Registan Square Samarkand" loading="lazy" />
+              <span class="attraction-badge-top">📍 Uzbekistan</span>
+              <span class="attraction-category-badge">Silk Road Heritage</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Registan Square</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Samarkand, Uzbekistan
+              </div>
+              <p class="attraction-desc">
+                The jewel of the Timurid empire. Three monumental medieval madrassas adorned with gleaming majolica mosaics, azure tilework, and grand domes.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours" onclick="event.stopPropagation()">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20visiting%20Registan%20in%20Samarkand" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp" onclick="event.stopPropagation()">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- View All Central Asia Attractions Link -->
+        <div class="plan-section-more-wrap">
+          <a href="attractions.html" class="btn-pill-plan-more">
+            <span>View All Central Asia Attractions (12+)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         6. UPCOMING GROUP TOURS (Exact Match to Nomads Area Screenshot)
+    ══════════════════════════════════════════ -->
+    <section class="group-tours-section" id="tours-schedule">
+      <div class="container">
+        <div class="nomad-tours-top">
+          <div class="nomad-tours-top__left">
+            <div class="slanted-badge-wrap" style="margin-bottom: 8px;">
+              <span class="slanted-badge">All Expeditions</span>
+            </div>
+            <h2 class="nomad-tours-title">All Tours</h2>
+            <p style="color: #64748B; font-size: 15px; margin: 6px 0 0; line-height: 1.5;">
+              Guaranteed fixed departure dates, certified local guides, and small friendly groups of 8–14 travelers
+            </p>
+          </div>
+          <div class="nomad-tours-top__right">
+            <a href="tours.html" class="nomad-more-tours-btn">
+              <span>View All Tours</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="tours-table-list" id="toursTable" aria-live="polite">
+          <!-- 1. Issyk-Kul & Song-Kul (Standard Tour) -->
+          <article class="nomad-tour-card" data-cat="central-asia">
+            <div class="nomad-tour-thumb">
+              <img src="https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=600&auto=format&fit=crop&q=80" alt="Issyk-Kul & Song-Kul Nomad Odyssey" loading="lazy" />
+              <span class="nomad-thumb-country">🇰🇬 Kyrgyzstan</span>
+            </div>
+            <div class="nomad-tour-title-col">
+              <h4>Issyk-Kul &amp; Song-Kul Nomad Odyssey</h4>
+              <div class="nomad-tour-meta">
+                <span class="nomad-meta-loc">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                  Issyk-Kul &amp; Son-Kul Jailoo
+                </span>
+                <span class="nomad-meta-pill">👥 Small Group</span>
+              </div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Departure</span>
+              <div class="nomad-col-val"><span class="nomad-date-text">📅 18 Nov 2026</span></div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Duration</span>
+              <div class="nomad-col-val"><strong>5 days</strong></div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Status</span>
+              <span class="nomad-status-pill"><span class="nomad-status-dot"></span>Available</span>
+            </div>
+            <div class="nomad-tour-col nomad-price-col">
+              <span class="nomad-col-label">Price</span>
+              <strong class="nomad-price-amount">$550 <span class="nomad-price-curr">USD</span></strong>
+              <span class="nomad-price-sub">per person</span>
+            </div>
+            <div class="nomad-card-actions">
+              <a href="tour.html?id=4" class="btn-nomad-view" aria-label="View details for Issyk-Kul Tour">
+                <span>View Details</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- 2. Oriental Bazaars (Standard Tour) -->
+          <article class="nomad-tour-card" data-cat="central-asia">
+            <div class="nomad-tour-thumb">
+              <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?w=600&auto=format&fit=crop&q=80" alt="Oriental Bazaars of Uzbekistan" loading="lazy" />
+              <span class="nomad-thumb-country">🇺🇿 Uzbekistan</span>
+            </div>
+            <div class="nomad-tour-title-col">
+              <h4>Oriental Bazaars of Uzbekistan</h4>
+              <div class="nomad-tour-meta">
+                <span class="nomad-meta-loc">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                  Tashkent, Bukhara &amp; Silk Bazaars
+                </span>
+                <span class="nomad-meta-pill">👥 Small Group</span>
+              </div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Departure</span>
+              <div class="nomad-col-val"><span class="nomad-date-text">📅 15 Dec 2026</span></div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Duration</span>
+              <div class="nomad-col-val"><strong>4 days</strong></div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Status</span>
+              <span class="nomad-status-pill"><span class="nomad-status-dot"></span>Available</span>
+            </div>
+            <div class="nomad-tour-col nomad-price-col">
+              <span class="nomad-col-label">Price</span>
+              <strong class="nomad-price-amount">$690 <span class="nomad-price-curr">USD</span></strong>
+              <span class="nomad-price-sub">per person</span>
+            </div>
+            <div class="nomad-card-actions">
+              <a href="tour.html?id=2" class="btn-nomad-view" aria-label="View details for Oriental Bazaars">
+                <span>View Details</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         7. AI TRAVEL ASSISTANT (Chat & Smart Matcher)
+    ══════════════════════════════════════════ -->
+    <section class="ai-assistant-section" id="quiz">
+      <div class="container text-center">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">✨ AI Travel Assistant</span>
+        </div>
+        <h2 class="story-title" style="margin-bottom: 12px;">Your Personal AI Travel Concierge</h2>
+        <p class="story-quote" style="max-width: 680px; margin: 0 auto 30px; font-size: 16px;">
+          Ask any question about Central Asia tours, get personalized recommendations, packing advice, or let AI generate the ultimate itinerary for your travel style.
+        </p>
+
+        <div class="ai-assistant-box">
+          <!-- Mode Switch Tabs -->
+          <div class="ai-mode-tabs">
+            <button type="button" class="ai-tab-pill active" id="tabBtnChat" onclick="switchAiMode('chat')">
+              <span>💬 Ask AI Assistant</span>
+            </button>
+            <button type="button" class="ai-tab-pill" id="tabBtnMatcher" onclick="switchAiMode('matcher')">
+              <span>🎯 Guided Tour Matcher</span>
+            </button>
+          </div>
+
+          <!-- ══════ MODE 1: INTERACTIVE AI CHAT ══════ -->
+          <div class="ai-chat-card" id="aiChatView">
+            <!-- Chat Header -->
+            <div class="ai-chat-header">
+              <div class="ai-status-wrap">
+                <div class="ai-avatar">🤖</div>
+                <div class="ai-status-text">
+                  <strong>Elaman Travel AI Concierge</strong>
+                  <small><span class="ai-online-dot"></span> Online · Ready to help</small>
+                </div>
+              </div>
+              <span class="ai-model-badge">Central Asia Travel AI</span>
+            </div>
+
+            <!-- Quick Prompt Chips -->
+            <div class="ai-prompt-chips">
+              <button type="button" class="ai-chip-btn" onclick="askAiPrompt('mountains')">
+                🏔 Лучший тур в горы
+              </button>
+              <button type="button" class="ai-chip-btn" onclick="askAiPrompt('silk_road')">
+                🕌 Шелковый путь &amp; Самарканд
+              </button>
+              <button type="button" class="ai-chip-btn" onclick="askAiPrompt('packing')">
+                🎒 Что взять в поездку?
+              </button>
+              <button type="button" class="ai-chip-btn" onclick="askAiPrompt('budget')">
+                💰 Туры до $600 USD
+              </button>
+              <button type="button" class="ai-chip-btn" onclick="askAiPrompt('season')">
+                ☀️ Сезон &amp; Погода
+              </button>
+              <button type="button" class="ai-chip-btn" onclick="askAiPrompt('yurts')">
+                🐎 Юрты &amp; Кочевники
+              </button>
+            </div>
+
+            <!-- Messages Stream -->
+            <div class="ai-chat-stream" id="aiChatStream">
+              <!-- Welcome Bot Message -->
+              <div class="ai-msg bot">
+                <div class="ai-avatar" style="width: 32px; height: 32px; font-size: 15px;">🤖</div>
+                <div class="ai-msg-bubble">
+                  👋 <strong>Здравствуйте! Я ваш персональный ИИ-ассистент по путешествиям Elaman Travel.</strong><br /><br />
+                  Я знаю всё о маршрутах по Кыргызстану, Узбекистану и Казахстану! Нажмите любую подсказку выше или напишите свой вопрос: я подскажу лучший тур, расскажу о погоде, ценах или помогу составить индивидуальный план поездки.
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat Input Bar -->
+            <form class="ai-chat-input-bar" onsubmit="handleAiInputSubmit(event)">
+              <input
+                type="text"
+                id="aiUserInput"
+                class="ai-chat-input"
+                placeholder="Задайте любой вопрос (например: Какой тур выбрать для пары?)..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-ai-send" id="btnAiSend">
+                <span>Отправить</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- ══════ MODE 2: GUIDED TOUR MATCHER ══════ -->
+          <div class="ai-matcher-card" id="aiMatcherView" style="display: none;">
+            <div class="quiz-progress-track">
+              <div class="quiz-progress-fill" id="quizBar" style="width: 25%;"></div>
+            </div>
+            <span class="quiz-step-count" id="quizStepLabel">Step 1 of 4</span>
+
+            <!-- Question 1 -->
+            <div class="quiz-step-panel active" id="quizPanel1">
+              <h3>Who are you traveling with?</h3>
+              <div class="quiz-options-grid">
+                <button class="quiz-choice" onclick="quizPick(1, 'solo')">
+                  <span class="emoji">🎒</span>
+                  <strong>Solo Adventurer</strong>
+                  <small>Seeking freedom and meeting new travel buddies</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(1, 'couple')">
+                  <span class="emoji">💑</span>
+                  <strong>As a Couple</strong>
+                  <small>Romantic, scenic, and peaceful destinations</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(1, 'family')">
+                  <span class="emoji">👨‍👩‍👦</span>
+                  <strong>With Family</strong>
+                  <small>Comfortable stays, easy transport, and safe trails</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(1, 'friends')">
+                  <span class="emoji">🏕️</span>
+                  <strong>Group of Friends</strong>
+                  <small>High energy adventures and active itineraries</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="quiz-step-panel" id="quizPanel2">
+              <h3>What is your preferred travel style?</h3>
+              <div class="quiz-options-grid">
+                <button class="quiz-choice" onclick="quizPick(2, 'nature')">
+                  <span class="emoji">🏔️</span>
+                  <strong>Nature &amp; Lakes</strong>
+                  <small>Crystal clear alpine waters &amp; mountain passes</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(2, 'culture')">
+                  <span class="emoji">🕌</span>
+                  <strong>Heritage &amp; Culture</strong>
+                  <small>Ancient Silk Road monuments &amp; nomadic lore</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(2, 'trekking')">
+                  <span class="emoji">🥾</span>
+                  <strong>High Altitude Trekking</strong>
+                  <small>Camping under starry skies &amp; hiking peaks</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(2, 'beach')">
+                  <span class="emoji">🏖️</span>
+                  <strong>Relaxed Escape</strong>
+                  <small>Warm beaches, scenic viewpoints &amp; gourmet dining</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="quiz-step-panel" id="quizPanel3">
+              <h3>How long is your ideal vacation?</h3>
+              <div class="quiz-options-grid">
+                <button class="quiz-choice" onclick="quizPick(3, 'short')">
+                  <span class="emoji">⚡</span>
+                  <strong>1 – 3 Days</strong>
+                  <small>Quick weekend retreat</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(3, 'medium')">
+                  <span class="emoji">🗓️</span>
+                  <strong>4 – 7 Days</strong>
+                  <small>Classic immersive itinerary</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(3, 'long')">
+                  <span class="emoji">🌍</span>
+                  <strong>8+ Days</strong>
+                  <small>Grand expedition</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="quiz-step-panel" id="quizPanel4">
+              <h3>What is your budget per person?</h3>
+              <div class="quiz-options-grid">
+                <button class="quiz-choice" onclick="quizPick(4, 'standard')">
+                  <span class="emoji">💎</span>
+                  <strong>Standard ($300 – $550)</strong>
+                  <small>Full group package with all essentials</small>
+                </button>
+                <button class="quiz-choice" onclick="quizPick(4, 'premium')">
+                  <span class="emoji">👑</span>
+                  <strong>Premium ($600+)</strong>
+                  <small>Top boutique hotels &amp; private guide</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Match Result -->
+            <div class="quiz-result-view" id="quizResultView" style="display: none;">
+              <div class="quiz-match-badge">✨ 100% AI Match Found!</div>
+              <div class="matched-tour-card" id="quizMatchedCard"></div>
+              <div class="matched-actions">
+                <button class="btn-pill-dark" onclick="bookQuizWhatsApp()">Book on WhatsApp</button>
+                <button class="btn-pill-outline" onclick="resetQuiz()">Retake Matcher</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         8. HOW TO JOIN OUR TOUR? (Nomads Area Process)
+    ══════════════════════════════════════════ -->
+    <section class="how-to-join-section" id="how-to-join">
+      <div class="container text-center">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge" id="howJoinTag">Easy Process</span>
+        </div>
+        <h2 class="story-title" id="howJoinHeadline" style="margin-bottom: 14px;">How to join our tour?</h2>
+        <p class="story-quote" id="howJoinSubtitle" style="max-width: 680px; margin: 0 auto; font-size: 16px;">
+          From your first dream to watching the sunset over nomadic lakes — joining our expeditions is simple, transparent, and hassle-free.
+        </p>
+
+        <div class="how-steps-grid text-left">
+          <!-- Step 1 -->
+          <div class="how-step-card">
+            <div class="how-step-header">
+              <span class="how-step-num">01</span>
+              <div class="how-step-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+              </div>
+            </div>
+            <h3 class="how-step-title" id="howStepTitle1">Choose Your Tour</h3>
+            <p class="how-step-desc" id="howStepDesc1">
+              Browse our upcoming group tours or let our AI Concierge match the perfect route for your schedule and budget.
+            </p>
+            <span class="how-step-badge" id="howStepBadge1">10+ Routes Available</span>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="how-step-card">
+            <div class="how-step-header">
+              <span class="how-step-num">02</span>
+              <div class="how-step-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </div>
+            </div>
+            <h3 class="how-step-title" id="howStepTitle2">Select Dates &amp; Details</h3>
+            <p class="how-step-desc" id="howStepDesc2">
+              Click “Book Now” on any tour page or reach us via WhatsApp. Specify traveler count and any extra services (drones, single room).
+            </p>
+            <span class="how-step-badge" id="howStepBadge2">Fast Online Form</span>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="how-step-card">
+            <div class="how-step-header">
+              <span class="how-step-num">03</span>
+              <div class="how-step-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                  <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+              </div>
+            </div>
+            <h3 class="how-step-title" id="howStepTitle3">Pay 30% Deposit</h3>
+            <p class="how-step-desc" id="howStepDesc3">
+              Secure your spot in the group with a flexible 30% reservation deposit. We send the official contract, checklist, and group chat link.
+            </p>
+            <span class="how-step-badge" id="howStepBadge3">100% Guaranteed Spot</span>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="how-step-card">
+            <div class="how-step-header">
+              <span class="how-step-num">04</span>
+              <div class="how-step-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                  <line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+              </div>
+            </div>
+            <h3 class="how-step-title" id="howStepTitle4">Meet Group &amp; Explore!</h3>
+            <p class="how-step-desc" id="howStepDesc4">
+              Arrive at the meeting point in Bishkek, Tashkent, or Almaty. Meet your mountain guide, hop in comfortable 4x4 transport, and enjoy!
+            </p>
+            <span class="how-step-badge" id="howStepBadge4">All Logistics Handled</span>
+          </div>
+        </div>
+
+        <div class="how-join-cta-bar">
+          <a href="group-tours.html" class="btn-pill-dark" id="howStepGroupBtn">
+            <span>Explore All Group Tours</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+          <a href="https://wa.me/996700123456?text=Hi%20Elaman%20Travel!%20I%20have%20questions%20about%20joining%20an%20upcoming%20group%20tour." target="_blank" rel="noopener noreferrer" class="btn-pill-outline" id="howStepWaBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+            <span>Ask Us on WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         9. DISCOUNTED GROUP TOURS (Special Offers)
+    ══════════════════════════════════════════ -->
+    <section class="discounts-section" id="discounts">
+      <div class="container text-center">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">Special Offers</span>
+        </div>
+        <h2 class="story-title" style="margin-bottom: 14px;">Discounted Group Tours</h2>
+        <p class="story-quote" style="max-width: 680px; margin: 0 auto; font-size: 16px;">
+          Limited-time discounts, early-bird rates, and last-minute seats on our best-selling expeditions across Central Asia.
+        </p>
+
+        <div class="discounts-grid text-left" id="discountToursGrid" aria-live="polite">
+          <!-- Card 1: Sary-Chelek -->
+          <article class="discount-tour-card">
+            <div class="discount-tour-thumb">
+              <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80" alt="Sary-Chelek Alpine Lakes Expedition" loading="lazy">
+              <span class="discount-ribbon">🔥 15% OFF</span>
+              <span class="discount-tour-loc">📍 Kyrgyzstan</span>
+              <span class="discount-tour-duration">⏱ 5 Days</span>
+            </div>
+            <div class="discount-tour-body">
+              <div class="discount-tour-meta-row">
+                <span class="discount-tag-pill">Special Offer</span>
+                <span class="discount-date-badge">Elaman Travel</span>
+              </div>
+              <h3 class="discount-tour-title">Sary-Chelek Alpine Lakes Expedition</h3>
+              <p class="discount-tour-desc">A deep immersion into UNESCO biosphere reserve with 7 pristine mountain lakes, walnut forests, and untouched wilderness.</p>
+              <div class="discount-tour-pricing">
+                <div class="discount-price-col">
+                  <span class="discount-old-price">1,000 USD</span>
+                  <div class="discount-price-flex">
+                    <strong class="discount-new-price">850</strong>
+                    <span class="discount-price-sub">USD / person</span>
+                  </div>
+                </div>
+                <span class="discount-save-badge">Save 150 USD</span>
+              </div>
+              <div class="discount-tour-actions">
+                <a href="tour.html?id=1" class="btn-discount-view">View Details</a>
+                <a href="https://wa.me/996700123456?text=Hello!%20I%20am%20interested%20in%20Sary-Chelek%20Alpine%20Lakes%20Expedition%20with%20a%2015%25%20discount." target="_blank" rel="noopener noreferrer" class="btn-discount-wa" title="Book via WhatsApp" aria-label="Book via WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Samarkand & Bukhara -->
+          <article class="discount-tour-card">
+            <div class="discount-tour-thumb">
+              <img src="https://images.unsplash.com/photo-1531761535209-83234f8bfcc0?w=700&auto=format&fit=crop&q=80" alt="Samarkand & Bukhara Express" loading="lazy">
+              <span class="discount-ribbon">🔥 20% OFF</span>
+              <span class="discount-tour-loc">📍 Uzbekistan</span>
+              <span class="discount-tour-duration">⏱ 4 Days</span>
+            </div>
+            <div class="discount-tour-body">
+              <div class="discount-tour-meta-row">
+                <span class="discount-tag-pill">Special Offer</span>
+                <span class="discount-date-badge">Elaman Travel</span>
+              </div>
+              <h3 class="discount-tour-title">Samarkand &amp; Bukhara Express</h3>
+              <p class="discount-tour-desc">Journey through the architectural legends of the Great Silk Road: Registan Square, Shah-i Zinda, and ancient Bukhara trading domes.</p>
+              <div class="discount-tour-pricing">
+                <div class="discount-price-col">
+                  <span class="discount-old-price">840 USD</span>
+                  <div class="discount-price-flex">
+                    <strong class="discount-new-price">672</strong>
+                    <span class="discount-price-sub">USD / person</span>
+                  </div>
+                </div>
+                <span class="discount-save-badge">Save 168 USD</span>
+              </div>
+              <div class="discount-tour-actions">
+                <a href="tour.html?id=3" class="btn-discount-view">View Details</a>
+                <a href="https://wa.me/996700123456?text=Hello!%20I%20am%20interested%20in%20Samarkand%20%26%20Bukhara%20Express%20with%20a%2020%25%20discount." target="_blank" rel="noopener noreferrer" class="btn-discount-wa" title="Book via WhatsApp" aria-label="Book via WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg></a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Ala-Archa -->
+          <article class="discount-tour-card">
+            <div class="discount-tour-thumb">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=700&auto=format&fit=crop&q=80" alt="Ala-Archa Peak & Bishkek Cultural Tour" loading="lazy">
+              <span class="discount-ribbon">🔥 20% OFF</span>
+              <span class="discount-tour-loc">📍 Kyrgyzstan</span>
+              <span class="discount-tour-duration">⏱ 2 Days</span>
+            </div>
+            <div class="discount-tour-body">
+              <div class="discount-tour-meta-row">
+                <span class="discount-tag-pill">Special Offer</span>
+                <span class="discount-date-badge">Elaman Travel</span>
+              </div>
+              <h3 class="discount-tour-title">Ala-Archa Peak &amp; Bishkek Cultural Tour</h3>
+              <p class="discount-tour-desc">A perfect short alpine getaway with hiking in Ala-Archa National Park, panoramic views, Osh Bazaar, and national Kyrgyz dinner.</p>
+              <div class="discount-tour-pricing">
+                <div class="discount-price-col">
+                  <span class="discount-old-price">290 USD</span>
+                  <div class="discount-price-flex">
+                    <strong class="discount-new-price">232</strong>
+                    <span class="discount-price-sub">USD / person</span>
+                  </div>
+                </div>
+                <span class="discount-save-badge">Save 58 USD</span>
+              </div>
+              <div class="discount-tour-actions">
+                <a href="tour.html?id=6" class="btn-discount-view">View Details</a>
+                <a href="https://wa.me/996700123456?text=Hello!%20I%20am%20interested%20in%20Ala-Archa%20Peak%20%26%20Bukhara%20with%20a%2020%25%20discount." target="_blank" rel="noopener noreferrer" class="btn-discount-wa" title="Book via WhatsApp" aria-label="Book via WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg></a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         10. OUR TEAM (managed from admin)
+    ══════════════════════════════════════════ -->
+    <section class="team-section" id="team"><div class="container text-center">
+      <div class="slanted-badge-wrap"><span class="slanted-badge">Expedition Leaders</span></div>
+      <h2 class="story-title" style="margin-bottom:14px;">Meet Our Team</h2>
+      <p class="story-quote" style="max-width:680px;margin:0 auto;font-size:16px;">Local guides, certified alpinists, and passionate storytellers who know every hidden valley, glacier, and yurt camp in Central Asia.</p>
+      <div class="team-grid text-left" id="teamMembersGrid" aria-live="polite"><p style="grid-column:1/-1;text-align:center;padding:24px;color:#64748b;">Loading our team...</p></div>
+    </div></section>
+
+    <!-- ══════════════════════════════════════════
+         11. REVIEWS & TESTIMONIALS
+    ══════════════════════════════════════════ -->
+    <section class="reviews-section" id="reviews">
+      <div class="container">
+        <div class="dest-section-top">
+          <div>
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Testimonials</span>
+            </div>
+            <h2 class="dest-headline">Loved by Travelers Worldwide</h2>
+          </div>
+          <div class="overall-rating-card">
+            <strong>4.9 / 5.0</strong>
+            <div class="stars">★★★★★</div>
+            <span>Based on 1,400+ reviews</span>
+          </div>
+        </div>
+
+        <div class="reviews-grid" id="reviewsGrid">
+          <div class="review-box">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-para">
+              "The Serene Lake Escape tour was beyond words. Everything ran like clockwork, from comfortable luxury transfers to breathtaking camping spots."
+            </p>
+            <div class="review-user">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80" alt="Sarah" />
+              <div>
+                <strong>Sarah Jenkins</strong>
+                <small>London, United Kingdom</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-box">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-para">
+              "Booking with Elaman Travel was the best decision. The local guides were deeply knowledgeable, polite, and made sure our safety was always #1."
+            </p>
+            <div class="review-user">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80" alt="Michael" />
+              <div>
+                <strong>Michael Weber</strong>
+                <small>Berlin, Germany</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-box">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-para">
+              "The Silk Road tour changed my perspective on Central Asia. Breathtaking historical architecture, friendly hospitality, and delicious authentic meals."
+            </p>
+            <div class="review-user">
+              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120&auto=format&fit=crop&q=80" alt="Elena" />
+              <div>
+                <strong>Elena Rostova</strong>
+                <small>Milan, Italy</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         12. FAQ ACCORDION (Screenshot 1 Exact Replicant)
+    ══════════════════════════════════════════ -->
+    <section class="faq-section" id="faq">
+      <div class="container text-center">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">Quick Travel Help</span>
+        </div>
+        <h2 class="story-title" style="margin-bottom: 14px;">
+          Common travel questions<br />
+          with clear answers
+        </h2>
+
+        <div class="faq-accordion">
+          <!-- Question 1 -->
+          <div class="faq-item open">
+            <button class="faq-question" type="button" onclick="toggleFaq(this)">
+              <span>What services do you offer?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              We provide complete turnkey group and private expeditions across Kyrgyzstan, Uzbekistan, and Kazakhstan. This includes comfortable 4x4 / Sprinter transportation, certified multilingual guides, traditional eco-yurts and boutique hotel stays, 3 daily meals, national park entrance permits, luggage logistics, and 24/7 personal support.
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" onclick="toggleFaq(this)">
+              <span>Can i cancel my booking?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Yes, absolutely! We offer flexible cancellation terms: you can cancel your booking up to 21 days before departure for a full refund of your deposit, or reschedule your trip to any other available departure date within 12 months with zero penalties.
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" onclick="toggleFaq(this)">
+              <span>How long does refund take?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Refunds are processed promptly within 3 to 5 business days back to your original payment method (bank card, international wire, or online payment portal). Our manager sends direct confirmation as soon as the transfer is initiated.
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="faq-item">
+            <button class="faq-question" type="button" onclick="toggleFaq(this)">
+              <span>Are travel guides included?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              Yes! Every single group tour is accompanied from start to finish by a certified, first-aid trained local guide fluent in English and Russian. On cultural routes in Samarkand and Bukhara, dedicated licensed historians guide you through each historic UNESCO monument.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         13. FOLLOW US ON INSTAGRAM (Live Posts Feed)
+    ══════════════════════════════════════════ -->
+    <section class="social-section" id="social">
+      <div class="container text-center">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">Instagram Feed</span>
+        </div>
+        <h2 class="story-title" style="margin-bottom: 14px;">Follow us on Instagram</h2>
+        <p class="story-quote" style="max-width: 680px; margin: 0 auto; font-size: 16px;">
+          Live stories, reels &amp; authentic nomadic moments from our recent expeditions. Follow <strong>@elaman_travel_kg</strong> to travel with us!
+        </p>
+
+        <!-- Social Platform Pills -->
+        <div class="social-platforms-row">
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-pill-btn" id="socialIgPill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            <span>Instagram @elaman_travel_kg</span>
+          </a>
+          <a href="https://t.me/elamantravel" target="_blank" rel="noopener noreferrer" class="social-pill-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06-.01.19-.03.32z"/></svg>
+            <span>Telegram Channel</span>
+          </a>
+          <a href="https://youtube.com/@elamantravel" target="_blank" rel="noopener noreferrer" class="social-pill-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span>YouTube 4K Films</span>
+          </a>
+        </div>
+
+        <!-- 6-Photo Feed Grid (Elaman Travel Signature Style) -->
+        <div class="social-grid">
+          <!-- Post 1 -->
+          <a href="https://www.instagram.com/p/DebRnAYjqhG/?utm_source=ig_web_copy_link&amp;mdxt=MzRlODBiNWFlZA==&amp;srtk=MzRlODBiNWFlZA==" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard1" aria-label="View Instagram post 1">
+            <img src="https://api.elamantravel.com/media/images/settings/859d34ee03fb42449f2440a88ad9536f.jpg" alt="Instagram Post 1" id="igPostImg1" loading="lazy" />
+            <div class="social-photo-overlay">
+              <div class="social-photo-stats" id="igPostStats1">
+                <span class="ig-stat-item" title="Лайк">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  <span class="ig-stat-count">278</span>
+                </span>
+                <span class="ig-stat-item" title="Комментарий">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                  <span class="ig-stat-count">14</span>
+                </span>
+                <span class="ig-stat-item" title="Бөлүшүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                  <span class="ig-stat-count">3</span>
+                </span>
+                <span class="ig-stat-item ig-stat-share" title="Жөнөтүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+                </span>
+              </div>
+              <span class="social-photo-action">Инстаграмдан көрүү ↗</span>
+            </div>
+          </a>
+
+          <!-- Post 2 -->
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard2" aria-label="View Instagram post 2">
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 2" id="igPostImg2" loading="lazy" />
+            <div class="social-photo-overlay">
+              <div class="social-photo-stats" id="igPostStats2">
+                <span class="ig-stat-item" title="Лайк">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  <span class="ig-stat-count">1.9k</span>
+                </span>
+                <span class="ig-stat-item" title="Комментарий">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                  <span class="ig-stat-count">88</span>
+                </span>
+                <span class="ig-stat-item" title="Бөлүшүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                  <span class="ig-stat-count">54</span>
+                </span>
+                <span class="ig-stat-item ig-stat-share" title="Жөнөтүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+                </span>
+              </div>
+              <span class="social-photo-action">Инстаграмдан көрүү ↗</span>
+            </div>
+          </a>
+
+          <!-- Post 3 -->
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard3" aria-label="View Instagram post 3">
+            <img src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 3" id="igPostImg3" loading="lazy" />
+            <div class="social-photo-overlay">
+              <div class="social-photo-stats" id="igPostStats3">
+                <span class="ig-stat-item" title="Лайк">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  <span class="ig-stat-count">3.4k</span>
+                </span>
+                <span class="ig-stat-item" title="Комментарий">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                  <span class="ig-stat-count">164</span>
+                </span>
+                <span class="ig-stat-item" title="Бөлүшүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                  <span class="ig-stat-count">120</span>
+                </span>
+                <span class="ig-stat-item ig-stat-share" title="Жөнөтүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+                </span>
+              </div>
+              <span class="social-photo-action">Инстаграмдан көрүү ↗</span>
+            </div>
+          </a>
+
+          <!-- Post 4 -->
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard4" aria-label="View Instagram post 4">
+            <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 4" id="igPostImg4" loading="lazy" />
+            <div class="social-photo-overlay">
+              <div class="social-photo-stats" id="igPostStats4">
+                <span class="ig-stat-item" title="Лайк">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  <span class="ig-stat-count">2.2k</span>
+                </span>
+                <span class="ig-stat-item" title="Комментарий">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                  <span class="ig-stat-count">97</span>
+                </span>
+                <span class="ig-stat-item" title="Бөлүшүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                  <span class="ig-stat-count">63</span>
+                </span>
+                <span class="ig-stat-item ig-stat-share" title="Жөнөтүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+                </span>
+              </div>
+              <span class="social-photo-action">Инстаграмдан көрүү ↗</span>
+            </div>
+          </a>
+
+          <!-- Post 5 -->
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard5" aria-label="View Instagram post 5">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 5" id="igPostImg5" loading="lazy" />
+            <div class="social-photo-overlay">
+              <div class="social-photo-stats" id="igPostStats5">
+                <span class="ig-stat-item" title="Лайк">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  <span class="ig-stat-count">4.1k</span>
+                </span>
+                <span class="ig-stat-item" title="Комментарий">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                  <span class="ig-stat-count">245</span>
+                </span>
+                <span class="ig-stat-item" title="Бөлүшүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                  <span class="ig-stat-count">178</span>
+                </span>
+                <span class="ig-stat-item ig-stat-share" title="Жөнөтүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+                </span>
+              </div>
+              <span class="social-photo-action">Инстаграмдан көрүү ↗</span>
+            </div>
+          </a>
+
+          <!-- Post 6 -->
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard6" aria-label="View Instagram post 6">
+            <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 6" id="igPostImg6" loading="lazy" />
+            <div class="social-photo-overlay">
+              <div class="social-photo-stats" id="igPostStats6">
+                <span class="ig-stat-item" title="Лайк">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  <span class="ig-stat-count">2.6k</span>
+                </span>
+                <span class="ig-stat-item" title="Комментарий">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                  <span class="ig-stat-count">130</span>
+                </span>
+                <span class="ig-stat-item" title="Бөлүшүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                  <span class="ig-stat-count">92</span>
+                </span>
+                <span class="ig-stat-item ig-stat-share" title="Жөнөтүү">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+                </span>
+              </div>
+              <span class="social-photo-action">Инстаграмдан көрүү ↗</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="social-footer-cta">
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="btn-pill-dark" id="socialIgCta">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span>Follow Us on Instagram @elaman_travel_kg</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         14. HAVE QUESTIONS? (Traveli Signature Luxury Split)
+    ══════════════════════════════════════════ -->
+    <section class="have-questions-section" id="contact">
+      <div class="container">
+        <div class="have-questions-grid">
+          <!-- Left: Dark Luxury Support Panel -->
+          <div class="hq-info-box">
+            <div class="hq-info-top">
+              <div class="slanted-badge-wrap">
+                <span class="slanted-badge slanted-badge--white">Свяжитесь с нами</span>
+              </div>
+              <h2 class="hq-title">
+                Есть вопросы?<br />
+                Давайте спланируем<br />
+                ваше<br />
+                путешествие вместе.
+              </h2>
+
+              <div class="hq-whatsapp-card">
+                <div class="hq-wa-text">
+                  <h4>Мгновенный чат в WhatsApp</h4>
+                  <p>+996 700 123 456</p>
+                </div>
+                <a href="https://wa.me/996700123456" target="_blank" rel="noopener noreferrer" class="btn-hq-write">
+                  <span>Написать сейчас</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="hq-contacts-list">
+              <ul>
+                <li>
+                  <a href="mailto:info@elaman_travel_kg">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    info@elaman_travel_kg
+                  </a>
+                </li>
+                <li>
+                  <span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Главный офис Elaman Travel, г. Бишкек, Кыргызстан
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right: Clean White Consultation Card -->
+          <div class="hq-form-card">
+            <h3 class="hq-form-title">Запросить расчет тура</h3>
+            <p class="hq-form-desc">
+              Заполните ваши пожелания к поездке, и наш старший координатор свяжется с вами в течение 15 минут.
+            </p>
+
+            <form class="hq-form" id="leadInquiryForm" onsubmit="handleLeadSubmit(event)">
+              <div class="hq-form-grid">
+                <div class="hq-form-group">
+                  <label for="leadName">Полное имя <span class="req">*</span></label>
+                  <input type="text" id="leadName" name="full_name" class="hq-input" placeholder="Ваше имя" required />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="leadEmail">Ваш Email <span class="req">*</span></label>
+                  <input type="email" id="leadEmail" name="email" class="hq-input" placeholder="you@example.com" autocomplete="email" required maxlength="254" />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="leadPhone">Телефон / WhatsApp <span class="req">*</span></label>
+                  <input type="tel" id="leadPhone" name="phone" class="hq-input" placeholder="+996 ..." required />
+                </div>
+
+                <div class="hq-form-group">
+                  <label for="leadMessage">Сообщение (необязательно)</label>
+                  <textarea id="leadMessage" name="message" class="hq-textarea" placeholder="Расскажите о ваших планах или задайте вопрос..."></textarea>
+                </div>
+              </div>
+
+              <div class="form-success-banner" id="formSuccessBanner" style="display: none; margin-top: 12px; color: #059669; font-weight: 600; font-size: 13px;">
+                ✓ Заявка успешно отправлена! Мы свяжемся с вами в течение 15 минут.
+              </div>
+
+              <button type="submit" class="btn-hq-submit" id="mainSubmitBtn">
+                <span>Отправить заявку</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       10. FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="navbar__logo">
+          <span class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="8" height="8" rx="2" fill="#111827"/>
+              <rect x="14" y="2" width="8" height="8" rx="2" fill="#111827"/>
+              <rect x="2" y="14" width="8" height="8" rx="2" fill="#111827"/>
+              <rect x="14" y="14" width="8" height="8" rx="2" fill="#111827"/>
+            </svg>
+          </span>
+          <span class="logo-text">Elaman Travel</span>
+        </a>
+        <p class="brand-desc">
+          Authentic group &amp; private tours across Kyrgyzstan. Discover nomadic culture and breathtaking landscapes with local expert guides.
+        </p>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Explore</h5>
+        <a href="group-tours.html">Group Tours</a>
+        <a href="private-tours.html">Private Tours</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="attractions.html">Attractions</a>
+        <a href="dream-tour.html">✨ Dream Tour</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Company</h5>
+        <a href="#about">About Us</a>
+        <a href="#team">Our Team</a>
+        <a href="#how-to-join">How to Join</a>
+        <a href="#discounts">Discounts</a>
+        <a href="#quiz">✨ AI Travel Assistant</a>
+        <a href="#reviews">Client Reviews</a>
+        <a href="#faq">FAQ</a>
+        <a href="#social">Follow Us</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Contact</h5>
+        <p id="footerPhone">+996 700 123 456</p>
+        <p id="footerEmail">info@elaman_travel_kg</p>
+        <p id="footerAddress">Бишкек шаары, Чүй проспектиси 124</p>
+        <p id="footerHours">Дүйшөмбү - Ишемби: 09:00 - 19:00</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© <span id="year">2026</span> Elaman Travel. All rights reserved. Made by <strong>Zero Digital</strong>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════
+       11. INTERACTIVE TOUR MODAL
+  ══════════════════════════════════════════ -->
+  <div class="tour-modal" id="tourModal">
+    <div class="tour-modal__backdrop" onclick="closeTourModal()"></div>
+    <div class="tour-modal__dialog">
+      <button class="tour-modal__close" onclick="closeTourModal()">&times;</button>
+      <div class="tour-modal__content" id="tourModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // Load active tours from the FastAPI backend and preserve the existing card design.
+    (function loadUpcomingTours() {
+      const API_BASE_URL = (window.ELAMAN_API_URL || "https://api.elamantravel.com").replace(/\/$/, "");
+      const container = document.getElementById("toursTable");
+      if (!container) return;
+
+      const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+
+      const formatPrice = (price, currency) => {
+        const amount = Number(price);
+        const formatted = Number.isFinite(amount)
+          ? new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(amount)
+          : escapeHtml(price);
+        return `${formatted} ${escapeHtml(currency || "USD")}`;
+      };
+
+      const formatDuration = (days) => {
+        const count = Number(days);
+        return `${count} ${count === 1 ? "day" : "days"}`;
+      };
+
+      const resolveTourImage = (rawValue, fallbackUrl) => {
+        const v = String(rawValue || "").trim();
+        if (!v) return fallbackUrl;
+        if (/^https?:\/\//i.test(v)) return v;
+        if (v.startsWith("/media/")) return `${API_BASE_URL}${v}`;
+        if (v.startsWith("media/")) return `${API_BASE_URL}/${v}`;
+        const encodedKey = v.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/");
+        return `${API_BASE_URL}/media/images/${encodedKey}`;
+      };
+
+      const imageForTour = (tour) => {
+        const customImg = tour.overview_image || tour.hero_image;
+        let fallback = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&auto=format&fit=crop&q=80";
+        const title = `${tour.title || ""} ${tour.slug || ""}`.toLowerCase();
+        if (title.includes("kazak") || title.includes("kazakh")) {
+          fallback = "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&auto=format&fit=crop&q=80";
+        } else if (title.includes("sary") || title.includes("lake") || title.includes("issyk")) {
+          fallback = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80";
+        }
+        return resolveTourImage(customImg, fallback);
+      };
+
+      function getTourLocation(tour) {
+        if (tour && typeof tour === 'object' && tour.location_summary) {
+          return tour.location_summary;
+        }
+        const title = typeof tour === 'object' ? tour.title : tour;
+        const t = String(title || '').toLowerCase();
+        if (t.includes('ala-archa') || t.includes('bishkek')) return 'Bishkek & Ala-Archa Gorge';
+        if (t.includes('charyn') || t.includes('almaty')) return 'Almaty & Charyn Canyon';
+        if (t.includes('song-kul') || t.includes('issyk-kul')) return 'Issyk-Kul & Son-Kul Jailoo';
+        if (t.includes('samarkand') || t.includes('bukhara')) return 'Samarkand & Bukhara Express';
+        if (t.includes('sary-chelek')) return 'Sary-Chelek Biosphere';
+        if (t.includes('bazaars') || t.includes('oriental')) return 'Tashkent & Silk Bazaars';
+        if (t.includes('uzbekistan')) return 'Uzbekistan Silk Road';
+        if (t.includes('kyrgyzstan')) return 'Tien Shan Highlands';
+        return 'Central Asia Expedition';
+      }
+
+      function getTourCountry(tour) {
+        const rawCountry = (tour && typeof tour === 'object' && tour.country) ? String(tour.country).trim() : '';
+        if (rawCountry) {
+          const c = rawCountry.toLowerCase();
+          if (c.includes('uzbek')) return `🇺🇿 ${rawCountry}`;
+          if (c.includes('kazak')) return `🇰🇿 ${rawCountry}`;
+          if (c.includes('tajik')) return `🇹🇯 ${rawCountry}`;
+          if (c.includes('turk')) return `🇹🇷 ${rawCountry}`;
+          if (c.includes('kyrgyz')) return `🇰🇬 ${rawCountry}`;
+          return `🌍 ${rawCountry}`;
+        }
+        const title = typeof tour === 'object' ? tour.title : tour;
+        const t = String(title || '').toLowerCase();
+        if (t.includes('uzbek') || t.includes('samarkand') || t.includes('bukhara')) return '🇺🇿 Uzbekistan';
+        if (t.includes('kazakh') || t.includes('almaty') || t.includes('charyn')) return '🇰🇿 Kazakhstan';
+        return '🇰🇬 Kyrgyzstan';
+      }
+
+      function getNextDepartureDate(tour) {
+        const rawDate = tour.next_departure || tour.start_date;
+        if (rawDate) {
+          const parsed = new Date(rawDate);
+          if (!Number.isNaN(parsed.getTime())) {
+            return parsed.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+          }
+          return String(rawDate);
+        }
+        const t = String(tour.title || '').toLowerCase();
+        if (t.includes('ala-archa')) return '25 Oct 2026';
+        if (t.includes('charyn')) return '10 Nov 2026';
+        if (t.includes('song-kul') || t.includes('issyk-kul')) return '18 Nov 2026';
+        if (t.includes('samarkand') || t.includes('express')) return '02 Dec 2026';
+        if (t.includes('bazaars')) return '15 Dec 2026';
+        if (t.includes('sary-chelek')) return '15 May 2027';
+        return 'Fixed Dates';
+      }
+
+      function renderTour(tour) {
+        const title = escapeHtml(tour.title);
+        const duration = formatDuration(tour.duration_days);
+        const priceNum = Number(tour.effective_price || tour.price) ? new Intl.NumberFormat("en-US").format(Number(tour.effective_price || tour.price)) : escapeHtml(tour.price);
+        const image = escapeHtml(imageForTour(tour));
+        const id = encodeURIComponent(tour.id);
+        const location = escapeHtml(getTourLocation(tour));
+        const country = escapeHtml(getTourCountry(tour));
+        const departure = escapeHtml(getNextDepartureDate(tour));
+        const groupSize = escapeHtml(tour.group_size || "Small Group");
+        const bestsellerBadge = tour.sales_rank === 1 && tour.bookings_count > 0
+          ? `<span class="nomad-meta-pill" style="background:#fef3c7;color:#b45309;font-weight:700;">🏆 #1 Bestseller</span>`
+          : (tour.is_bestseller ? `<span class="nomad-meta-pill" style="background:#ffedd5;color:#c2410c;font-weight:700;">🔥 Top Seller</span>` : "");
+
+        const rawCurr = String(tour.currency || "USD").trim().toUpperCase();
+        let priceHtml = '';
+        if (rawCurr === "USD" || rawCurr === "$") {
+          priceHtml = `$${priceNum}`;
+        } else {
+          priceHtml = `${priceNum} <span class="nomad-price-curr">${escapeHtml(rawCurr)}</span>`;
+        }
+
+        return `
+          <article class="nomad-tour-card" data-cat="central-asia">
+            <div class="nomad-tour-thumb">
+              <img src="${image}" alt="${title}" loading="lazy" />
+              <span class="nomad-thumb-country">${country}</span>
+            </div>
+            <div class="nomad-tour-title-col">
+              <h4>${title}</h4>
+              <div class="nomad-tour-meta">
+                <span class="nomad-meta-loc">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                  ${location}
+                </span>
+                <span class="nomad-meta-pill">👥 ${groupSize}</span>
+                ${bestsellerBadge}
+              </div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Departure</span>
+              <div class="nomad-col-val"><span class="nomad-date-text">📅 ${departure}</span></div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Duration</span>
+              <div class="nomad-col-val"><strong>${duration}</strong></div>
+            </div>
+            <div class="nomad-tour-col">
+              <span class="nomad-col-label">Status</span>
+              <span class="nomad-status-pill"><span class="nomad-status-dot"></span>Available</span>
+            </div>
+            <div class="nomad-tour-col nomad-price-col">
+              <span class="nomad-col-label">Price</span>
+              <strong class="nomad-price-amount">${priceHtml}</strong>
+              <span class="nomad-price-sub">per person</span>
+            </div>
+            <div class="nomad-card-actions">
+              <a href="tour.html?id=${id}" class="btn-nomad-view" aria-label="View details for ${title}">
+                <span>View Details</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </div>
+          </article>`;
+      }
+
+      async function fetchTours() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/tours/?active_only=true&sort=upcoming`);
+          if (!response.ok) return;
+          const tours = await response.json();
+          if (!Array.isArray(tours) || tours.length === 0) return;
+          const normalTours = tours
+            .filter((tour) => tour.is_active !== false && !tour.is_discounted && Number(tour.discount_percent || 0) === 0)
+            .slice(0, 6);
+          if (normalTours.length) {
+            container.innerHTML = normalTours.map(renderTour).join("");
+          } else {
+            container.innerHTML = `<p class="places-subtext" style="padding: 24px; text-align: center; grid-column: 1 / -1;">Currently no standard tours available.</p>`;
+          }
+        } catch (error) {
+          // If offline or sandbox, existing pre-rendered cards remain visible flawlessly
+          console.log("Using cached pre-rendered upcoming tours.");
+        }
+      }
+
+      async function fetchTopSellingDestinations() {
+        const destGrid = document.getElementById("topDestinationsGrid");
+        if (!destGrid) return;
+        try {
+          const response = await fetch(`${API_BASE_URL}/tours/?active_only=true&sort=bestselling&limit=6`);
+          if (!response.ok) return;
+          const topTours = await response.json();
+          if (!Array.isArray(topTours) || topTours.length === 0) return;
+          destGrid.innerHTML = topTours.slice(0, 6).map((tour, idx) => {
+            const isWide = (idx === 2 || idx === 3) ? " dest-item--wide" : "";
+            const title = escapeHtml(tour.title);
+            const img = escapeHtml(imageForTour(tour));
+            const rawCountry = tour.country || getTourCountry(tour).replace(/^[^\s]+\s/, "");
+            let rankPrefix = "✨";
+            if (idx === 0 && tour.bookings_count > 0) rankPrefix = "🏆 #1 Bestseller ·";
+            else if (idx < 3 && tour.bookings_count > 0) rankPrefix = `🔥 #${idx + 1} Top Seller ·`;
+            else if (tour.is_discounted && Number(tour.discount_percent) > 0) rankPrefix = `🔥 ${tour.discount_percent}% OFF ·`;
+            const badgeText = escapeHtml(`${rankPrefix} ${rawCountry}`);
+            const effPrice = Number(tour.effective_price || tour.price || 0);
+            const origPrice = Number(tour.price || 0);
+            const priceFormatted = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(effPrice);
+            const origFormatted = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(origPrice);
+            const priceMarkup = (tour.is_discounted && effPrice < origPrice)
+              ? `<del style="color:#9ca3af;font-size:13px;margin-right:4px;">$${origFormatted}</del> $${priceFormatted} <span>/Per person</span>`
+              : `$${priceFormatted} <span>/Per person</span>`;
+            return `
+              <div class="dest-item${isWide}" onclick="window.location.href='tour.html?id=${encodeURIComponent(tour.id)}'">
+                <div class="dest-item__card">
+                  <img src="${img}" alt="${title}" loading="lazy" />
+                  <span class="dest-item__badge">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                    ${badgeText}
+                  </span>
+                </div>
+                <div class="dest-item__info">
+                  <h3>${title}</h3>
+                  <p class="dest-item__price">${priceMarkup}</p>
+                </div>
+              </div>`;
+          }).join("");
+        } catch (err) {
+          console.log("Using pre-rendered top destinations.");
+        }
+      }
+
+      fetchTours();
+      fetchTopSellingDestinations();
+    })();
+  </script>
+  <script>
+    (function loadDiscountTours() {
+      const API_BASE_URL = (window.ELAMAN_API_URL || "https://api.elamantravel.com").replace(/\/$/, "");
+      const container = document.getElementById('discountToursGrid');
+      if (!container) return;
+      const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      const money = (value, currency) => `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(value) || 0)} ${escapeHtml(currency || 'USD')}`;
+      const resolveTourImage = (rawValue, fallbackUrl) => {
+        const v = String(rawValue || '').trim();
+        if (!v) return fallbackUrl;
+        if (/^https?:\/\//i.test(v)) return v;
+        if (v.startsWith('/media/')) return `${API_BASE_URL}${v}`;
+        if (v.startsWith('media/')) return `${API_BASE_URL}/${v}`;
+        const encodedKey = v.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+        return `${API_BASE_URL}/media/images/${encodedKey}`;
+      };
+      const imageForTour = (tour) => {
+        const customImg = tour.overview_image || tour.hero_image;
+        let fallback = 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700&auto=format&fit=crop&q=80';
+        const title = `${tour.title || ''} ${tour.slug || ''}`.toLowerCase();
+        if (title.includes('issyk') || title.includes('lake')) fallback = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=700&auto=format&fit=crop&q=80';
+        else if (title.includes('sary') || title.includes('chelek')) fallback = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80';
+        return resolveTourImage(customImg, fallback);
+      };
+      async function load() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/tours/?active_only=true&sort=discount`);
+          if (!response.ok) throw new Error('API request failed');
+          const allTours = await response.json();
+          const tours = (Array.isArray(allTours) ? allTours : []).filter((tour) => tour.is_active !== false && tour.is_discounted && Number(tour.discount_percent) > 0);
+          if (!tours.length) {
+            // Keep pre-rendered cards if no tours found or only show message if container was empty
+            return;
+          }
+          container.innerHTML = tours.map((tour) => {
+            const percent = Number(tour.discount_percent);
+            const original = Number(tour.price) || 0;
+            const discounted = original * (1 - percent / 100);
+            const saving = original - discounted;
+            const title = escapeHtml(tour.title);
+            const duration = Number(tour.duration_days) || 1;
+            const locText = escapeHtml(tour.country || tour.location_summary || 'Central Asia');
+            const offerBadge = tour.is_bestseller ? '🏆 Bestseller Deal' : 'Special Offer';
+            const badgeRight = 'Elaman Travel';
+            const waSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>';
+            return `<article class="discount-tour-card">
+              <div class="discount-tour-thumb"><img src="${escapeHtml(imageForTour(tour))}" alt="${title}" loading="lazy"><span class="discount-ribbon">🔥 ${percent}% OFF</span><span class="discount-tour-loc">📍 ${locText}</span><span class="discount-tour-duration">⏱ ${duration} ${duration === 1 ? 'Day' : 'Days'}</span></div>
+              <div class="discount-tour-body"><div class="discount-tour-meta-row"><span class="discount-tag-pill">${offerBadge}</span><span class="discount-date-badge">${escapeHtml(badgeRight)}</span></div>
+              <h3 class="discount-tour-title">${title}</h3><p class="discount-tour-desc">${escapeHtml(tour.description || 'Discover this tour with Elaman Travel.')}</p>
+              <div class="discount-tour-pricing"><div class="discount-price-col"><span class="discount-old-price">${money(original, tour.currency)}</span><div class="discount-price-flex"><strong class="discount-new-price">${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(discounted)}</strong><span class="discount-price-sub">${escapeHtml(tour.currency || 'USD')} / person</span></div></div><span class="discount-save-badge">Save ${money(saving, tour.currency)}</span></div>
+              <div class="discount-tour-actions"><a href="tour.html?id=${encodeURIComponent(tour.id)}" class="btn-discount-view">View Details</a><a href="https://wa.me/996700123456?text=${encodeURIComponent(`Hello! I am interested in ${tour.title} with a ${percent}% discount.`)}" target="_blank" rel="noopener noreferrer" class="btn-discount-wa" title="Book via WhatsApp" aria-label="Book via WhatsApp">${waSvg}</a></div></div></article>`;
+          }).join('');
+        } catch (error) {
+          console.log('Using pre-rendered discounted tours fallback.');
+        }
+      }
+      load();
+    })();
+  </script>
+  <script src="translations.js?v=40.0"></script>
+  <script src="script.js?v=26.0"></script>
+  <script>
+    // Bulletproof Hero Custom Select Dropdowns
+    function toggleHeroDropdown(e, wrapId) {
+      if (e) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      }
+      var wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+      var isOpen = wrap.classList.contains('is-open');
+
+      document.querySelectorAll('.custom-select-wrap.is-open').forEach(function(w) {
+        if (w !== wrap) {
+          w.classList.remove('is-open');
+          w.classList.remove('is-dropup');
+        }
+      });
+
+      if (!isOpen) {
+        var trigger = wrap.querySelector('.custom-select-trigger');
+        var heroCard = document.querySelector('.hero-card');
+        if (trigger && heroCard) {
+          var triggerRect = trigger.getBoundingClientRect();
+          var heroRect = heroCard.getBoundingClientRect();
+          var spaceBelow = heroRect.bottom - triggerRect.bottom;
+          if (spaceBelow < 250) {
+            wrap.classList.add('is-dropup');
+          } else {
+            wrap.classList.remove('is-dropup');
+          }
+        }
+        wrap.classList.add('is-open');
+      } else {
+        wrap.classList.remove('is-open');
+        wrap.classList.remove('is-dropup');
+      }
+    }
+
+    function selectHeroOption(e, wrapId, value, defaultText) {
+      if (e) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      }
+      var wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+
+      wrap.querySelectorAll('.custom-select-item').forEach(function(el) {
+        el.classList.toggle('active', el.getAttribute('data-value') === value);
+      });
+
+      var activeItem = wrap.querySelector('.custom-select-item[data-value="' + value + '"]');
+      var textEl = activeItem ? (activeItem.querySelector('.item-text') || activeItem) : null;
+      var itemText = textEl ? textEl.textContent.trim() : defaultText;
+
+      var displayEl = wrap.querySelector('.custom-select-value');
+      if (displayEl) {
+        displayEl.textContent = itemText;
+      }
+
+      var nativeSelect = wrap.querySelector('select');
+      if (nativeSelect) {
+        nativeSelect.value = value;
+        nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      wrap.classList.remove('is-open');
+      wrap.classList.remove('is-dropup');
+    }
+
+    window.toggleHeroDropdown = toggleHeroDropdown;
+    window.selectHeroOption = selectHeroOption;
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.custom-select-wrap')) {
+        document.querySelectorAll('.custom-select-wrap.is-open').forEach(function(w) {
+          w.classList.remove('is-open');
+          w.classList.remove('is-dropup');
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.custom-select-wrap.is-open').forEach(function(w) {
+          w.classList.remove('is-open');
+          w.classList.remove('is-dropup');
+        });
+      }
+    });
+
+    window.addEventListener('languageChanged', function() {
+      document.querySelectorAll('.custom-select-wrap').forEach(function(wrap) {
+        var activeItem = wrap.querySelector('.custom-select-item.active');
+        var displayValue = wrap.querySelector('.custom-select-value');
+        if (activeItem && displayValue) {
+          var textEl = activeItem.querySelector('.item-text') || activeItem;
+          displayValue.textContent = textEl.textContent.trim();
+        }
+      });
+    });
+  </script>
+
+  <!-- ELAMAN_DYNAMIC_SITE_SETTINGS -->
+  <script>
+  (function loadSiteSettings(){
+    const getApiHost = () => {
+      if (window.ELAMAN_API_URL) return window.ELAMAN_API_URL.replace(/\/$/, '');
+      const hostname = (window.location && window.location.hostname) ? String(window.location.hostname).toLowerCase() : 'elamantravel.com';
+      const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+      if (isLocalDev) return 'http://localhost:8000';
+      const proto = window.location.protocol || 'https:';
+      return `${proto}//${hostname || 'elamantravel.com'}`;
+    };
+
+    function fetchSettings(url) {
+      return fetch(`${url}/settings/`).then(r => r.ok ? r.json() : null);
+    }
+
+    const primaryApi = getApiHost();
+    fetchSettings(primaryApi)
+      .catch(() => fetchSettings(window.ELAMAN_API_URL || 'https://api.elamantravel.com'))
+      .then(s => {
+        if (!s) return;
+        applySettings(s);
+      })
+      .catch(err => console.debug('Settings dynamic loader:', err));
+
+    const escHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+
+    function isSafeUrl(url) {
+      if (!url) return false;
+      const u = String(url).trim();
+      if (!u) return false;
+      if (/^(javascript|data|vbscript):/i.test(u)) return false;
+      return true;
+    }
+
+    function normalizeUrl(url) {
+      if (!isSafeUrl(url)) return '';
+      let u = String(url).trim();
+      if (/^https?:\/\//i.test(u)) return u;
+      if (u.startsWith('/')) return u;
+      if (/^instagram\.com/i.test(u) || /^www\.instagram\.com/i.test(u)) {
+        return 'https://' + u;
+      }
+      return 'https://' + u;
+    }
+
+    function resolveMediaSrc(val) {
+      if (!isSafeUrl(val)) return '';
+      const v = String(val).trim();
+      if (v.startsWith('/media/')) return `${primaryApi}${v}`;
+      return v;
+    }
+
+    function applySettings(s) {
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) {
+          el._origHtml = undefined;
+          el.textContent = val;
+        }
+      };
+      const setHtml = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) {
+          const nextHtml = escHtml(val).replace(/\n/g, '<br/>');
+          el.innerHTML = nextHtml;
+          el._origHtml = el.innerHTML;
+          el._lastTranslatedHtml = undefined;
+        }
+      };
+      const setSrc = (id, val) => { const el = document.getElementById(id); const safe = resolveMediaSrc(val); if (el && safe) el.src = safe; };
+      const setHref = (id, val) => { const el = document.getElementById(id); if (el && isSafeUrl(val)) el.href = val; };
+
+      // 0. Site Logo
+      if (window.applySiteLogo && s.site_logo !== undefined) {
+        window.applySiteLogo(s.site_logo, s.site_logo_hide_text);
+      }
+
+      // 1. Hero Section
+      setSrc('heroCardBg', s.hero_bg_image);
+      setHtml('heroCardTitle', s.hero_title);
+      setTxt('heroCardSubtitle', s.hero_subtitle);
+      setTxt('heroBadge1', s.hero_badge_1);
+      setTxt('heroBadge2', s.hero_badge_2);
+      setTxt('heroBadge3', s.hero_badge_3);
+
+      // 2. Our History & Philosophy
+      setTxt('historyTag', s.history_tag);
+      setHtml('historyHeadline', s.history_title);
+      setHtml('historyQuote', s.history_quote);
+      setSrc('historyCard1Img', s.history_card_1_img);
+      setSrc('historyCard2Img', s.history_card_2_img);
+      setSrc('historyCard3Img', s.history_card_3_img);
+      setSrc('historyCard4Img', s.history_card_4_img);
+
+      // 3. About Us & Stats
+      setTxt('aboutTag', s.about_tag);
+      setTxt('aboutHeadline', s.about_title);
+      setTxt('aboutDesc', s.about_desc);
+      setTxt('aboutStat1Num', s.about_stat_1_num);
+      setTxt('aboutStat1Label', s.about_stat_1_label);
+      setTxt('aboutStat2Num', s.about_stat_2_num);
+      setTxt('aboutStat2Label', s.about_stat_2_label);
+      setTxt('aboutStat3Num', s.about_stat_3_num);
+      setTxt('aboutStat3Label', s.about_stat_3_label);
+      setSrc('aboutVideoCover', s.about_video_cover);
+      if (s.about_video_title) {
+        const b = document.getElementById('aboutVideoBadge');
+        if (b) b.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg> ${escHtml(s.about_video_title)}`;
+      }
+      if (s.about_video_url && isSafeUrl(s.about_video_url)) {
+        window.ELAMAN_CUSTOM_VIDEO_URL = s.about_video_url;
+      }
+
+      // 4. Core Standards / Values
+      setTxt('valuesTag', s.values_tag);
+      setTxt('valuesHeadline', s.values_title);
+      for (let i = 1; i <= 6; i++) {
+        setTxt(`valueTitle${i}`, s[`value_${i}_title`]);
+        setTxt(`valueDesc${i}`, s[`value_${i}_desc`]);
+      }
+
+      // 5. How To Join Our Tour
+      setTxt('howJoinTag', s.process_tag);
+      setTxt('howJoinHeadline', s.process_title);
+      setTxt('howJoinSubtitle', s.process_subtitle);
+      for (let i = 1; i <= 4; i++) {
+        setTxt(`howStepTitle${i}`, s[`step_${i}_title`]);
+        setTxt(`howStepDesc${i}`, s[`step_${i}_desc`]);
+        setTxt(`howStepBadge${i}`, s[`step_${i}_badge`]);
+      }
+      if (s.step_cta_group_btn) {
+        const gb = document.getElementById('howStepGroupBtn');
+        if (gb) {
+          const sp = gb.querySelector('span');
+          if (sp) sp.textContent = s.step_cta_group_btn;
+        }
+      }
+      if (s.whatsapp) {
+        const cleanWa = s.whatsapp.replace(/\D/g, '');
+        const waLink = `https://wa.me/${cleanWa}?text=Hi%20Elaman%20Travel!%20I%20have%20questions%20about%20joining%20an%20upcoming%20group%20tour.`;
+        setHref('howStepWaBtn', waLink);
+      }
+      if (s.step_cta_whatsapp_btn) {
+        const wb = document.getElementById('howStepWaBtn');
+        if (wb) {
+          const sp = wb.querySelector('span');
+          if (sp) sp.textContent = s.step_cta_whatsapp_btn;
+        }
+      }
+
+      // 6. Available Countries (Dynamic Hero dropdown)
+      if (s.available_countries) {
+        try {
+          const cList = typeof s.available_countries === 'string' ? JSON.parse(s.available_countries) : s.available_countries;
+          if (Array.isArray(cList) && cList.length) {
+            const sel = document.getElementById('heroWhereTo');
+            const menu = document.getElementById('whereToMenu');
+            if (sel) {
+              sel.innerHTML = '<option value="all" selected>Country</option>' + cList.map(c => `<option value="${escHtml(String(c).toLowerCase())}">${escHtml(c)}</option>`).join('');
+            }
+            if (menu) {
+              menu.innerHTML = '<div class="custom-select-item active" data-value="all" onclick="selectHeroOption(event, \'whereToCustomWrap\', \'all\', \'Country\')"><span class="item-text">Country</span></div>' +
+                cList.map(c => {
+                  const safeVal = escHtml(String(c).toLowerCase().replace(/['"\\]/g, ''));
+                  const safeLabel = escHtml(String(c).replace(/['"\\]/g, ''));
+                  return `<div class="custom-select-item" data-value="${safeVal}" onclick="selectHeroOption(event, 'whereToCustomWrap', '${safeVal}', '${safeLabel}')"><span class="item-text">${escHtml(c)}</span></div>`;
+                }).join('');
+            }
+          }
+        } catch(e) {}
+      }
+
+      // 7. Footer Contacts & Social Links
+      setTxt('footerPhone', s.phone);
+      setTxt('footerEmail', s.email);
+      setTxt('footerAddress', s.address);
+      setTxt('footerHours', s.work_hours);
+
+      // 8. Main Instagram Channel Links
+      const igUrl = normalizeUrl(s.instagram) || 'https://www.instagram.com/elaman_travel_kg/';
+      const igHandle = igUrl.replace(/\/$/, '').split('/').pop() || 'elaman_travel_kg';
+      const igPill = document.getElementById('socialIgPill');
+      if (igPill) {
+        igPill.href = igUrl;
+        const span = igPill.querySelector('span');
+        if (span) span.textContent = `Instagram @${igHandle}`;
+      }
+      const igCta = document.getElementById('socialIgCta');
+      if (igCta) {
+        igCta.href = igUrl;
+        const span = igCta.querySelector('span');
+        if (span) span.textContent = `Follow Us on Instagram @${igHandle}`;
+      }
+
+      function cleanStatVal(val) {
+        if (val === undefined || val === null) return '0';
+        return String(val).trim().replace(/^['"]+|['"]+$/g, '') || '0';
+      }
+
+      function renderIgStatsMarkup(likes, comments, shares) {
+        const l = escHtml(cleanStatVal(likes));
+        const c = escHtml(cleanStatVal(comments));
+        const s = escHtml(cleanStatVal(shares));
+        return `
+          <span class="ig-stat-item" title="Лайк">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <span class="ig-stat-count">${l}</span>
+          </span>
+          <span class="ig-stat-item" title="Комментарий">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            <span class="ig-stat-count">${c}</span>
+          </span>
+          <span class="ig-stat-item" title="Бөлүшүү">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+            <span class="ig-stat-count">${s}</span>
+          </span>
+          <span class="ig-stat-item ig-stat-share" title="Жөнөтүү">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+          </span>
+        `;
+      }
+
+      // 9. Dynamic 6 Individual Instagram Posts
+      for (let i = 1; i <= 6; i++) {
+        const card = document.getElementById(`igPostCard${i}`);
+        if (!card) continue;
+        const postUrl = s[`ig_post_${i}_url`];
+        const postImg = s[`ig_post_${i}_image`];
+        const likes = s[`ig_post_${i}_likes`];
+        const comments = s[`ig_post_${i}_comments`];
+        const shares = s[`ig_post_${i}_shares`];
+
+        const targetUrl = normalizeUrl(postUrl) || igUrl;
+        card.href = targetUrl;
+        card.setAttribute('href', targetUrl);
+        card.setAttribute('target', '_blank');
+        card.setAttribute('rel', 'noopener noreferrer');
+
+        // Explicit click handler to guarantee navigation across all mobile & desktop browsers
+        card.onclick = function(e) {
+          if (targetUrl) {
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            e.preventDefault();
+          }
+        };
+
+        if (postImg && postImg.trim()) {
+          const img = document.getElementById(`igPostImg${i}`);
+          const safeImg = resolveMediaSrc(postImg.trim());
+          if (img && safeImg) img.src = safeImg;
+        }
+
+        if (likes !== undefined || comments !== undefined || shares !== undefined) {
+          const stats = document.getElementById(`igPostStats${i}`);
+          if (stats) {
+            stats.innerHTML = renderIgStatsMarkup(likes, comments, shares);
+          }
+        }
+      }
+
+      if (window.elamanI18n && typeof window.elamanI18n.refresh === 'function') {
+        window.elamanI18n.refresh();
+      }
+    }
+  })();
+
+  function openElamanVideoModal() {
+    const modal = document.getElementById('elamanVideoModal');
+    const iframe = document.getElementById('elamanVideoIframe');
+    const player = document.getElementById('elamanVideoPlayer');
+    const extBar = document.getElementById('elamanVideoExternalBar');
+    const extLink = document.getElementById('elamanVideoExternalLink');
+    let videoUrl = (window.ELAMAN_CUSTOM_VIDEO_URL || '').trim();
+
+    if (!videoUrl) {
+      videoUrl = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+    }
+
+    const isDirectVideo = /\.(mp4|webm|mov|ogg|m4v)(\?.*)?$/i.test(videoUrl) || videoUrl.includes('/media/videos/');
+
+    if (isDirectVideo) {
+      if (iframe) { iframe.src = ''; iframe.style.display = 'none'; }
+      if (extBar) extBar.style.display = 'none';
+      if (player) {
+        player.src = videoUrl;
+        player.style.display = 'block';
+        player.play().catch(() => {});
+      }
+    } else {
+      if (player) {
+        player.pause();
+        player.src = '';
+        player.style.display = 'none';
+      }
+
+      let embedUrl = videoUrl;
+      let watchUrl = videoUrl;
+
+      // Robust YouTube regex: watch?v=, watch?...&v=, youtu.be/, shorts/, embed/, live/
+      const ytRegex = /(?:youtube(?:-nocookie)?\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?|shorts|live)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i;
+      const ytMatch = videoUrl.match(ytRegex);
+
+      if (ytMatch && ytMatch[1]) {
+        const id = ytMatch[1];
+        embedUrl = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&enablejsapi=1&modestbranding=1`;
+        watchUrl = `https://www.youtube.com/watch?v=${id}`;
+      } else {
+        const vimeoRegex = /vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/[^\/]*\/videos\/|album\/(?:\d+)\/video\/|video\/|)(\d+)/i;
+        const vimeoMatch = videoUrl.match(vimeoRegex);
+        if (vimeoMatch && vimeoMatch[1]) {
+          const id = vimeoMatch[1];
+          embedUrl = `https://player.vimeo.com/video/${id}?autoplay=1`;
+          watchUrl = `https://vimeo.com/${id}`;
+        }
+      }
+
+      if (iframe) {
+        iframe.src = embedUrl;
+        iframe.style.display = 'block';
+      }
+
+      if (extBar && extLink) {
+        extLink.href = watchUrl;
+        if (watchUrl.includes('youtube') || watchUrl.includes('youtu.be')) {
+          extLink.innerHTML = `<span>↗ YouTube'дон ачуу</span>`;
+          extBar.style.display = 'block';
+        } else if (watchUrl.includes('vimeo')) {
+          extLink.innerHTML = `<span>↗ Vimeo'дон ачуу</span>`;
+          extBar.style.display = 'block';
+        } else {
+          extBar.style.display = 'none';
+        }
+      }
+    }
+
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closeElamanVideoModal(e) {
+    if (e && e.target !== e.currentTarget && !e.target.closest('.btn-close-video')) return;
+    const modal = document.getElementById('elamanVideoModal');
+    const iframe = document.getElementById('elamanVideoIframe');
+    const player = document.getElementById('elamanVideoPlayer');
+    const extBar = document.getElementById('elamanVideoExternalBar');
+    if (player) {
+      player.pause();
+      player.src = '';
+      player.style.display = 'none';
+    }
+    if (iframe) {
+      iframe.src = '';
+      iframe.style.display = 'none';
+    }
+    if (extBar) {
+      extBar.style.display = 'none';
+    }
+    if (modal) modal.style.display = 'none';
+  }
+  window.openElamanVideoModal = openElamanVideoModal;
+  window.closeElamanVideoModal = closeElamanVideoModal;
+  </script>
+
+  <!-- ELAMAN_TEAM_MEMBERS_DYNAMIC_V1 -->
+
+<script>
+(function loadTeamMembers(){
+ const grid=document.getElementById('teamMembersGrid'); if(!grid)return;
+ const apiBase=(window.ELAMAN_API_URL||'https://api.elamantravel.com').replace(/\/$/, '');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const resolveImg=raw=>{const v=String(raw||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(v.startsWith('/media/'))return`${apiBase}${v}`;return`${apiBase}/media/images/${v.replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/')}`};
+ fetch(`${apiBase}/team-members/`).then(r=>{if(!r.ok)throw new Error('Team API error');return r.json()}).then(members=>{
+  if(!Array.isArray(members)||!members.length){grid.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:24px;">Our team information will be available soon.</p>';return}
+  grid.innerHTML=members.map(m=>{const image=resolveImg(m.image_url);const img=image?`<img src="${esc(image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.style.display='none'">`:'';
+   return `<article class="team-card"><div class="team-card__thumb">${img}${m.experience?`<span class="team-exp-badge">${esc(m.experience)}</span>`:''}</div><div class="team-card__body"><span class="team-role-pill">${esc(m.role)}</span><h3 class="team-name">${esc(m.name)}</h3>${m.bio?`<p class="team-bio">${esc(m.bio)}</p>`:''}${m.languages?`<div class="team-meta-footer"><span>Languages:</span><span class="team-lang-list">${esc(m.languages)}</span></div>`:''}</div></article>`}).join('');
+ }).catch(err=>{console.error(err);grid.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:24px;">Team information could not be loaded. Check that the API is running.</p>'});
+})();
+
+(function loadClientReviews(){
+ const grid=document.getElementById('reviewsGrid'); if(!grid)return;
+ const apiBase=(window.ELAMAN_API_URL||'https://api.elamantravel.com').replace(/\/$/, '');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const defaultAvatars=[
+  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120&auto=format&fit=crop&q=80'
+ ];
+ const resolveAvatar=(raw,idx)=>{
+  const v=String(raw||'').trim();
+  if(!v)return defaultAvatars[idx%defaultAvatars.length];
+  if(/^https?:\/\//i.test(v))return v;
+  if(v.startsWith('/media/'))return`${apiBase}${v}`;
+  return`${apiBase}/media/images/${v.replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/')}`;
+ };
+ fetch(`${apiBase}/reviews/`).then(r=>{if(!r.ok)throw new Error('Reviews API error');return r.json()}).then(reviews=>{
+  if(!Array.isArray(reviews)||!reviews.length)return;
+  grid.innerHTML=reviews.map((rev,idx)=>{
+   const rating=Math.max(1,Math.min(5,Number(rev.rating)||5));
+   const stars='★'.repeat(rating)+'☆'.repeat(5-rating);
+   const avatar=resolveAvatar(rev.avatar_url||rev.author_avatar,idx);
+   const loc=rev.country||rev.author_location||rev.tour_name||'Verified Traveler';
+   const commentText=rev.comment||rev.text||'';
+   return `<div class="review-box"><div class="review-stars">${stars}</div><p class="review-para">"${esc(commentText)}"</p><div class="review-user"><img src="${esc(avatar)}" alt="${esc(rev.author_name)}" loading="lazy" /><div><strong>${esc(rev.author_name)}</strong><small>${esc(loc)}</small></div></div></div>`;
+  }).join('');
+ }).catch(err=>console.debug('Using default static reviews:',err));
+})();
+</script>
+
+<script>
+// Forward homepage search selections to the real Private Tours catalog.
+function handleExploreNow() {
+  const country = document.getElementById('heroWhereTo')?.value || 'all';
+  const departure = document.getElementById('heroDeparture')?.value || '';
+  const returnDate = document.getElementById('heroReturn')?.value || '';
+  const travelers = document.getElementById('heroTraveler')?.value || '01 person';
+  const params = new URLSearchParams();
+  if (country && country !== 'all') params.set('country', country.charAt(0).toUpperCase() + country.slice(1));
+  if (departure) params.set('departure', departure);
+  if (returnDate) params.set('return', returnDate);
+  if (travelers) params.set('travelers', travelers);
+  window.location.href = `private-tours.html${params.toString() ? `?${params.toString()}` : ''}`;
+}
+window.handleExploreNow = handleExploreNow;
+</script>
+
+<style id="elaman-message-form-input-styles">
+.lead-message-input,.tour-message-input{box-sizing:border-box;width:100%;padding:12px 14px;border:1px solid #e5e7eb;border-radius:10px;font:inherit;background:#fff;color:#111827;margin-bottom:10px}.lead-message-input:focus,.tour-message-input:focus{outline:2px solid #cbd5e1;outline-offset:1px}#elamanMessage{min-height:90px;resize:vertical}
+</style>
+<script id="elaman-shared-message-form">
+(function () {
+  const API_BASE = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
+  const sourcePage = 'index.html';
+  const form = document.querySelector('.lead-form');
+  if (!form) return;
+  const oldButton = form.querySelector('button[type="submit"]');
+  const buttonClass = oldButton ? oldButton.className : '';
+  const buttonText = oldButton ? oldButton.innerText.trim() : 'Send Message';
+  const success = form.querySelector('.form-success-banner, .booking-success-box');
+  const successClass = success ? success.className : '';
+  const successId = success ? success.id : '';
+  const fieldClass = 'lead-message-input';
+  const groupClass = 'input-field';
+  const makeGroup = (label, id, type, placeholder, required=true) => `<div class="${groupClass}"><label for="${id}">${label}${required ? ' *' : ''}</label><input id="${id}" name="${id}" type="${type}" class="${fieldClass}" placeholder="${placeholder}" ${required ? 'required' : ''} ${type==='email' ? 'autocomplete="email"' : ''}/></div>`;
+  const messageField = `<div class="${groupClass}"><label for="elamanMessage">Message (optional)</label><textarea id="elamanMessage" name="message" class="" placeholder="Tell us about your plans or questions..."></textarea></div>`;
+  const fields = makeGroup('Full Name','elamanFullName','text','Your full name') + makeGroup('Email Address','elamanEmail','email','you@example.com') + makeGroup('Phone / WhatsApp','elamanPhone','tel','+996 ...') + messageField;
+  const layoutClass = 'input-row';
+  form.innerHTML = `<div class="${layoutClass}">${fields}</div><button type="submit" class="${buttonClass}" id="elamanMessageSubmit">${buttonText}</button>${success ? `<div id="${successId}" class="${successClass}" style="display:none">✓ Thank you! Your message has been sent.</div>` : '<p id="elamanMessageFeedback" role="status" aria-live="polite" style="margin-top:12px"></p>'}`;
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+    const btn = form.querySelector('#elamanMessageSubmit');
+    const feedback = form.querySelector('#elamanMessageFeedback') || form.querySelector('#'+CSS.escape(successId));
+    const payload = {
+      full_name: form.querySelector('#elamanFullName').value.trim(),
+      email: form.querySelector('#elamanEmail').value.trim(),
+      phone: form.querySelector('#elamanPhone').value.trim(),
+      message: form.querySelector('#elamanMessage').value.trim() || null,
+      source_page: sourcePage
+    };
+    if (!payload.full_name || !payload.email || !payload.phone) return;
+    btn.disabled = true;
+    const originalText = btn.textContent;
+    btn.textContent = 'Sending...';
+    if (feedback) { feedback.style.display = 'block'; feedback.textContent = ''; }
+    try {
+      const response = await fetch(`${API_BASE}/private-inquiries/`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.detail || 'Could not send your message. Please try again.');
+      form.reset();
+      if (feedback) { feedback.style.display = 'block'; feedback.textContent = '✓ Thank you! Your message has been sent.'; feedback.style.color = '#059669'; }
+      btn.textContent = '✓ Sent';
+    } catch (error) {
+      if (feedback) { feedback.style.display = 'block'; feedback.textContent = error.message || 'Could not send your message. Please try again.'; feedback.style.color = '#b91c1c'; }
+      btn.disabled = false; btn.textContent = originalText;
+    }
+  };
+})();
+</script>
+<script src="shared-inquiry.js?v=4.0"></script>
+</body>
+</html>

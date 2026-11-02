@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attractions — Elaman Travel | Top Natural & Cultural Sights of Central Asia</title>
+  <meta name="description" content="Explore Central Asia's most stunning natural and historical attractions: Issyk-Kul, Son-Kul, Charyn Canyon, Kaindy Lake, Samarkand Registan, Bukhara, and more." />
+  <link rel="canonical" href="https://elamantravel.com/attractions.html" />
+
+  <!-- Fonts Preload -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <!-- Browser Tab Favicon (Elaman Travel Logo) -->
+  <link rel="icon" id="siteFavicon" type="image/png" href="favicon.png" />
+  <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
+
+  <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
+  <script src="attractions-data.js?v=28.0"></script>
+  <script src="shared-logo.js?v=7.0"></script>
+</head>
+<body class="group-tours-page">
+
+  <!-- ══════════════════════════════════════════
+       1. UNIFIED NAVBAR
+  ══════════════════════════════════════════ -->
+  <header class="navbar navbar--white" id="mainNavbar">
+    <div class="container navbar__inner">
+      <a href="index.html" class="navbar__logo">
+        <span class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="8" height="8" rx="2" fill="#111827"/>
+            <rect x="14" y="2" width="8" height="8" rx="2" fill="#111827"/>
+            <rect x="2" y="14" width="8" height="8" rx="2" fill="#111827"/>
+            <rect x="14" y="14" width="8" height="8" rx="2" fill="#111827"/>
+          </svg>
+        </span>
+        <span class="logo-text">Elaman Travel</span>
+      </a>
+
+      <nav class="navbar__nav" id="navLinks">
+        <a href="index.html" class="navbar__link">Home</a>
+        <div class="navbar__dropdown" id="toursDropdown">
+          <button type="button" class="navbar__link dropdown-toggle" id="toursDropdownBtn" aria-haspopup="true" aria-expanded="false">
+            <span>Tours</span>
+            <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu">
+            <a href="tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">All Tours</span>
+                <span class="dropdown-item-desc">Browse group &amp; private expeditions</span>
+              </div>
+            </a>
+            <a href="group-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Group Tours</span>
+                <span class="dropdown-item-desc">Fixed departures &amp; small groups</span>
+              </div>
+            </a>
+            <a href="private-tours.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Private Tours</span>
+                <span class="dropdown-item-desc">100% custom &amp; flexible pacing</span>
+              </div>
+            </a>
+            <a href="dream-tour.html" class="dropdown-item">
+              <div class="dropdown-item-content">
+                <span class="dropdown-item-title">Dream Tour</span>
+                <span class="dropdown-item-desc">Interactive itinerary builder</span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <a href="destinations.html" class="navbar__link">Destinations</a>
+        <a href="attractions.html" class="navbar__link active">Attractions</a>
+        <a href="index.html#contact" class="navbar__link">Contact</a>
+      </nav>
+
+      <div class="navbar__right">
+        <!-- Language Dropdown (Compact Pill) -->
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="lang-dropdown__btn" id="langDropdownBtn" aria-label="Select Language">
+            <span class="lang-flag" id="langCurrentFlag">🇬🇧</span>
+            <span class="lang-code" id="langCurrentCode">EN</span>
+            <svg class="lang-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="lang-dropdown__menu" id="langDropdownMenu">
+            <button type="button" class="lang-dropdown__item active" data-lang="en">
+              <span class="lang-flag">🇬🇧</span>
+              <span class="lang-name">English</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ru">
+              <span class="lang-flag">🇷🇺</span>
+              <span class="lang-name">Русский</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="ky">
+              <span class="lang-flag">🇰🇬</span>
+              <span class="lang-name">Кыргызча</span>
+            </button>
+            <button type="button" class="lang-dropdown__item" data-lang="tr">
+              <span class="lang-flag">🇹🇷</span>
+              <span class="lang-name">Türkçe</span>
+            </button>
+          </div>
+        </div>
+
+        <a href="dream-tour.html" class="navbar__cta">Plan A Tour</a>
+        <button class="navbar__burger" id="burger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       2. BREADCRUMBS
+  ══════════════════════════════════════════ -->
+  <div class="breadcrumbs-bar">
+    <div class="container">
+      <nav class="breadcrumbs">
+        <a href="index.html">Home</a>
+        <span class="sep">›</span>
+        <span class="current">Attractions</span>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <!-- ══════════════════════════════════════════
+         3. HERO HEADER
+    ══════════════════════════════════════════ -->
+    <section class="group-tours-hero-page">
+      <div class="container">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">Landmarks &amp; Landscapes</span>
+        </div>
+        <h1 class="dest-headline" style="font-size: clamp(38px, 5.5vw, 56px); margin-bottom: 12px;">Attractions</h1>
+        <p class="group-tours-hero-sub">
+          Discover remarkable natural wonders and ancient UNESCO heritage places across Central Asia
+        </p>
+
+        <!-- Category Filter Pills -->
+        <div class="attractions-filter-tabs" id="attrFilterTabs">
+          <button type="button" class="attraction-filter-btn active" data-filter="all">All Attractions</button>
+          <button type="button" class="attraction-filter-btn" data-filter="Kyrgyzstan">🇰🇬 Kyrgyzstan</button>
+          <button type="button" class="attraction-filter-btn" data-filter="Kazakhstan">🇰🇿 Kazakhstan</button>
+          <button type="button" class="attraction-filter-btn" data-filter="Uzbekistan">🇺🇿 Uzbekistan</button>
+          <button type="button" class="attraction-filter-btn" data-filter="lakes">🌊 Lakes &amp; Water</button>
+          <button type="button" class="attraction-filter-btn" data-filter="mountains">🏔️ Mountains &amp; Canyons</button>
+          <button type="button" class="attraction-filter-btn" data-filter="history">🕌 Silk Road Heritage</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         4. ATTRACTIONS CARDS GRID
+    ══════════════════════════════════════════ -->
+    <section class="nomads-catalog-section" style="padding-top: 10px;">
+      <div class="container">
+        <div class="attractions-cards-grid" id="attractionsGrid">
+
+          <!-- 1. Issyk-Kul -->
+          <article class="attraction-card" data-country="Kyrgyzstan" data-type="lakes" onclick="openAttractionModal('issyk-kul')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Issyk-Kul Lake" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">Alpine Lake</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Issyk-Kul Lake</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Issyk-Kul Region (1,607 m)
+              </div>
+              <p class="attraction-desc">
+                The world's second-largest alpine lake, surrounded by snow-dusted Tien Shan peaks. Known as the "Warm Lake" because it never freezes even in bitter winter cold.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20tours%20to%20Issyk-Kul%20Lake" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Son-Kul -->
+          <article class="attraction-card" data-country="Kyrgyzstan" data-type="lakes" onclick="openAttractionModal('son-kul')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80" alt="Son-Kul Lake" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">Nomadic Highlands</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Son-Kul Lake</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Naryn Region (3,016 m)
+              </div>
+              <p class="attraction-desc">
+                High-altitude alpine pasture where Kyrgyz semi-nomads graze herds of horses and welcome travelers into authentic felt yurts under the brightest star-filled skies.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Son-Kul%20yurt%20tours" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Ala-Archa -->
+          <article class="attraction-card" data-country="Kyrgyzstan" data-type="mountains" onclick="openAttractionModal('ala-archa')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=800&auto=format&fit=crop&q=80" alt="Ala-Archa Gorge" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">National Park</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Ala-Archa National Park</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Chuy Valley (45 mins from Bishkek)
+              </div>
+              <p class="attraction-desc">
+                Dramatic alpine gorge with glacier-fed torrents, scented juniper forests, and climbing routes up to Ak-Sai waterfall and towering 4,000m summits.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20day%20treks%20in%20Ala-Archa" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Skazka Canyon -->
+          <article class="attraction-card" data-country="Kyrgyzstan" data-type="mountains" onclick="openAttractionModal('skazka')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80" alt="Skazka Fairy Tale Canyon" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">Red Canyon</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Skazka (Fairy Tale) Canyon</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                South Shore, Issyk-Kul
+              </div>
+              <p class="attraction-desc">
+                Eroded red clay and sandstone formations resembling dragons, palaces, and sleeping giants against the deep blue backdrop of Lake Issyk-Kul.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20visiting%20Skazka%20Canyon" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Charyn Canyon -->
+          <article class="attraction-card" data-country="Kazakhstan" data-type="mountains" onclick="openAttractionModal('charyn')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=800&auto=format&fit=crop&q=80" alt="Charyn Canyon" />
+              <span class="attraction-badge-top">📍 Kazakhstan</span>
+              <span class="attraction-category-badge">Valley of Castles</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Charyn Canyon</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Almaty Region, Kazakhstan
+              </div>
+              <p class="attraction-desc">
+                Central Asia's Grand Canyon stretching 154 km along the Charyn River. Towering sedimentary pillars resemble fantastical fortress towers.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Charyn%20Canyon%20tours" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Kaindy Lake -->
+          <article class="attraction-card" data-country="Kazakhstan" data-type="lakes" onclick="openAttractionModal('kaindy')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&auto=format&fit=crop&q=80" alt="Kaindy Sunken Forest Lake" />
+              <span class="attraction-badge-top">📍 Kazakhstan</span>
+              <span class="attraction-category-badge">Sunken Forest</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Kaindy Lake</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Kungey Alatau (2,000 m)
+              </div>
+              <p class="attraction-desc">
+                Created by an earthquake in 1911, this mystical turquoise lake features preserved Schrenk spruce trunks rising straight up from the crystal mountain water.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Kaindy%20Lake%20tours" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. Registan Samarkand -->
+          <article class="attraction-card" data-country="Uzbekistan" data-type="history" onclick="openAttractionModal('registan')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&auto=format&fit=crop&q=80" alt="Registan Square Samarkand" />
+              <span class="attraction-badge-top">📍 Uzbekistan</span>
+              <span class="attraction-category-badge">UNESCO World Heritage</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Registan Square</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Samarkand, Uzbekistan
+              </div>
+              <p class="attraction-desc">
+                The jewel of the Timurid empire. Three monumental medieval madrassas adorned with gleaming majolica mosaics and azure tilework.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20visiting%20Registan%20in%20Samarkand" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. Bukhara Old City -->
+          <article class="attraction-card" data-country="Uzbekistan" data-type="history" onclick="openAttractionModal('bukhara')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800&auto=format&fit=crop&q=80" alt="Bukhara Historic Centre" />
+              <span class="attraction-badge-top">📍 Uzbekistan</span>
+              <span class="attraction-category-badge">Silk Road Capital</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Historic Bukhara &amp; Kalyan</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Bukhara, Uzbekistan
+              </div>
+              <p class="attraction-desc">
+                An open-air medieval museum with the 45m Kalyan Minaret that Genghis Khan spared, the Ark Fortress, and centuries-old domed silk bazaars.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Bukhara%20Silk%20Road%20tours" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. Jeti-Oguz -->
+          <article class="attraction-card" data-country="Kyrgyzstan" data-type="mountains" onclick="openAttractionModal('jeti-oguz')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=80" alt="Jeti-Oguz Seven Bulls" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">Red Cliffs</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Jeti-Oguz (Seven Bulls)</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Issyk-Kul Region, near Karakol
+              </div>
+              <p class="attraction-desc">
+                Striking ridge of deep-red sandstone cliffs named for their resemblance to seven laying bulls, accompanied by the famous Broken Heart rock and alpine fir forest.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Jeti-Oguz%20canyon" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 10. Sary-Chelek Biosphere -->
+          <article class="attraction-card" data-country="Kyrgyzstan" data-type="lakes" onclick="openAttractionModal('sary-chelek')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&auto=format&fit=crop&q=80" alt="Sary-Chelek Biosphere Reserve" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">UNESCO Biosphere</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Sary-Chelek Biosphere Reserve</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                Jalal-Abad Region (1,878 m)
+              </div>
+              <p class="attraction-desc">
+                UNESCO-protected alpine paradise nestled inside ancient relict walnut forests and sheer limestone precipices with crystalline turquoise waters.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Sary-Chelek%20tours" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 11. Kel-Suu Lake -->
+          <article class="attraction-card" data-country="Kyrgyzstan" data-type="lakes" onclick="openAttractionModal('kel-suu')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80" alt="Kel-Suu Lake" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">Fjord Lake</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Kel-Suu Lake</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                At-Bashi, Naryn (3,514 m)
+              </div>
+              <p class="attraction-desc">
+                Surreal emerald fjord lake wedged between sheer limestone walls near the Chinese border, accessible only by off-road 4WD and horseback.
+              </p>
+              <div class="attraction-footer">
+                <a href="private-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Kel-Suu%20Lake%20expeditions" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 12. Tash-Rabat Caravanserai -->
+          <article class="attraction-card" data-country="Kyrgyzstan" data-type="history" onclick="openAttractionModal('tash-rabat')">
+            <div class="attraction-media">
+              <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80" alt="Tash-Rabat Stone Caravanserai" />
+              <span class="attraction-badge-top">📍 Kyrgyzstan</span>
+              <span class="attraction-category-badge">15th Century Fortress</span>
+            </div>
+            <div class="attraction-body">
+              <h3 class="attraction-title">Tash-Rabat Caravanserai</h3>
+              <div class="attraction-location-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/></svg>
+                At-Bashi Gorge, Naryn (3,200 m)
+              </div>
+              <p class="attraction-desc">
+                15th-century stone fortress and Silk Road inn with 31 domed chambers, built deep into a mountain valley to shelter caravans crossing the Torugart pass.
+              </p>
+              <div class="attraction-footer">
+                <a href="group-tours.html" class="btn-attraction-tours">
+                  <span>Explore in Tours</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+                <a href="https://wa.me/996700123456?text=Hi!%20Tell%20me%20more%20about%20Tash-Rabat%20Silk%20Road%20tours" target="_blank" rel="noopener noreferrer" class="btn-card-wa" aria-label="WhatsApp" title="Ask on WhatsApp">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         5. HAVE QUESTIONS? (Traveli Signature Luxury Split)
+    ══════════════════════════════════════════ -->
+    <section class="have-questions-section" id="have-questions">
+      <div class="container">
+        <div class="have-questions-grid">
+          <!-- Left: Dark Luxury Support Panel -->
+          <div class="hq-info-box">
+            <div>
+              <div class="slanted-badge-wrap">
+                <span class="slanted-badge slanted-badge--white">24/7 Travel Support</span>
+              </div>
+              <h2 class="hq-title">
+                Want to combine<br />
+                these attractions<br />
+                in one trip?
+              </h2>
+              <p class="hq-info-sub">
+                Our trip designers can link any of these highlights into a seamless group or private itinerary with comfortable transport and local expert guides.
+              </p>
+
+              <div class="hq-whatsapp-card">
+                <div class="hq-wa-text">
+                  <h4>Instant WhatsApp Help</h4>
+                  <p>+996 700 123 456</p>
+                </div>
+                <a href="https://wa.me/996700123456?text=Hi%20Elaman%20Travel!%20I%20want%20to%20plan%20a%20tour%20visiting%20multiple%20attractions." target="_blank" rel="noopener noreferrer" class="btn-hq-write">
+                  <span>Chat Now</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="hq-contacts-list">
+              <h4>Direct contacts</h4>
+              <ul>
+                <li>
+                  <a href="tel:+996700123456">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    +996 700 123 456
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:info@elaman_travel_kg">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    info@elaman_travel_kg
+                  </a>
+                </li>
+                <li>
+                  <span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Bishkek, Kyrgyzstan / Central Asia
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right: Crisp White Consultation Card -->
+          <div class="hq-form-box">
+            <div class="slanted-badge-wrap">
+              <span class="slanted-badge">Quick Inquiry</span>
+            </div>
+            <h3 class="hq-form-title">Custom Itinerary Inquiry</h3>
+            <p class="hq-form-sub">
+              Tell us which attractions you dream of seeing. We will prepare an optimized route schedule with drive times and pricing.
+            </p>
+
+            <form class="hq-form" onsubmit="handleAttrInquiry(event)">
+              <div class="hq-form-grid">
+                <div class="hq-form-group">
+                  <label>Your Name <span class="req">*</span></label>
+                  <input type="text" id="attrName" class="hq-input" placeholder="e.g. Anton or Maria" required />
+                </div>
+
+                <div class="hq-form-group">
+                  <label>WhatsApp / Phone or Email <span class="req">*</span></label>
+                  <input type="text" id="attrContact" class="hq-input" placeholder="+1 (555) 000-0000 / your@email.com" required />
+                </div>
+
+                <div class="hq-form-group">
+                  <label>Attractions on your Wishlist</label>
+                  <input type="text" id="attrWishlist" class="hq-input" placeholder="e.g. Son-Kul yurt stay, Charyn Canyon, Samarkand" />
+                </div>
+
+                <div class="hq-form-group">
+                  <label>Target Month or Questions</label>
+                  <textarea id="attrQuestions" class="hq-textarea" placeholder="For example: 2 people, visiting in August, love hiking and photography..."></textarea>
+                </div>
+              </div>
+
+              <div class="hq-form-trust">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>100% Free consultation · No obligation · Instant reply via WhatsApp</span>
+              </div>
+
+              <button type="submit" class="btn-hq-submit" id="attrSubmitBtn">
+                <span>Submit Attractions Inquiry</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         6. FOLLOW US ON SOCIAL MEDIA
+    ══════════════════════════════════════════ -->
+    <section class="nomads-social-section">
+      <div class="container">
+        <div class="slanted-badge-wrap">
+          <span class="slanted-badge">Social Community</span>
+        </div>
+        <h2 class="dest-headline">Follow us on social media</h2>
+        <p class="section-subtext" style="color: #6B7280; font-size: 16px; margin: 8px auto 0; max-width: 600px;">
+          Live stories from high mountain passes, turquoise alpine lakes, and historic Silk Road alleys
+        </p>
+        <div class="nomads-social-grid">
+          <!-- Instagram -->
+          <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80" alt="Instagram" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top ig-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                <span>Instagram</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Daily stories & reels</span>
+                <h4 class="social-meta-title">@elaman_travel_kg</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Follow on Instagram</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- YouTube -->
+          <a href="https://youtube.com/@elamantravel" target="_blank" rel="noopener noreferrer" class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1596793393989-9a1ac5a66574?w=800&auto=format&fit=crop&q=80" alt="YouTube" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top yt-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                <span>YouTube</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">4K expedition travel films</span>
+                <h4 class="social-meta-title">Elaman Travel KG</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Watch Expeditions</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- Telegram -->
+          <a href="https://t.me/elamantravel" target="_blank" rel="noopener noreferrer" class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800&auto=format&fit=crop&q=80" alt="Telegram" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top tg-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.536-.194 1.006.131.832.946z"/></svg>
+                <span>Telegram</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Route announcements & chats</span>
+                <h4 class="social-meta-title">@elamantravel</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Join Channel</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+          </a>
+
+          <!-- WhatsApp -->
+          <a href="https://wa.me/996700123456?text=Hi%20Elaman%20Travel!%20I%20have%20questions%20about%20tours." target="_blank" rel="noopener noreferrer" class="nomads-social-card">
+            <div class="nomads-social-thumb">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80" alt="WhatsApp" />
+              <div class="nomads-social-gradient"></div>
+              <div class="nomads-social-badge-top wa-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>
+                <span>WhatsApp</span>
+              </div>
+              <div class="nomads-social-info-overlay">
+                <span class="social-meta-sub">Direct manager support & booking</span>
+                <h4 class="social-meta-title">+996 700 123 456</h4>
+              </div>
+            </div>
+            <div class="nomads-social-bar">
+              <span>Chat with Us</span>
+              <div class="social-arrow-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       7. UNIFIED FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a href="index.html" class="navbar__logo">
+          <span class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="8" height="8" rx="2" fill="#df8a3c"/>
+              <rect x="14" y="2" width="8" height="8" rx="2" fill="#df8a3c"/>
+              <rect x="2" y="14" width="8" height="8" rx="2" fill="#df8a3c"/>
+              <rect x="14" y="14" width="8" height="8" rx="2" fill="#df8a3c"/>
+            </svg>
+          </span>
+          <span class="logo-text">Elaman Travel</span>
+        </a>
+        <p class="brand-desc">
+          Authentic group &amp; private tours across Central Asia. Discover nomadic culture and breathtaking landscapes with local expert guides.
+        </p>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Explore</h5>
+        <a href="group-tours.html">Group Tours</a>
+        <a href="private-tours.html">Private Tours</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="attractions.html">Attractions</a>
+        <a href="dream-tour.html">✨ Dream Tour</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Company</h5>
+        <a href="index.html#about">About Us</a>
+        <a href="index.html#team">Our Team</a>
+        <a href="index.html#how-to-join">How to Join</a>
+        <a href="index.html#discounts">Discounts</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#social">Social Media</a>
+      </div>
+
+      <div class="footer-links-col">
+        <h5>Contact</h5>
+        <p id="footerPhone">+996 700 123 456</p>
+        <p id="footerEmail">info@elaman_travel_kg</p>
+        <p id="footerAddress">Бишкек шаары, Чүй проспектиси 124</p>
+        <p id="footerHours">Дүйшөмбү - Ишемби: 09:00 - 19:00</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© 2026 Elaman Travel. All rights reserved. Made by <strong>Zero Digital</strong>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════
+       8. SCRIPT
+  ══════════════════════════════════════════ -->
+  <script>
+    'use strict';
+
+    // Filter logic
+    const filterBtns = document.querySelectorAll('#attrFilterTabs .attraction-filter-btn');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (typeof window.applyAttractionsFilter === 'function') {
+          window.applyAttractionsFilter();
+        } else {
+          const filter = btn.getAttribute('data-filter');
+          const cards = document.querySelectorAll('#attractionsGrid .attraction-card');
+          cards.forEach(card => {
+            const cCountry = (card.getAttribute('data-country') || '').toLowerCase();
+            const cType = (card.getAttribute('data-type') || '').toLowerCase();
+            const f = (filter || 'all').toLowerCase();
+
+            if (f === 'all' || cCountry === f || cType === f) {
+              card.style.display = 'flex';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        }
+      });
+    });
+
+    function handleAttrInquiry(e) {
+      e.preventDefault();
+      const name = document.getElementById('attrName')?.value || '';
+      const contact = document.getElementById('attrContact')?.value || '';
+      const wishlist = document.getElementById('attrWishlist')?.value || '';
+      const questions = document.getElementById('attrQuestions')?.value || '';
+      const btn = document.getElementById('attrSubmitBtn');
+
+      if (btn) {
+        btn.textContent = '✓ Request Sent!';
+        btn.style.background = '#25D366';
+        btn.disabled = true;
+      }
+
+      const msg = `📍 *ATTRACTIONS WISHLIST INQUIRY*\n\n` +
+        `👤 *Name:* ${name}\n` +
+        `📞 *Contact:* ${contact}\n` +
+        `⭐ *Wishlist Attractions:* ${wishlist || 'Several sights'}\n` +
+        `💬 *Notes:* ${questions || 'Looking for an itinerary linking these places'}\n\n` +
+        `_Sent via Attractions page_`;
+
+      setTimeout(() => {
+        window.open(`https://wa.me/996700123456?text=${encodeURIComponent(msg)}`, '_blank');
+      }, 600);
+    }
+
+    // Burger menu
+    const burger = document.getElementById('burger');
+    const navLinks = document.getElementById('navLinks');
+    if (burger && navLinks) {
+      burger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = navLinks.classList.toggle('open');
+        navLinks.classList.toggle('active', isOpen);
+        burger.classList.toggle('open', isOpen);
+        burger.classList.toggle('active', isOpen);
+      });
+    }
+
+    window.handleAttrInquiry = handleAttrInquiry;
+  </script>
+  <script id="elaman-shared-message-form">
+(function () {
+  const API_BASE = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
+  const sourcePage = 'attractions.html';
+  const form = document.querySelector('.hq-form');
+  if (!form) return;
+  const oldButton = form.querySelector('button[type="submit"]');
+  const buttonClass = oldButton ? oldButton.className : '';
+  const buttonText = oldButton ? oldButton.innerText.trim() : 'Send Message';
+  const success = form.querySelector('.form-success-banner, .booking-success-box');
+  const successClass = success ? success.className : '';
+  const successId = success ? success.id : '';
+  const fieldClass = 'hq-input';
+  const groupClass = 'hq-form-group';
+  const makeGroup = (label, id, type, placeholder, required=true) => `<div class="${groupClass}"><label for="${id}">${label}${required ? ' *' : ''}</label><input id="${id}" name="${id}" type="${type}" class="${fieldClass}" placeholder="${placeholder}" ${required ? 'required' : ''} ${type==='email' ? 'autocomplete="email"' : ''}/></div>`;
+  const messageField = `<div class="${groupClass}"><label for="elamanMessage">Message (optional)</label><textarea id="elamanMessage" name="message" class="hq-textarea" placeholder="Tell us about your plans or questions..."></textarea></div>`;
+  const fields = makeGroup('Full Name','elamanFullName','text','Your full name') + makeGroup('Email Address','elamanEmail','email','you@example.com') + makeGroup('Phone / WhatsApp','elamanPhone','tel','+996 ...') + messageField;
+  const layoutClass = 'elaman-message-fields';
+  form.innerHTML = `<div class="${layoutClass}">${fields}</div><button type="submit" class="${buttonClass}" id="elamanMessageSubmit">${buttonText}</button>${success ? `<div id="${successId}" class="${successClass}" style="display:none">✓ Thank you! Your message has been sent.</div>` : '<p id="elamanMessageFeedback" role="status" aria-live="polite" style="margin-top:12px"></p>'}`;
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+    const btn = form.querySelector('#elamanMessageSubmit');
+    const feedback = form.querySelector('#elamanMessageFeedback') || form.querySelector('#'+CSS.escape(successId));
+    const payload = {
+      full_name: form.querySelector('#elamanFullName').value.trim(),
+      email: form.querySelector('#elamanEmail').value.trim(),
+      phone: form.querySelector('#elamanPhone').value.trim(),
+      message: form.querySelector('#elamanMessage').value.trim() || null,
+      source_page: sourcePage
+    };
+    if (!payload.full_name || !payload.email || !payload.phone) return;
+    btn.disabled = true;
+    const originalText = btn.textContent;
+    btn.textContent = 'Sending...';
+    if (feedback) { feedback.style.display = 'block'; feedback.textContent = ''; }
+    try {
+      const response = await fetch(`${API_BASE}/private-inquiries/`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.detail || 'Could not send your message. Please try again.');
+      form.reset();
+      if (feedback) { feedback.style.display = 'block'; feedback.textContent = '✓ Thank you! Your message has been sent.'; feedback.style.color = '#059669'; }
+      btn.textContent = '✓ Sent';
+    } catch (error) {
+      if (feedback) { feedback.style.display = 'block'; feedback.textContent = error.message || 'Could not send your message. Please try again.'; feedback.style.color = '#b91c1c'; }
+      btn.disabled = false; btn.textContent = originalText;
+    }
+  };
+})();
+</script>
+<script src="shared-inquiry.js?v=4.0"></script>
+<script src="shared-social.js?v=1.0"></script>
+<script src="translations.js?v=40.0"></script>
+</body>
+</html>
