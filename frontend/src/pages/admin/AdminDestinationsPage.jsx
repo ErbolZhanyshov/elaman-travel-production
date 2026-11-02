@@ -543,9 +543,11 @@ export default function AdminDestinationsPage() {
       })
       if (!res.ok) throw new Error('Destinasyonlar yüklenemedi')
       const data = await res.json()
-      setDestinations(data.items || [])
+      const items = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : []
+      setDestinations(items)
     } catch (err) {
       console.warn('Destinations load error:', err)
+      setDestinations([])
     } finally {
       setCountriesLoading(false)
     }
@@ -698,11 +700,13 @@ export default function AdminDestinationsPage() {
     }
   }
 
-  const filteredCountries = destinations.filter((item) => {
+  const safeDestinations = Array.isArray(destinations) ? destinations : []
+  const filteredCountries = safeDestinations.filter((item) => {
+    const query = (countrySearchQuery || '').toLowerCase()
     const matchesSearch =
-      item.name?.toLowerCase().includes(countrySearchQuery.toLowerCase()) ||
-      item.title?.toLowerCase().includes(countrySearchQuery.toLowerCase()) ||
-      item.description?.toLowerCase().includes(countrySearchQuery.toLowerCase())
+      (item.name || '').toLowerCase().includes(query) ||
+      (item.title || '').toLowerCase().includes(query) ||
+      (item.description || '').toLowerCase().includes(query)
     const matchesStatus =
       selectedCountryStatus === 'all' ||
       (selectedCountryStatus === 'active' && item.is_active) ||
@@ -813,7 +817,7 @@ export default function AdminDestinationsPage() {
           }`}
         >
           <Globe className="w-4 h-4 flex-shrink-0" />
-          <span>3. {adminLang === 'ru' ? 'Направления по странам' : adminLang === 'tr' ? 'Ülke Destinasyonları' : 'Өлкө багыттары'} ({countries.length})</span>
+          <span>3. {adminLang === 'ru' ? 'Направления по странам' : adminLang === 'tr' ? 'Ülke Destinasyonları' : 'Өлкө багыттары'} ({safeDestinations.length})</span>
         </button>
       </div>
 
