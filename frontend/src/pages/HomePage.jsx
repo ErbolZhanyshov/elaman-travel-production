@@ -3,11 +3,12 @@ import { API_BASE_URL, PUBLIC_SITE_URL } from '../config/api'
 
 export default function HomePage() {
   useEffect(() => {
-    // Automatically redirect to the configured public website URL.
-    const timer = setTimeout(() => {
-      window.location.href = PUBLIC_SITE_URL
-    }, 1500)
-    return () => clearTimeout(timer)
+    const hostname = window.location.hostname.toLowerCase()
+    const isAdminHost = hostname === 'admin.elamantravel.com' || hostname.startsWith('admin.')
+
+    if (isAdminHost) {
+      window.location.replace('/admin/login')
+    }
   }, [])
 
   return (
