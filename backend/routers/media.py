@@ -397,12 +397,21 @@ async def upload_destination_image(
     file: UploadFile = File(...),
     admin: str = Depends(require_admin),
 ):
-    """Upload a destination image to the configured R2 bucket."""
+    """Upload a destination image to the configured R2 bucket or local fallback."""
     content, content_type, extension = await read_validated_image(file)
     key = f"destinations/{uuid.uuid4().hex}{extension}"
     client = None
     bucket = None
     uploaded = False
+
+    # Also save a local copy as reliable fallback for development
+    try:
+        from r2_storage import BASE_UPLOAD_DIR
+        local_target = (BASE_UPLOAD_DIR / key).resolve()
+        local_target.parent.mkdir(parents=True, exist_ok=True)
+        local_target.write_bytes(content)
+    except Exception:
+        pass
 
     try:
         client = get_r2_client()
@@ -420,6 +429,10 @@ async def upload_destination_image(
     except Exception:
         if client is not None and bucket is not None and uploaded:
             delete_uploaded_objects(client, bucket, [key])
+        from r2_storage import BASE_UPLOAD_DIR
+        local_target = (BASE_UPLOAD_DIR / key).resolve()
+        if local_target.exists():
+            return {"key": key, "url": f"/media/images/{key}"}
         logger.exception("Destination image upload failed")
         raise HTTPException(status_code=502, detail="Багыттын сүрөтүн жүктөө ишке ашкан жок")
     finally:

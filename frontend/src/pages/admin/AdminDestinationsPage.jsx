@@ -26,6 +26,14 @@ const getApiUrl = () => API_BASE_URL
 
 const API_URL = getApiUrl()
 
+const resolveImageUrl = (url) => {
+  if (!url) return ''
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url
+  }
+  return `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`
+}
+
 const HERO_LANG_TABS = [
   { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
   { code: 'ky', label: 'Кыргызча', flag: '🇰🇬' },
@@ -445,6 +453,10 @@ export default function AdminDestinationsPage() {
   async function handleHubImageUpload(e) {
     const file = e.target.files?.[0]
     if (!file) return
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Fotoğraf boyutu 10 MB\'tan küçük olmalıdır')
+      return
+    }
     setHubUploadingImage(true)
     setError('')
     try {
@@ -455,17 +467,22 @@ export default function AdminDestinationsPage() {
         credentials: 'include',
         body: uploadData,
       })
-      if (!res.ok) throw new Error('Fotoğraf yükleme başarısız')
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.detail || 'Fotoğraf yükleme başarısız')
+      }
       const data = await res.json()
       const url = data.url || data.image_url
       if (!url) throw new Error('Fotoğraf URL alınamadı')
-      setHubFormData((prev) => ({ ...prev, image_url: url }))
+      const fullUrl = resolveImageUrl(url)
+      setHubFormData((prev) => ({ ...prev, image_url: fullUrl }))
       setNotice('Fotoğraf başarıyla yüklendi!')
       setTimeout(() => setNotice(''), 3000)
     } catch (err) {
       setError(err.message)
     } finally {
       setHubUploadingImage(false)
+      if (e.target) e.target.value = ''
     }
   }
 
@@ -621,6 +638,10 @@ export default function AdminDestinationsPage() {
   async function handleCountryImageUpload(e) {
     const file = e.target.files?.[0]
     if (!file) return
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Fotoğraf boyutu 10 MB\'tan küçük olmalıdır')
+      return
+    }
     setCountryUploadingImage(true)
     setError('')
     try {
@@ -631,17 +652,22 @@ export default function AdminDestinationsPage() {
         credentials: 'include',
         body: uploadData,
       })
-      if (!res.ok) throw new Error('Fotoğraf yükleme başarısız')
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.detail || 'Fotoğraf yükleme başarısız')
+      }
       const data = await res.json()
       const url = data.url || data.image_url
       if (!url) throw new Error('Fotoğraf URL alınamadı')
-      setCountryFormData((prev) => ({ ...prev, image_url: url }))
+      const fullUrl = resolveImageUrl(url)
+      setCountryFormData((prev) => ({ ...prev, image_url: fullUrl }))
       setNotice('Fotoğraf başarıyla yüklendi!')
       setTimeout(() => setNotice(''), 3000)
     } catch (err) {
       setError(err.message)
     } finally {
       setCountryUploadingImage(false)
+      if (e.target) e.target.value = ''
     }
   }
 
@@ -1222,9 +1248,13 @@ export default function AdminDestinationsPage() {
                 >
                   <div className="relative aspect-[16/10] bg-slate-900 overflow-hidden">
                     <img
-                      src={dest.image_url || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80'}
+                      src={dest.image_url ? resolveImageUrl(dest.image_url) : 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80'}
                       alt={dest.title || dest.name}
                       className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80'
+                      }}
                     />
                     <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/20">
                       <span>{dest.flag || '📍'}</span>
@@ -1440,6 +1470,13 @@ export default function AdminDestinationsPage() {
               </button>
             </div>
 
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl flex items-center gap-2 text-xs">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
             <form onSubmit={handleSaveCountry} className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 <div>
@@ -1470,21 +1507,51 @@ export default function AdminDestinationsPage() {
                 <label className="block text-xs font-semibold text-slate-700">Kapak Fotoğrafı</label>
                 <div className="flex items-center gap-3">
                   {countryFormData.image_url ? (
-                    <img src={countryFormData.image_url} alt="Cover" className="w-16 h-12 rounded-xl object-cover border" />
+                    <img
+                      src={resolveImageUrl(countryFormData.image_url)}
+                      alt="Cover"
+                      className="w-16 h-12 rounded-xl object-cover border"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80'
+                      }}
+                    />
                   ) : (
                     <div className="w-16 h-12 rounded-xl bg-slate-100 border flex items-center justify-center text-slate-400">
                       <ImageIcon className="w-6 h-6" />
                     </div>
                   )}
 
-                  <label className="cursor-pointer px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition border flex items-center gap-1.5">
+                  <label
+                    htmlFor="country-image-upload"
+                    className={`cursor-pointer px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition border flex items-center gap-1.5 ${
+                      countryUploadingImage ? 'opacity-60 cursor-not-allowed' : ''
+                    }`}
+                  >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Fotoğraf Yükle (R2)</span>
-                    <input type="file" accept="image/*" onChange={handleCountryImageUpload} className="hidden" />
+                    <span>{countryUploadingImage ? 'Yükleniyor...' : 'Fotoğraf Yükle (R2)'}</span>
+                    <input
+                      id="country-image-upload"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/jpg"
+                      onChange={handleCountryImageUpload}
+                      disabled={countryUploadingImage}
+                      className="hidden"
+                    />
                   </label>
+
+                  {countryFormData.image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setCountryFormData((p) => ({ ...p, image_url: '' }))}
+                      className="text-xs text-rose-600 hover:underline"
+                    >
+                      Kaldır
+                    </button>
+                  )}
                 </div>
                 <input
-                  type="url"
+                  type="text"
                   value={countryFormData.image_url}
                   onChange={(e) => setCountryFormData((p) => ({ ...p, image_url: e.target.value }))}
                   placeholder="veya görselin doğrudan linki..."

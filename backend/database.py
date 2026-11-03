@@ -39,7 +39,11 @@ def _database_connect_args(database_url: str) -> dict:
     if not database_url.startswith(("postgresql://", "postgres://", "postgresql+psycopg://")):
         return {}
     lowered = database_url.lower()
-    if "localhost" in lowered or "127.0.0.1" in lowered:
+    if any(host in lowered for host in (
+        "localhost",
+        "127.0.0.1",
+     "host.docker.internal",
+    )):
         return {}
     return {"sslmode": "require"}
 

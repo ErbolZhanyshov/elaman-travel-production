@@ -1,0 +1,17 @@
+
+.git
+.gitignore
+.env
+.env.*
+**/.env
+**/.env.*
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+backend
+frontend
+.DS_Store
+*.db
+*.sqlite
+*.sqlite3

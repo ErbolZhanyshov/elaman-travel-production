@@ -91,3 +91,4 @@ dist/
 **/.env
 **/.env.*
 !**/.env.example
+backend/uploads/
