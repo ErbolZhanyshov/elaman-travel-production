@@ -154,13 +154,13 @@ function renderFaqAccordion(items = window.ELAMAN_SITE_FAQ || []) {
     const answer = item?.answer || '';
     const isOpen = index === 0;
     return `
-      <div class="faq-item ${isOpen ? 'open active' : ''}" data-no-i18n="1">
-        <button class="faq-question" type="button" onclick="toggleFaq(this)" data-no-i18n="1">
-          <span data-no-i18n="1">${escapeHtml(question)}</span>
+      <div class="faq-item ${isOpen ? 'open active' : ''}">
+        <button class="faq-question" type="button" onclick="toggleFaq(this)">
+          <span>${escapeHtml(question)}</span>
           <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="faq-answer" style="display: ${isOpen ? 'block' : 'none'};" data-no-i18n="1">
-          <p data-no-i18n="1">${escapeHtml(answer)}</p>
+        <div class="faq-answer" style="display: ${isOpen ? 'block' : 'none'};">
+          <p>${escapeHtml(answer)}</p>
         </div>
       </div>
     `;
@@ -194,6 +194,14 @@ function renderFaqForLanguage(targetLang) {
           q = q || (trans.ru?.question || trans.en?.question || item.question || '');
           a = a || (trans.ru?.answer || trans.en?.answer || item.answer || '');
         }
+      }
+
+      // Check with window.t to translate or correct known hybrid / untranslated entries
+      if (typeof window.t === 'function') {
+        const trQ = window.t(q, lang);
+        if (trQ && trQ !== q) q = trQ;
+        const trA = window.t(a, lang);
+        if (trA && trA !== a) a = trA;
       }
 
       return {

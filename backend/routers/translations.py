@@ -331,37 +331,79 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
         return text
     if source_lang == target_lang:
         return text
-    try:
-        q = urllib.parse.quote(text)
-        url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={source_lang}&tl={target_lang}&dt=t&q={q}"
-        req = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
-            },
-        )
-        ctx = ssl._create_unverified_context()
-        with urllib.request.urlopen(req, context=ctx, timeout=4.0) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-            if isinstance(payload, list) and payload and isinstance(payload[0], list):
-                translated = "".join(part[0] for part in payload[0] if part and part[0])
-                if translated:
-                    return apply_glossary_fixes(translated.strip(), target_lang, text)
-    except Exception:
-        pass
+
+    sources_to_try = [source_lang]
+    if source_lang != "auto":
+        sources_to_try.append("auto")
+
+    for sl in sources_to_try:
+        try:
+            q = urllib.parse.quote(text)
+            url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={sl}&tl={target_lang}&dt=t&q={q}"
+            req = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+                },
+            )
+            ctx = ssl._create_unverified_context()
+            with urllib.request.urlopen(req, context=ctx, timeout=6.0) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+                if isinstance(payload, list) and payload and isinstance(payload[0], list):
+                    translated = "".join(part[0] for part in payload[0] if part and part[0])
+                    if translated and translated.strip():
+                        return apply_glossary_fixes(translated.strip(), target_lang, text)
+        except Exception:
+            continue
     return None
+
+
+OFFLINE_SENTENCE_MAP: list[dict[str, str]] = [
+    {
+        "ky": "Борбордук Азиянын жүрөгүндө?",
+        "en": "In the heart of Central Asia?",
+        "ru": "В самом сердце Центральной Азии?",
+        "tr": "Orta Asya'nın Kalbinde mi?",
+    },
+    {
+        "ky": "Борбордук Азиянын жүрөгүндө",
+        "en": "In the heart of Central Asia",
+        "ru": "В самом сердце Центральной Азии",
+        "tr": "Orta Asya'nın Kalbinde",
+    },
+    {
+        "ky": "Кыргызстан (Кыргыз Республикасы) — Борбордук Азиянын жүрөгүндө, Тянь-Шань жана Памир-Алай тоо системаларынын кучагында жайгашкан эгемендүү мамлекет. Өлкө түндүктөн Казакстан, батыштан Өзбекстан, түштүк-батыштан Тажикстан жана чыгыштан Кытай Эл Республикасы менен чектешет. Кыргызстан — өзүнүн тунук жаратылышы, бийик тоолору, бай көчмөн маданияты жана меймандостугу менен белгилүү.",
+        "en": "Kyrgyzstan (Kyrgyz Republic) is a sovereign nation in the heart of Central Asia, embraced by the Tien Shan and Pamir-Alay mountain ranges. The country borders Kazakhstan to the north, Uzbekistan to the west, Tajikistan to the southwest, and the People's Republic of China to the east. Kyrgyzstan is renowned for its pristine natural beauty, soaring alpine peaks, rich nomadic culture, and warm hospitality.",
+        "ru": "Кыргызстан (Кыргызская Республика) — суверенное государство в самом сердце Центральной Азии, расположенное в объятиях горных систем Тянь-Шаня и Памир-Алая. На севере страна граничит с Казахстаном, на западе — с Узбекистаном, на юго-западе — с Таджикистаном, а на востоке — с Китайской Народной Республикой. Кыргызстан славится своей первозданной природой, величественными горами, богатой кочевой культурой и радушным гостеприимством.",
+        "tr": "Kırgızistan (Kırgız Cumhuriyeti) — Orta Asya'nın kalbinde, Tanrı Dağları ve Pamir-Alay sıradağlarının kucağında yer alan bağımsız bir devlettir. Ülke kuzeyde Kazakistan, batıda Özbekistan, güneybatıda Tacikistan ve doğuda Çin Halk Cumhuriyeti ile sınır komşusudur. Kırgızistan; el değmemiş berrak doğası, görkemli dağları, zengin göçebe kültürü ve sıcak misafirperverliği ile tanınır.",
+    },
+]
 
 
 def offline_glossary_translate(text: str, target_lang: str, source_lang: str) -> str:
     if source_lang == target_lang:
         return text
+    clean_text = text.strip()
+
+    # 1. Match full sentences or questions first
+    for item in OFFLINE_SENTENCE_MAP:
+        for val in item.values():
+            if clean_text.lower() == val.strip().lower():
+                return item.get(target_lang) or item["en"]
+
+    # 2. For multi-sentence paragraphs (more than 4 words), do NOT perform random single-word substitution
+    # Random substitution breaks grammar and produces confusing hybrid text. Keep clean original instead.
+    if len(clean_text.split()) > 4:
+        return clean_text
+
+    # 3. For short phrases (<= 4 words, badges, button labels), apply glossary and word map:
     res = text
-    # 1. Replace glossary terms (longest variants first)
+    # Replace glossary terms (longest variants first)
     for item in TOURISM_GLOSSARY:
         target_term = item.get(target_lang) or item["en"]
         for v in sorted(item["variants"], key=len, reverse=True):
             res = re.sub(re.escape(v), target_term, res, flags=re.IGNORECASE)
-    # 2. Replace common tourism words
+    # Replace common tourism words
     for wm in WORD_MAP:
         target_w = wm.get(target_lang) or wm["en"]
         for pat in wm["patterns"]:

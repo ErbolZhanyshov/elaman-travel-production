@@ -6338,6 +6338,84 @@
         "ru": "Требуется депозит 30%",
         "ky": "30% алдын ала төлөм талап кылынат",
         "tr": "%30 ön ödeme gereklidir"
+    },
+    "About us)))": {
+        "en": "About us",
+        "ru": "О нас",
+        "ky": "Биз жөнүндө",
+        "tr": "Hakkımızda"
+    },
+    "About Us)))": {
+        "en": "About Us",
+        "ru": "О нас",
+        "ky": "Биз жөнүндө",
+        "tr": "Hakkımızda"
+    },
+    "Our Story)))": {
+        "en": "Our Story",
+        "ru": "О компании",
+        "ky": "Биздин баян",
+        "tr": "Hikayemiz"
+    },
+    "Our story)))": {
+        "en": "Our story",
+        "ru": "О компании",
+        "ky": "Биздин баян",
+        "tr": "Hikayemiz"
+    },
+    "Борбордук Азиянын жүрөгүндө?": {
+        "en": "In the heart of Central Asia?",
+        "ru": "В самом сердце Центральной Азии?",
+        "ky": "Борбордук Азиянын жүрөгүндө?",
+        "tr": "Orta Asya'nın Kalbinde mi?"
+    },
+    "Борбордук Азиянын жүрөгүндө": {
+        "en": "In the heart of Central Asia",
+        "ru": "В самом сердце Центральной Азии",
+        "ky": "Борбордук Азиянын жүрөгүндө",
+        "tr": "Orta Asya'nın Kalbinde"
+    },
+    "Orta Asya'nın Kalbinde mi?": {
+        "en": "In the heart of Central Asia?",
+        "ru": "В самом сердце Центральной Азии?",
+        "ky": "Борбордук Азиянын жүрөгүндө?",
+        "tr": "Orta Asya'nın Kalbinde mi?"
+    },
+    "In the heart of Central Asia?": {
+        "en": "In the heart of Central Asia?",
+        "ru": "В самом сердце Центральной Азии?",
+        "ky": "Борбордук Азиянын жүрөгүндө?",
+        "tr": "Orta Asya'nın Kalbinde mi?"
+    },
+    "В самом сердце Центральной Азии?": {
+        "en": "In the heart of Central Asia?",
+        "ru": "В самом сердце Центральной Азии?",
+        "ky": "Борбордук Азиянын жүрөгүндө?",
+        "tr": "Orta Asya'nın Kalbinde mi?"
+    },
+    "Кыргызстан (Кыргыз Республикасы) — Борбордук Азиянын жүрөгүндө, Тянь-Шань жана Памир-Алай тоо системаларынын кучагында жайгашкан эгемендүү мамлекет. Өлкө түндүктөн Казакстан, батыштан Өзбекстан, түштүк-батыштан Тажикстан жана чыгыштан Кытай Эл Республикасы менен чектешет. Кыргызстан — өзүнүн тунук жаратылышы, бийик тоолору, бай көчмөн маданияты жана меймандостугу менен белгилүү.": {
+        "en": "Kyrgyzstan (Kyrgyz Republic) is a sovereign nation in the heart of Central Asia, embraced by the Tien Shan and Pamir-Alay mountain ranges. The country borders Kazakhstan to the north, Uzbekistan to the west, Tajikistan to the southwest, and the People's Republic of China to the east. Kyrgyzstan is renowned for its pristine natural beauty, soaring alpine peaks, rich nomadic culture, and warm hospitality.",
+        "ru": "Кыргызстан (Кыргызская Республика) — суверенное государство в самом сердце Центральной Азии, расположенное в объятиях горных систем Тянь-Шаня и Памир-Алая. На севере страна граничит с Казахстаном, на западе — с Узбекистаном, на юго-западе — с Таджикистаном, а на востоке — с Китайской Народной Республикой. Кыргызстан славится своей первозданной природой, величественными горами, богатой кочевой культурой и радушным гостеприимством.",
+        "ky": "Кыргызстан (Кыргыз Республикасы) — Борбордук Азиянын жүрөгүндө, Тянь-Шань жана Памир-Алай тоо системаларынын кучагында жайгашкан эгемендүү мамлекет. Өлкө түндүктөн Казакстан, батыштан Өзбекстан, түштүк-батыштан Тажикстан жана чыгыштан Кытай Эл Республикасы менен чектешет. Кыргызстан — өзүнүн тунук жаратылышы, бийик тоолору, бай көчмөн маданияты жана меймандостугу менен белгилүү.",
+        "tr": "Kırgızistan (Kırgız Cumhuriyeti) — Orta Asya'nın kalbinde, Tanrı Dağları ve Pamir-Alay sıradağlarının kucağında yer alan bağımsız bir devlettir. Ülke kuzeyde Kazakistan, batıda Özbekistan, güneybatıda Tacikistan ve doğuda Çin Halk Cumhuriyeti ile sınır komşusudur. Kırgızistan; el değmemiş berrak doğası, görkemli dağları, zengin göçebe kültürü ve sıcak misafirperverliği ile tanınır."
+    },
+    "Kırgızistan (Kırgız Cumhuriyeti) — Orta Asya'nın kalbinde, Tanrı Dağları ve Pamir-Alay sıradağlarının kucağında yer alan bağımsız bir devlettir. Ülke kuzeyde Kazakistan, batıda Özbekistan, güneybatıda Tacikistan ve doğuda Çin Halk Cumhuriyeti ile sınır komşusudur. Kırgızistan; el değmemiş berrak doğası, görkemli dağları, zengin göçebe kültürü ve sıcak misafirperverliği ile tanınır.": {
+        "en": "Kyrgyzstan (Kyrgyz Republic) is a sovereign nation in the heart of Central Asia, embraced by the Tien Shan and Pamir-Alay mountain ranges. The country borders Kazakhstan to the north, Uzbekistan to the west, Tajikistan to the southwest, and the People's Republic of China to the east. Kyrgyzstan is renowned for its pristine natural beauty, soaring alpine peaks, rich nomadic culture, and warm hospitality.",
+        "ru": "Кыргызстан (Кыргызская Республика) — суверенное государство в самом сердце Центральной Азии, расположенное в объятиях горных систем Тянь-Шаня и Памир-Алая. На севере страна граничит с Казахстаном, на западе — с Узбекистаном, на юго-западе — с Таджикистаном, а на востоке — с Китайской Народной Республикой. Кыргызстан славится своей первозданной природой, величественными горами, богатой кочевой культурой и радушным гостеприимством.",
+        "ky": "Кыргызстан (Кыргыз Республикасы) — Борбордук Азиянын жүрөгүндө, Тянь-Шань жана Памир-Алай тоо системаларынын кучагында жайгашкан эгемендүү мамлекет. Өлкө түндүктөн Казакстан, батыштан Өзбекстан, түштүк-батыштан Тажикстан жана чыгыштан Кытай Эл Республикасы менен чектешет. Кыргызстан — өзүнүн тунук жаратылышы, бийик тоолору, бай көчмөн маданияты жана меймандостугу менен белгилүү.",
+        "tr": "Kırgızistan (Kırgız Cumhuriyeti) — Orta Asya'nın kalbinde, Tanrı Dağları ve Pamir-Alay sıradağlarının kucağında yer alan bağımsız bir devlettir. Ülke kuzeyde Kazakistan, batıda Özbekistan, güneybatıda Tacikistan ve doğuda Çin Halk Cumhuriyeti ile sınır komşusudur. Kırgızistan; el değmemiş berrak doğası, görkemli dağları, zengin göçebe kültürü ve sıcak misafirperverliği ile tanınır."
+    },
+    "Kırgızistan (Кыргыз Республикасы) — Борбордук Азиянын жүрөгүндө, Tanrı Dağları ve Памир-Алай тоо системаларынын кучагында жайгашкан эгемендүү мамлекет. Өлкө түндүктөн Kazakistan, батыштан Özbekistan, түштүк-батыштан Тажикстан ve чыгыштан Кытай Эл Республикасы менен чектешет. Kırgızistan — өзүнүн тунук жаратылышы, бийик Dağları, бай көчмөн маданияты ve меймандостугу менен белгилүү.": {
+        "en": "Kyrgyzstan (Kyrgyz Republic) is a sovereign nation in the heart of Central Asia, embraced by the Tien Shan and Pamir-Alay mountain ranges. The country borders Kazakhstan to the north, Uzbekistan to the west, Tajikistan to the southwest, and the People's Republic of China to the east. Kyrgyzstan is renowned for its pristine natural beauty, soaring alpine peaks, rich nomadic culture, and warm hospitality.",
+        "ru": "Кыргызстан (Кыргызская Республика) — суверенное государство в самом сердце Центральной Азии, расположенное в объятиях горных систем Тянь-Шаня и Памир-Алая. На севере страна граничит с Казахстаном, на западе — с Узбекистаном, на юго-западе — с Таджикистаном, а на востоке — с Китайской Народной Республикой. Кыргызстан славится своей первозданной природой, величественными горами, богатой кочевой культурой и радушным гостеприимством.",
+        "ky": "Кыргызстан (Кыргыз Республикасы) — Борбордук Азиянын жүрөгүндө, Тянь-Шань жана Памир-Алай тоо системаларынын кучагында жайгашкан эгемендүү мамлекет. Өлкө түндүктөн Казакстан, батыштан Өзбекстан, түштүк-батыштан Тажикстан жана чыгыштан Кытай Эл Республикасы менен чектешет. Кыргызстан — өзүнүн тунук жаратылышы, бийик тоолору, бай көчмөн маданияты жана меймандостугу менен белгилүү.",
+        "tr": "Kırgızistan (Kırgız Cumhuriyeti) — Orta Asya'nın kalbinde, Tanrı Dağları ve Pamir-Alay sıradağlarının kucağında yer alan bağımsız bir devlettir. Ülke kuzeyde Kazakistan, batıda Özbekistan, güneybatıda Tacikistan ve doğuda Çin Halk Cumhuriyeti ile sınır komşusudur. Kırgızistan; el değmemiş berrak doğası, görkemli dağları, zengin göçebe kültürü ve sıcak misafirperverliği ile tanınır."
+    },
+    "Кыргызстан (Кыргыз Республикасы) — Борбордук Азиянын жүрөгүндө, Танры Даглары ve Памир-Алай тоо системаларынын кучагында жайгашкан эгемендүү мамлекет. Өлкө түндүктөн Kazakistan, батыштан Özbekistan, түштүк-батыштан Тажикстан ve чыгыштан Кытай Эл Республикасы менен чектешет. Кыргызстан — өзүнүн тунук жаратылышы, бийик Даглары, бай көчмөн маданияты ve меймандостугу менен белгилүү.": {
+        "en": "Kyrgyzstan (Kyrgyz Republic) is a sovereign nation in the heart of Central Asia, embraced by the Tien Shan and Pamir-Alay mountain ranges. The country borders Kazakhstan to the north, Uzbekistan to the west, Tajikistan to the southwest, and the People's Republic of China to the east. Kyrgyzstan is renowned for its pristine natural beauty, soaring alpine peaks, rich nomadic culture, and warm hospitality.",
+        "ru": "Кыргызстан (Кыргызская Республика) — суверенное государство в самом сердце Центральной Азии, расположенное в объятиях горных систем Тянь-Шаня и Памир-Алая. На севере страна граничит с Казахстаном, на западе — с Узбекистаном, на юго-западе — с Таджикистаном, а на востоке — с Китайской Народной Республикой. Кыргызстан славится своей первозданной природой, величественными горами, богатой кочевой культурой и радушным гостеприимством.",
+        "ky": "Кыргызстан (Кыргыз Республикасы) — Борбордук Азиянын жүрөгүндө, Тянь-Шань жана Памир-Алай тоо системаларынын кучагында жайгашкан эгемендүү мамлекет. Өлкө түндүктөн Казакстан, батыштан Өзбекстан, түштүк-батыштан Тажикстан жана чыгыштан Кытай Эл Республикасы менен чектешет. Кыргызстан — өзүнүн тунук жаратылышы, бийик тоолору, бай көчмөн маданияты жана меймандостугу менен белгилүү.",
+        "tr": "Kırgızistan (Kırgız Cumhuriyeti) — Orta Asya'nın kalbinde, Tanrı Dağları ve Pamir-Alay sıradağlarının kucağında yer alan bağımsız bir devlettir. Ülke kuzeyde Kazakistan, batıda Özbekistan, güneybatıda Tacikistan ve doğuda Çin Halk Cumhuriyeti ile sınır komşusudur. Kırgızistan; el değmemiş berrak doğası, görkemli dağları, zengin göçebe kültürü ve sıcak misafirperverliği ile tanınır."
     }
   },
   HTML_BLOCKS: {
@@ -7386,14 +7464,30 @@
       entry = NORM_PHRASES_LOWER.get(key.toLowerCase());
     }
     if (!entry) {
-      // Punctuation stripping fallback: e.g. "Орто Азия Берметтерин саякаттоо!" -> "Орто Азия Берметтерин саякаттоо"
-      const strippedKey = key.replace(/[!.,?:;]+$/g, "").trim();
-      if (strippedKey && strippedKey !== key) {
-        entry = NORM_PHRASES.get(strippedKey) || NORM_PHRASES_LOWER.get(strippedKey.toLowerCase());
+      // Punctuation and smiley/bracket stripping fallback: e.g. "About us)))" -> "About us", "Орто Азия Берметтерин саякаттоо!" -> "Орто Азия Берметтерин саякаттоо"
+      const strippedTrailing = key.replace(/[\s!?,.:;()\[\]{}—–\-_*~`"«»"“”]+$/g, "").trim();
+      if (strippedTrailing && strippedTrailing !== key) {
+        entry = NORM_PHRASES.get(strippedTrailing) || NORM_PHRASES_LOWER.get(strippedTrailing.toLowerCase());
         if (entry) {
-          const punct = key.slice(strippedKey.length);
-          const tr = lang === "en" ? (entry.en !== undefined ? entry.en : strippedKey) : (entry[lang] || strippedKey);
-          return tr ? (tr + punct) : null;
+          const punct = key.slice(strippedTrailing.length);
+          const tr = lang === "en" ? (entry.en !== undefined ? entry.en : strippedTrailing) : (entry[lang] || strippedTrailing);
+          if (tr) {
+            // If trailing punctuation is smileys or closing brackets/parentheses, don't append informal smileys to translation
+            if (/^[)\]}\s]+$/.test(punct)) {
+              return tr;
+            }
+            return tr + punct;
+          }
+        }
+      }
+
+      // Also try stripping both leading and trailing punctuation/quotes/brackets
+      const strippedBoth = key.replace(/^[\s!?,.:;()\[\]{}—–\-_*~`"«»"“”]+|[\s!?,.:;()\[\]{}—–\-_*~`"«»"“”]+$/g, "").trim();
+      if (strippedBoth && strippedBoth !== key && strippedBoth !== strippedTrailing) {
+        entry = NORM_PHRASES.get(strippedBoth) || NORM_PHRASES_LOWER.get(strippedBoth.toLowerCase());
+        if (entry) {
+          const tr = lang === "en" ? (entry.en !== undefined ? entry.en : strippedBoth) : (entry[lang] || strippedBoth);
+          if (tr) return tr;
         }
       }
     }
