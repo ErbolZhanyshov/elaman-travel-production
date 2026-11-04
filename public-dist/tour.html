@@ -30,6 +30,7 @@
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
 
   <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
   <script src="shared-logo.js?v=7.0"></script>
   <style>
     .booking-cta-card {
@@ -984,7 +985,7 @@
 
   <script id="elaman-shared-message-form">
     (function () {
-      const API_BASE = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+      const API_BASE = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
       const sourcePage = 'tour.html';
       const form = document.getElementById('tourInquiryForm') || document.querySelector('.tour-book-form');
       if (!form) return;

@@ -7,10 +7,39 @@
   'use strict';
 
   function getApiUrl() {
-    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-      return 'http://' + window.location.hostname + ':8000';
+    if (typeof window !== 'undefined' && window.ELAMAN_API_URL) {
+      return String(window.ELAMAN_API_URL).replace(/\/$/, '');
     }
-    return 'http://127.0.0.1:8000';
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    return isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com';
+  }
+
+  function resolveDestinationImage(image, fallback) {
+    if (!image || typeof image !== 'string') return fallback || '';
+    let val = image.trim();
+    if (!val) return fallback || '';
+
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : '';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    if (!isLocalDev && /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/i.test(val)) {
+      val = val.replace(/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/, getApiUrl());
+    }
+
+    if (/^https?:\/\//i.test(val)) {
+      return val;
+    }
+
+    if (val.startsWith('/media/')) {
+      return getApiUrl() + val;
+    }
+
+    const key = val.replace(/^\/+/, '').replace(/^media\/images\//, '');
+    return getApiUrl() + '/media/images/' + key.split('/').map(encodeURIComponent).join('/');
   }
 
   function getCurrentLanguage() {
@@ -152,7 +181,7 @@
       if (grid) {
         grid.innerHTML = data.items.map(function (hub) {
           const iconContent = hub.image_url
-            ? '<img src="' + escapeHtml(hub.image_url) + '" alt="' + escapeHtml(hub.title) + '" style="width:100%;height:100%;object-fit:cover;border-radius:16px;" />'
+            ? '<img src="' + escapeHtml(resolveDestinationImage(hub.image_url)) + '" alt="' + escapeHtml(hub.title) + '" style="width:100%;height:100%;object-fit:cover;border-radius:16px;" />'
             : escapeHtml(hub.icon || '🌊');
 
           return (
@@ -223,7 +252,8 @@
       }
 
       const flag = dest.flag || '📍';
-      const imageUrl = dest.image_url || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80';
+      const defaultDestFallback = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80';
+      const imageUrl = resolveDestinationImage(dest.image_url, defaultDestFallback);
       const ctaLink = dest.cta_link || ('group-tours.html?country=' + encodeURIComponent(name));
 
       const tagsHtml = tags

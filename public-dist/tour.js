@@ -11,15 +11,15 @@
 /* Elaman Travel API integration: public booking creation. */
 
 const defaultApiHost = (() => {
+  if (typeof window !== 'undefined' && window.ELAMAN_API_URL) {
+    return String(window.ELAMAN_API_URL).replace(/\/$/, '');
+  }
   const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
     ? String(window.location.hostname).toLowerCase()
     : 'elamantravel.com';
   const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
   if (isLocalDev) return 'http://localhost:8000';
-  const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
-    ? window.location.protocol
-    : 'https:';
-  return `${protocol}//${hostname || 'elamantravel.com'}`;
+  return 'https://api.elamantravel.com';
 })();
 const ELAMAN_API_BASE = (window.ELAMAN_API_URL || defaultApiHost).replace(/\/$/, '');
 window.ELAMAN_SITE_WHATSAPP = window.ELAMAN_SITE_WHATSAPP || '+996 700 123 456';
@@ -205,7 +205,7 @@ async function loadSiteSettings() {
     : 'https:';
   const apiCandidates = [
     window.ELAMAN_API_URL,
-    ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [`${protocol}//${hostname || 'elamantravel.com'}`])
+    ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : ['https://api.elamantravel.com'])
   ].filter(Boolean);
 
   const activeLang = getCurrentTourLanguage();
@@ -257,10 +257,19 @@ function elamanImageUrl(value, fallbackImage) {
     return fallbackImage;
   }
 
-  const image = value.trim();
+  let image = value.trim();
 
   if (!image) {
     return fallbackImage;
+  }
+
+  // Rewrite localhost / 127.0.0.1 image URLs if running in production
+  const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+    ? String(window.location.hostname).toLowerCase()
+    : '';
+  const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+  if (!isLocalDev && /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/i.test(image)) {
+    image = image.replace(/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/, ELAMAN_API_BASE);
   }
 
   // Eski kayıtlar tam URL kullanıyorsa onları koru.
@@ -1729,10 +1738,12 @@ toursFullData['6'] = {
 // Get Tour ID from URL
 
 function getCurrentTour() {
+  if (window.currentApiTour) return window.currentApiTour;
   const params = new URLSearchParams(window.location.search);
-  const id = params.get('id') || '51';
+  const id = params.get('id');
 
-  return toursFullData[id] || toursFullData['51'] || toursFullData['sary-chelek'];
+  if (id && toursFullData[id]) return toursFullData[id];
+  return null;
 }
 
 function getTourCategory(tour, details) {
@@ -1751,7 +1762,11 @@ async function loadTourFromApi() {
 
   // Eski slug/ID bağlantılarını koru; yalnızca yeni sayısal DB ID'lerini API'den yükle.
   if (!id || !/^\d+$/.test(id)) {
-    renderTourPage();
+    if (id && toursFullData[id]) {
+      renderTourPage(toursFullData[id]);
+      return;
+    }
+    showTourNotFound(id ? `Tour "${id}" could not be found.` : 'No tour ID was provided in the URL.');
     return;
   }
 
@@ -1760,7 +1775,12 @@ async function loadTourFromApi() {
     const tourResponse = await fetch(`${apiBase}/tours/${encodeURIComponent(id)}`);
 
     if (!tourResponse.ok) {
-      throw new Error(`Tur bulunamadı (HTTP ${tourResponse.status}).`);
+      if (toursFullData[id]) {
+        renderTourPage(toursFullData[id]);
+        return;
+      }
+      showTourNotFound(`Tour #${id} was not found.`);
+      return;
     }
 
     const tour = await tourResponse.json();
@@ -1887,15 +1907,11 @@ async function loadTourFromApi() {
     renderTourPage(mappedTour);
   } catch (error) {
     console.error('Tur API üzerinden yüklenemedi:', error);
-    renderTourPage();
-    const container = document.getElementById('daysAccordionContainer');
-    if (container && id) {
-      const notice = document.createElement('p');
-      notice.className = 'tour-api-notice';
-      notice.textContent =
-        'Güncel tur bilgileri yüklenemedi. Eski kayıt gösteriliyor; backend sunucusunu kontrol edin.';
-      container.prepend(notice);
+    if (id && toursFullData[id]) {
+      renderTourPage(toursFullData[id]);
+      return;
     }
+    showTourNotFound(`We were unable to load the tour details (ID: ${escapeHtml(id || '')}). Please check your connection or explore our available tours.`);
   }
 }
 
@@ -2039,9 +2055,52 @@ async function renderRelatedTours(currentTourId) {
 
 
 
+function showTourNotFound(message) {
+  const main = document.querySelector('main');
+  const pageTitle = document.getElementById('pageTitle');
+  const breadcrumb = document.getElementById('breadcrumbTourName');
+  if (pageTitle) pageTitle.textContent = 'Tour Not Found — Elaman Travel';
+  if (breadcrumb) breadcrumb.textContent = 'Tour Not Found';
+
+  if (!main) return;
+
+  const displayMsg = message || 'We could not find the requested tour. It may have been moved, removed, or is temporarily unavailable.';
+
+  main.innerHTML = `
+    <section style="padding: 100px 20px; text-align: center; min-height: 60vh; display: flex; align-items: center; justify-content: center;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; padding: 48px 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid #eef2f6;">
+        <div style="width: 72px; height: 72px; margin: 0 auto 24px; border-radius: 50%; background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 32px;">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h1 style="font-size: 26px; font-weight: 700; color: #1e293b; margin-bottom: 12px; font-family: inherit;">Tour Not Found</h1>
+        <p style="color: #64748b; font-size: 16px; line-height: 1.6; margin-bottom: 32px;">${escapeHtml(displayMsg)}</p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <a href="group-tours.html" style="background: #0284c7; color: #ffffff; font-weight: 600; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            Browse Group Tours
+          </a>
+          <a href="private-tours.html" style="background: #0f172a; color: #ffffff; font-weight: 600; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            Browse Private Tours
+          </a>
+          <a href="index.html" style="background: #f1f5f9; color: #334155; font-weight: 600; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            Go to Home
+          </a>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
 function renderTourPage(tourOverride = null) {
 
   const tour = tourOverride || getCurrentTour();
+  if (!tour) {
+    showTourNotFound('The requested tour could not be found.');
+    return;
+  }
 
   // Page Title & Breadcrumb
 

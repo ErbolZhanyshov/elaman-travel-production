@@ -7,7 +7,7 @@
   <title>All Tours — Elaman Travel | Complete Central Asia Catalog</title>
   <meta name="description"
     content="Travel with like-minded people across Kyrgyzstan, Kazakhstan, and Uzbekistan. Fixed guaranteed departure dates, certified guides, and small groups of 8-14 travelers." />
-  <link rel="canonical" href="http://localhost:3000/tours.html" />
+  <link rel="canonical" href="https://elamantravel.com/tours.html" />
 
   <!-- Cache Busting -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -27,6 +27,7 @@
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png" />
 
   <link rel="stylesheet" href="style.css?v=54.0" />
+  <script src="public-config.js?v=1.0"></script>
   <script src="attractions-data.js?v=28.0"></script>
   <script src="shared-logo.js?v=7.0"></script>
 </head>
@@ -1409,7 +1410,7 @@
   <script>
     'use strict';
 
-    const GROUP_TOURS_API = (window.ELAMAN_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+    const GROUP_TOURS_API = (window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/$/, '');
     const escapeText = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     const normalizeCountry = (value) => String(value || '').trim().toLowerCase();
 

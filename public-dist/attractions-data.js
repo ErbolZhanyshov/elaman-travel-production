@@ -8,10 +8,39 @@
 
   // 1. Centralized API URL resolver
   function getApiUrl() {
-    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-      return 'http://' + window.location.hostname + ':8000';
+    if (typeof window !== 'undefined' && window.ELAMAN_API_URL) {
+      return String(window.ELAMAN_API_URL).replace(/\/$/, '');
     }
-    return 'http://127.0.0.1:8000';
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    return isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com';
+  }
+
+  function resolveAttractionImage(image) {
+    if (!image || typeof image !== 'string') return '';
+    let val = image.trim();
+    if (!val) return '';
+
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : '';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    if (!isLocalDev && /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/i.test(val)) {
+      val = val.replace(/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/, getApiUrl());
+    }
+
+    if (/^https?:\/\//i.test(val)) {
+      return val;
+    }
+
+    if (val.startsWith('/media/')) {
+      return getApiUrl() + val;
+    }
+
+    const key = val.replace(/^\/+/, '').replace(/^media\/images\//, '');
+    return getApiUrl() + '/media/images/' + key.split('/').map(encodeURIComponent).join('/');
   }
 
   // 2. Language Resolver
@@ -454,8 +483,13 @@
     if (Array.isArray(item.images)) {
       images = item.images;
     } else if (typeof item.images === 'string') {
-      try { images = JSON.parse(item.images); } catch (_) { images = []; }
+      try { images = JSON.parse(item.images); } catch (_) {
+        if (item.images.trim()) images = [item.images.trim()];
+      }
     }
+    const resolvedImages = (Array.isArray(images) ? images : [])
+      .map(resolveAttractionImage)
+      .filter(Boolean);
 
     let highlights = [];
     if (Array.isArray(item.highlights)) {
@@ -489,7 +523,7 @@
       shortDesc: item.short_desc || '',
       fullDesc: item.full_desc || '',
       highlights: highlights,
-      images: images.length ? images : ['https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80'],
+      images: resolvedImages.length ? resolvedImages : ['https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80'],
       tourLink: item.tour_link || 'group-tours.html',
       whatsAppText: item.whatsapp_text || '',
       translations: translations,
