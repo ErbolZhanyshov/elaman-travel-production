@@ -21,10 +21,14 @@
   };
 
   function getApiUrl() {
-    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-      return 'http://' + window.location.hostname + ':8000';
+    if (typeof window !== 'undefined' && window.ELAMAN_API_URL) {
+      return String(window.ELAMAN_API_URL).replace(/\/$/, '');
     }
-    return 'http://127.0.0.1:8000';
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    return isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com';
   }
 
   function getCurrentLanguage() {

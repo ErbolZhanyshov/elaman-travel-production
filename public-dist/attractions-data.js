@@ -480,12 +480,17 @@
   function normalizeApiItem(item) {
     if (!item) return null;
     let images = [];
-    if (Array.isArray(item.images)) {
+    if (Array.isArray(item.images) && item.images.length > 0) {
       images = item.images;
-    } else if (typeof item.images === 'string') {
+    } else if (typeof item.images === 'string' && item.images.trim()) {
       try { images = JSON.parse(item.images); } catch (_) {
-        if (item.images.trim()) images = [item.images.trim()];
+        images = [item.images.trim()];
       }
+    }
+    if ((!images || images.length === 0) && item.image_url) {
+      images = [item.image_url];
+    } else if ((!images || images.length === 0) && item.image) {
+      images = [item.image];
     }
     const resolvedImages = (Array.isArray(images) ? images : [])
       .map(resolveAttractionImage)
@@ -494,16 +499,17 @@
     let highlights = [];
     if (Array.isArray(item.highlights)) {
       highlights = item.highlights;
-    } else if (typeof item.highlights === 'string') {
+    } else if (typeof item.highlights === 'string' && item.highlights.trim()) {
       try { highlights = JSON.parse(item.highlights); } catch (_) { highlights = []; }
     }
 
     let translations = {};
     if (item.translations && typeof item.translations === 'object') {
       translations = item.translations;
-    } else if (typeof item.translations === 'string') {
+    } else if (typeof item.translations === 'string' && item.translations.trim()) {
       try { translations = JSON.parse(item.translations); } catch (_) { translations = {}; }
     }
+    translations = (translations && typeof translations === 'object') ? translations : {};
 
     return {
       id: item.slug || String(item.id),
@@ -1293,8 +1299,9 @@
       });
       if (!res.ok) return;
       const data = await res.json();
-      if (data && Array.isArray(data.items) && data.items.length > 0) {
-        ATTRACTIONS = data.items.map(normalizeApiItem).filter(Boolean);
+      const items = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+      if (items.length > 0) {
+        ATTRACTIONS = items.map(normalizeApiItem).filter(Boolean);
         global.ELAMAN_ATTRACTIONS = ATTRACTIONS;
 
         // Re-render components with live data

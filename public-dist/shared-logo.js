@@ -14,7 +14,7 @@
 
   function getApiBase() {
     if (typeof window !== 'undefined' && window.ELAMAN_API_URL) {
-      return window.ELAMAN_API_URL.replace(/\/$/, '');
+      return String(window.ELAMAN_API_URL).replace(/\/$/, '');
     }
     const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
       ? String(window.location.hostname).toLowerCase()
@@ -23,10 +23,7 @@
     if (isLocalDev) {
       return 'http://localhost:8000';
     }
-    const protocol = (typeof window !== 'undefined' && window.location && window.location.protocol)
-      ? window.location.protocol
-      : 'https:';
-    return `${protocol}//${hostname || 'elamantravel.com'}`;
+    return 'https://api.elamantravel.com';
   }
 
   function resolveLogoUrl(rawUrl, apiBase) {
@@ -37,12 +34,12 @@
       ? String(window.location.hostname).toLowerCase()
       : 'elamantravel.com';
     const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
-    url = url.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/i, isLocalDev ? 'http://localhost:8000' : `${(typeof window !== 'undefined' && window.location && window.location.protocol) ? window.location.protocol : 'https:'}//${hostname || 'elamantravel.com'}`);
+    url = url.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/i, isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com');
     if (/^(https?|file):\/\//i.test(url) || url.startsWith('data:')) {
       return url;
     }
     const clean = url.replace(/^\/+/, '').replace(/^media\/images\//, '');
-    const prefix = (apiBase || `http://${host}:8000`).replace(/\/+$/, '');
+    const prefix = (apiBase || 'https://api.elamantravel.com').replace(/\/+$/, '');
     return `${prefix}/media/images/${clean.split('/').map(encodeURIComponent).join('/')}`;
   }
 
@@ -198,7 +195,7 @@
       ? String(window.location.hostname).toLowerCase()
       : 'elamantravel.com';
     const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
-    const candidates = [apiBase, ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [])];
+    const candidates = [apiBase, ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : ['https://api.elamantravel.com'])].filter(Boolean);
 
     for (const base of candidates) {
       try {

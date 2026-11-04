@@ -6628,7 +6628,7 @@
       : 'https:';
     const endpoints = [
       window.ELAMAN_API_URL,
-      ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [`${protocol}//${hostname || 'elamantravel.com'}`])
+      ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : ['https://api.elamantravel.com'])
     ].filter(Boolean).map(base => `${String(base).replace(/\/$/, '')}/settings/`);
     for (const url of endpoints) {
       try {
@@ -7702,7 +7702,7 @@
     cleanUrl = cleanUrl.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/i, `http://${host}:8000`);
     if (/^(https?|file):\/\//i.test(cleanUrl) || cleanUrl.startsWith('data:')) return cleanUrl;
     const clean = cleanUrl.replace(/^\/+/, '').replace(/^media\/images\//, '');
-    const prefix = (base || `http://${host}:8000`).replace(/\/+$/, '');
+    const prefix = (base || (isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com')).replace(/\/+$/, '');
     return `${prefix}/media/images/${clean.split('/').map(encodeURIComponent).join('/')}`;
   }
 
@@ -7791,7 +7791,7 @@
       : 'https:';
     const apiCandidates = [
       window.ELAMAN_API_URL,
-      ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : [`${protocol}//${hostname || 'elamantravel.com'}`])
+      ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : ['https://api.elamantravel.com'])
     ].filter(Boolean);
 
     for (const base of apiCandidates) {

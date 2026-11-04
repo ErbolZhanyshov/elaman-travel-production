@@ -15,10 +15,39 @@
   let cachedSocialData = null;
 
   function getApiUrl() {
-    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-      return 'http://' + window.location.hostname + ':8000';
+    if (typeof window !== 'undefined' && window.ELAMAN_API_URL) {
+      return String(window.ELAMAN_API_URL).replace(/\/$/, '');
     }
-    return 'http://127.0.0.1:8000';
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : 'elamantravel.com';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    return isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com';
+  }
+
+  function resolveSocialImage(image, fallback) {
+    if (!image || typeof image !== 'string') return fallback || '';
+    let val = image.trim();
+    if (!val) return fallback || '';
+
+    const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
+      ? String(window.location.hostname).toLowerCase()
+      : '';
+    const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
+    if (!isLocalDev && /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/i.test(val)) {
+      val = val.replace(/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/, getApiUrl());
+    }
+
+    if (/^https?:\/\//i.test(val)) {
+      return val;
+    }
+
+    if (val.startsWith('/media/')) {
+      return getApiUrl() + val;
+    }
+
+    const key = val.replace(/^\/+/, '').replace(/^media\/images\//, '');
+    return getApiUrl() + '/media/images/' + key.split('/').map(encodeURIComponent).join('/');
   }
 
   function getCurrentLanguage() {
@@ -153,7 +182,7 @@
           const cardSubtitle = ct.subtitle || card.subtitle || '';
           const btnText = ct.button_text || card.button_text || 'Follow';
           const linkUrl = card.url || '#';
-          const imageUrl = card.image_url || 'https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80';
+          const imageUrl = resolveSocialImage(card.image_url, 'https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80');
           const platform = (card.platform || 'instagram').toLowerCase();
           const badgeClass = getBadgeClass(platform);
           const iconSvg = getPlatformSvg(platform);

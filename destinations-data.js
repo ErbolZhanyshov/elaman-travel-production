@@ -176,10 +176,11 @@
     }
 
     // Grid cards
-    if (Array.isArray(data.items) && data.items.length > 0) {
+    const items = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+    if (items.length > 0) {
       const grid = section.querySelector('.private-benefits-grid');
       if (grid) {
-        grid.innerHTML = data.items.map(function (hub) {
+        grid.innerHTML = items.map(function (hub) {
           const iconContent = hub.image_url
             ? '<img src="' + escapeHtml(resolveDestinationImage(hub.image_url)) + '" alt="' + escapeHtml(hub.title) + '" style="width:100%;height:100%;object-fit:cover;border-radius:16px;" />'
             : escapeHtml(hub.icon || '🌊');
@@ -202,8 +203,8 @@
       if (!response.ok) return;
       const data = await response.json();
       renderTravelHubs(data);
-    } catch (_) {
-      // Offline fallback: keep static HTML cards intact
+    } catch (err) {
+      console.warn('[Elaman Destinations] Live travel hubs warning:', err);
     }
   }
 
@@ -230,10 +231,19 @@
       let landscape = dest.landscape || '';
       let topHighlights = dest.top_highlights || '';
       let ctaText = dest.cta_text || '';
-      let tags = Array.isArray(dest.highlight_tags) ? dest.highlight_tags : [];
+      let tags = [];
+      if (Array.isArray(dest.highlight_tags)) {
+        tags = dest.highlight_tags;
+      } else if (typeof dest.highlight_tags === 'string' && dest.highlight_tags.trim()) {
+        try { tags = JSON.parse(dest.highlight_tags); } catch (_) { tags = [dest.highlight_tags.trim()]; }
+      }
 
-      if (dest.translations && dest.translations[currentLang]) {
-        const t = dest.translations[currentLang];
+      let trans = dest.translations;
+      if (typeof trans === 'string' && trans.trim()) {
+        try { trans = JSON.parse(trans); } catch (_) { trans = {}; }
+      }
+      if (trans && typeof trans === 'object' && trans[currentLang]) {
+        const t = trans[currentLang];
         if (t.name) name = t.name;
         if (t.title) title = t.title;
         if (t.description) description = t.description;
@@ -244,11 +254,14 @@
         if (t.cta_text) ctaText = t.cta_text;
         if (Array.isArray(t.highlight_tags) && t.highlight_tags.length > 0) {
           tags = t.highlight_tags;
+        } else if (typeof t.highlight_tags === 'string' && t.highlight_tags.trim()) {
+          try { tags = JSON.parse(t.highlight_tags); } catch (_) {}
         }
       }
 
       if (!ctaText) {
-        ctaText = labels.exploreTours.replace('{country}', name);
+        const template = (labels && labels.exploreTours) ? labels.exploreTours : 'Explore {country} Tours';
+        ctaText = template.replace('{country}', name);
       }
 
       const flag = dest.flag || '📍';
@@ -313,12 +326,13 @@
       const response = await fetch(getApiUrl() + '/destinations/?lang=' + encodeURIComponent(lang));
       if (!response.ok) return;
       const data = await response.json();
-      if (data && Array.isArray(data.items) && data.items.length > 0) {
-        destinationsCache = data.items;
-        renderDestinations(data.items, lang);
+      const items = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+      if (items.length > 0) {
+        destinationsCache = items;
+        renderDestinations(items, lang);
       }
-    } catch (_) {
-      // Offline fallback: keep static HTML cards intact
+    } catch (err) {
+      console.warn('[Elaman Destinations] Live fetch warning:', err);
     }
   }
 
