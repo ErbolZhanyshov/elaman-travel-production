@@ -21,6 +21,7 @@ from schemas.faq import (
 from security import require_admin
 from routers.translations import (
     apply_glossary_fixes,
+    detect_source_lang,
     google_translate_single,
     offline_glossary_translate,
 )
@@ -148,10 +149,29 @@ def auto_translate_faq(
 ):
     q = (payload.question or "").strip()
     a = (payload.answer or "").strip()
-    src = (payload.source_lang or "ky").strip().lower()
 
     if not q or not a:
         raise HTTPException(status_code=400, detail="Суроо жана жоопту жазыңыз.")
+
+    valid_src = (payload.source_lang or "").strip().lower()
+    combined_sample = f"{q} {a}".lower()
+    detected = detect_source_lang(f"{q} {a}")
+    has_cyrillic = bool(re.search(r"[а-яёөүң]", combined_sample))
+    has_ky_specific = any(ch in combined_sample for ch in ("ө", "ү", "ң"))
+    has_tr_specific = any(ch in combined_sample for ch in ("ğ", "ş", "ı", "ç"))
+
+    if has_ky_specific and valid_src != "ky":
+        src = "ky"
+    elif has_tr_specific and valid_src != "tr":
+        src = "tr"
+    elif has_cyrillic and valid_src in ("en", "tr"):
+        src = detected
+    elif not has_cyrillic and valid_src in ("ky", "ru"):
+        src = detected
+    elif valid_src in ("en", "ru", "ky", "tr"):
+        src = valid_src
+    else:
+        src = detected
 
     out: dict[str, FAQTranslationInput] = {
         src: FAQTranslationInput(question=q, answer=a)

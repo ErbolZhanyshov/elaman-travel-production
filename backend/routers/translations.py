@@ -379,7 +379,24 @@ def translate_text_to_all_langs(
         return {"en": "", "ru": "", "ky": "", "tr": ""}
 
     valid_src = (source_lang or "").strip().lower()
-    src_lang = valid_src if valid_src in ("en", "ru", "ky", "tr") else detect_source_lang(clean)
+    detected = detect_source_lang(clean)
+    s_lower = clean.lower()
+    has_cyrillic = bool(re.search(r"[а-яёөүң]", s_lower))
+    has_ky_specific = any(ch in s_lower for ch in ("ө", "ү", "ң"))
+    has_tr_specific = any(ch in s_lower for ch in ("ğ", "ş", "ı", "ç"))
+
+    if has_ky_specific and valid_src != "ky":
+        src_lang = "ky"
+    elif has_tr_specific and valid_src != "tr":
+        src_lang = "tr"
+    elif has_cyrillic and valid_src in ("en", "tr"):
+        src_lang = detected
+    elif not has_cyrillic and valid_src in ("ky", "ru"):
+        src_lang = detected
+    elif valid_src in ("en", "ru", "ky", "tr"):
+        src_lang = valid_src
+    else:
+        src_lang = detected
 
     if clean in existing_custom:
         entry = existing_custom[clean]
