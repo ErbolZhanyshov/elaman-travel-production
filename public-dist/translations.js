@@ -7781,6 +7781,162 @@
     });
   }
 
+  let cachedSiteSettings = null;
+
+  function isSafeSocialHref(url) {
+    if (!url) return false;
+    const u = String(url).trim();
+    if (!u || u === '#' || u.toLowerCase() === 'javascript:void(0)') return false;
+    if (/^(javascript|data|vbscript):/i.test(u)) return false;
+    return true;
+  }
+
+  function normalizeSiteSocialUrl(platform, rawUrl) {
+    if (!rawUrl) return '';
+    let u = String(rawUrl).trim();
+    if (!u || u === '#' || !isSafeSocialHref(u)) return '';
+    if (/^https?:\/\//i.test(u)) return u;
+
+    const p = (platform || '').toLowerCase();
+    if (u.startsWith('@')) {
+      const handle = u.slice(1);
+      if (p === 'telegram') return `https://t.me/${handle}`;
+      if (p === 'youtube') return `https://youtube.com/@${handle}`;
+      if (p === 'facebook') return `https://facebook.com/${handle}`;
+      return `https://instagram.com/${handle}`;
+    }
+
+    if (/^(www\.)?(instagram\.com|facebook\.com|t\.me|telegram\.me|youtube\.com|youtu\.be|tiktok\.com|wa\.me)/i.test(u)) {
+      return 'https://' + u.replace(/^https?:\/\//i, '');
+    }
+
+    return 'https://' + u;
+  }
+
+  function updateFooterContactsOnPage(data) {
+    if (!data || typeof document === 'undefined') return;
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val !== undefined && val !== null && String(val).trim()) {
+        el.textContent = String(val).trim();
+      }
+    };
+    setText('footerPhone', data.phone);
+    setText('footerEmail', data.email);
+    setText('footerAddress', data.address);
+    setText('footerHours', data.work_hours);
+  }
+
+  function updateAllSocialLinksOnPage(data) {
+    if (!data || typeof document === 'undefined') return;
+    cachedSiteSettings = data;
+
+    const ig = normalizeSiteSocialUrl('instagram', data.instagram);
+    const tg = normalizeSiteSocialUrl('telegram', data.telegram);
+    const yt = normalizeSiteSocialUrl('youtube', data.youtube);
+    const fb = normalizeSiteSocialUrl('facebook', data.facebook);
+
+    // 1. Instagram pill
+    const igPill = document.getElementById('socialIgPill') || document.querySelector('.social-platforms-row a[href*="instagram.com"]');
+    if (igPill) {
+      if (ig) {
+        igPill.href = ig;
+        igPill.style.display = '';
+        const handle = ig.replace(/\/$/, '').split('/').pop() || 'elaman_travel_kg';
+        const span = igPill.querySelector('span');
+        if (span) span.textContent = `Instagram @${handle}`;
+      } else if (data.instagram === '') {
+        igPill.style.display = 'none';
+      }
+    }
+
+    // 2. Instagram CTA
+    const igCta = document.getElementById('socialIgCta');
+    if (igCta) {
+      if (ig) {
+        igCta.href = ig;
+        igCta.style.display = '';
+        const handle = ig.replace(/\/$/, '').split('/').pop() || 'elaman_travel_kg';
+        const span = igCta.querySelector('span');
+        if (span) span.textContent = `Follow Us on Instagram @${handle}`;
+      } else if (data.instagram === '') {
+        igCta.style.display = 'none';
+      }
+    }
+
+    // 3. Telegram pill
+    const tgPill = document.getElementById('socialTgPill') || document.querySelector('.social-platforms-row a[href*="t.me"], .social-platforms-row a[href*="telegram"]');
+    if (tgPill) {
+      if (tg) {
+        tgPill.href = tg;
+        tgPill.style.display = '';
+      } else if (data.telegram === '') {
+        tgPill.style.display = 'none';
+      }
+    }
+
+    // 4. YouTube pill
+    const ytPill = document.getElementById('socialYtPill') || document.querySelector('.social-platforms-row a[href*="youtube.com"], .social-platforms-row a[href*="youtu.be"]');
+    if (ytPill) {
+      if (yt) {
+        ytPill.href = yt;
+        ytPill.style.display = '';
+      } else if (data.youtube === '') {
+        ytPill.style.display = 'none';
+      }
+    }
+
+    // 5. Facebook pill
+    const fbPill = document.getElementById('socialFbPill') || document.querySelector('.social-platforms-row a[href*="facebook.com"]');
+    if (fbPill) {
+      if (fb) {
+        fbPill.href = fb;
+        fbPill.style.display = '';
+      } else if (data.facebook === '') {
+        fbPill.style.display = 'none';
+      }
+    }
+
+    // 6. Update general header/footer social icons across all pages
+    const anchors = document.querySelectorAll('a[href*="instagram.com"], a[href*="t.me"], a[href*="telegram.me"], a[href*="youtube.com"], a[href*="facebook.com"]');
+    anchors.forEach((a) => {
+      if (a.id && a.id.startsWith('igPostCard')) return;
+      if (a.classList && a.classList.contains('nomads-social-card')) return;
+      const h = a.getAttribute('href') || '';
+      if (h.includes('/p/') || h.includes('/reel/') || h.includes('embed/') || h.includes('watch?v=')) return;
+
+      if (h.includes('instagram.com')) {
+        if (ig) {
+          a.setAttribute('href', ig);
+          a.style.display = '';
+        } else if (data.instagram === '') {
+          a.style.display = 'none';
+        }
+      } else if (h.includes('t.me') || h.includes('telegram.me')) {
+        if (tg) {
+          a.setAttribute('href', tg);
+          a.style.display = '';
+        } else if (data.telegram === '') {
+          a.style.display = 'none';
+        }
+      } else if (h.includes('youtube.com') || h.includes('youtu.be')) {
+        if (yt) {
+          a.setAttribute('href', yt);
+          a.style.display = '';
+        } else if (data.youtube === '') {
+          a.style.display = 'none';
+        }
+      } else if (h.includes('facebook.com')) {
+        if (fb) {
+          a.setAttribute('href', fb);
+          a.style.display = '';
+        } else if (data.facebook === '') {
+          a.style.display = 'none';
+        }
+      }
+    });
+  }
+
   async function syncSettingsFromBackend() {
     const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
       ? String(window.location.hostname).toLowerCase()
@@ -7821,6 +7977,8 @@
               }
               updateAllLogosOnPage(resolved, hide);
             }
+            updateAllSocialLinksOnPage(data);
+            updateFooterContactsOnPage(data);
             return;
           }
         }
@@ -7837,6 +7995,10 @@
     const observer = new MutationObserver(() => {
       updateAllWhatsAppLinks();
       updateAllLogosOnPage();
+      if (cachedSiteSettings) {
+        updateAllSocialLinksOnPage(cachedSiteSettings);
+        updateFooterContactsOnPage(cachedSiteSettings);
+      }
     });
     if (document.body) {
       observer.observe(document.body, { childList: true, subtree: true });
@@ -7869,6 +8031,8 @@
   window.updateAllWhatsAppLinks = updateAllWhatsAppLinks;
   window.updateWhatsAppLinks = updateAllWhatsAppLinks;
   window.updateAllLogosOnPage = updateAllLogosOnPage;
+  window.updateAllSocialLinksOnPage = updateAllSocialLinksOnPage;
+  window.updateFooterContactsOnPage = updateFooterContactsOnPage;
   window.syncSettingsFromBackend = syncSettingsFromBackend;
   window.syncWhatsAppFromBackend = syncWhatsAppFromBackend;
 

@@ -244,9 +244,17 @@ async function loadSiteSettings() {
       fetch(`${base}/settings/`)
         .then((r) => (r.ok ? r.json() : null))
         .then((settings) => {
-          if (settings && settings.whatsapp) {
-            window.ELAMAN_SITE_WHATSAPP = settings.whatsapp;
-            updateWhatsAppLinks();
+          if (settings) {
+            if (settings.whatsapp) {
+              window.ELAMAN_SITE_WHATSAPP = settings.whatsapp;
+              updateWhatsAppLinks();
+            }
+            if (typeof window.updateAllSocialLinksOnPage === 'function') {
+              window.updateAllSocialLinksOnPage(settings);
+            }
+            if (typeof window.updateFooterContactsOnPage === 'function') {
+              window.updateFooterContactsOnPage(settings);
+            }
           }
         })
         .catch(() => { });

@@ -211,6 +211,27 @@ def update_settings_bulk(
                 db.add(new_setting)
                 existing_map[key] = new_setting  # Track so it cannot be added twice
 
+        # Synchronize social platform URLs into social_media_config cards if present
+        social_keys = [k for k in ["instagram", "telegram", "facebook", "youtube"] if k in settings_dict]
+        if social_keys and SOCIAL_MEDIA_SETTING_KEY in existing_map:
+            try:
+                cfg_row = existing_map[SOCIAL_MEDIA_SETTING_KEY]
+                if cfg_row.value:
+                    cfg_obj = json.loads(cfg_row.value)
+                    if isinstance(cfg_obj, dict) and isinstance(cfg_obj.get("cards"), list):
+                        updated_cfg = False
+                        for card in cfg_obj["cards"]:
+                            card_platform = (card.get("platform") or "").strip().lower()
+                            if card_platform in settings_dict:
+                                new_u = str(settings_dict[card_platform] or "").strip()
+                                if card.get("url") != new_u:
+                                    card["url"] = new_u
+                                    updated_cfg = True
+                        if updated_cfg:
+                            cfg_row.value = json.dumps(cfg_obj, ensure_ascii=False)
+            except Exception as sync_err:
+                logger.warning("Could not sync social URLs to social_media_config: %s", sync_err)
+
         db.commit()
         return {
             "message": "Жөндөөлөр ийгиликтүү сакталды",
@@ -610,6 +631,10 @@ def get_public_social_media(
     if current_lang not in ["ky", "tr", "en", "ru"]:
         current_lang = "tr"
 
+    # Query all site settings to provide fallback platform URLs
+    site_settings_rows = db.scalars(select(SiteSetting)).all()
+    site_settings_map = {row.key: (row.value or "").strip() for row in site_settings_rows if row.key}
+
     row = db.scalar(select(SiteSetting).where(SiteSetting.key == SOCIAL_MEDIA_SETTING_KEY))
     cfg = None
     if row and row.value:
@@ -634,15 +659,25 @@ def get_public_social_media(
 
         cid = str(c.get("id"))
         ct = card_trans.get(cid) or {}
+        platform = (c.get("platform") or "instagram").strip().lower()
+
+        card_url = (c.get("url") or "").strip()
+        # If card URL is empty or "#", fallback to site setting for this platform
+        if not card_url or card_url == "#":
+            card_url = (site_settings_map.get(platform) or "").strip()
+
+        # If still empty or "#", do not show a broken link: omit this card
+        if not card_url or card_url == "#":
+            continue
 
         localized_cards.append({
             "id": cid,
-            "platform": c.get("platform") or "instagram",
+            "platform": platform,
             "badge_label": ct.get("badge_label") or c.get("badge_label") or "Social",
             "title": ct.get("title") or c.get("title") or "",
             "subtitle": ct.get("subtitle") or c.get("subtitle") or "",
             "button_text": ct.get("button_text") or c.get("button_text") or "Follow",
-            "url": c.get("url") or "#",
+            "url": card_url,
             "image_url": c.get("image_url") or "",
             "sort_order": int(c.get("sort_order") or 0),
             "is_active": True,
@@ -657,6 +692,13 @@ def get_public_social_media(
         "description": trans.get("description") or "",
         "cards": localized_cards,
         "translations": translations,
+        "site_social": {
+            "instagram": site_settings_map.get("instagram") or "",
+            "telegram": site_settings_map.get("telegram") or "",
+            "youtube": site_settings_map.get("youtube") or "",
+            "facebook": site_settings_map.get("facebook") or "",
+            "whatsapp": site_settings_map.get("whatsapp") or "",
+        },
     }
 
 
@@ -703,6 +745,17 @@ def save_admin_social_media(
     """
     cards_data = [c.model_dump() for c in body.cards]
     translations_data = body.translations or {}
+
+    # Synchronize card platform URLs back to individual SiteSetting keys
+    for c in cards_data:
+        platform = (c.get("platform") or "").strip().lower()
+        url = (c.get("url") or "").strip()
+        if platform in ["instagram", "telegram", "facebook", "youtube"] and url and url != "#":
+            row_setting = db.scalar(select(SiteSetting).where(SiteSetting.key == platform))
+            if row_setting:
+                row_setting.value = url
+            else:
+                db.add(SiteSetting(key=platform, value=url, description=f"{platform.capitalize()} URL"))
 
     cfg = {
         "cards": cards_data,

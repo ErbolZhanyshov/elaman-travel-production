@@ -1115,6 +1115,12 @@ export default function AdminSettingsPage() {
       }
       return next
     })
+    if (field === 'url') {
+      const card = (socialConfig.cards || []).find((c) => c.id === cardId)
+      if (card && ['instagram', 'telegram', 'facebook', 'youtube'].includes(card.platform)) {
+        setSettings((prev) => ({ ...prev, [card.platform]: value }))
+      }
+    }
   }
 
   function handleAddSocialCard() {
@@ -1264,6 +1270,13 @@ export default function AdminSettingsPage() {
     setSocialSaving(true)
     setError('')
     try {
+      // Sync card URLs into settings
+      const updatedSettings = { ...settings }
+      ;(socialConfig.cards || []).forEach((c) => {
+        if (c.platform && ['instagram', 'telegram', 'facebook', 'youtube'].includes(c.platform) && c.url) {
+          updatedSettings[c.platform] = c.url
+        }
+      })
       const res = await fetch(`${API_URL}/settings/admin/social-media`, {
         method: 'POST',
         credentials: 'include',
@@ -1274,7 +1287,16 @@ export default function AdminSettingsPage() {
         }),
       })
       if (!res.ok) throw new Error('Социалдык тармактарды сактоодо ката кетти.')
-      setNotice('✓ Социалдык тармактар бөлүмү ийгиликтүү сакталды жана 5 баракчада тең жаңыланды!')
+
+      // Also persist to /settings/bulk so general settings stay synchronized
+      await fetch(`${API_URL}/settings/bulk`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settings: updatedSettings }),
+      }).catch(() => {})
+
+      setNotice('✓ Социалдык тармактар бөлүмү ийгиликтүү сакталды жана бардык баракчаларда жаңыланды!')
       setTimeout(() => setNotice(''), 5000)
     } catch (err) {
       setError(err.message || 'Сактоо ишке ашкан жок.')
@@ -1463,6 +1485,17 @@ export default function AdminSettingsPage() {
 
   function updateField(key, value) {
     setSettings((prev) => ({ ...prev, [key]: value }))
+    if (['instagram', 'telegram', 'facebook', 'youtube'].includes(key)) {
+      setSocialConfig((prev) => {
+        const cards = (prev.cards || []).map((card) => {
+          if (card.platform === key) {
+            return { ...card, url: value }
+          }
+          return card
+        })
+        return { ...prev, cards }
+      })
+    }
   }
 
   const inputClass =

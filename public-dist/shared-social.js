@@ -130,6 +130,36 @@
     `;
   }
 
+  function isSafeUrl(url) {
+    if (!url) return false;
+    const u = String(url).trim();
+    if (!u || u === '#' || u.toLowerCase() === 'javascript:void(0)') return false;
+    if (/^(javascript|data|vbscript):/i.test(u)) return false;
+    return true;
+  }
+
+  function normalizeSocialUrl(platform, rawUrl) {
+    if (!rawUrl) return '';
+    let u = String(rawUrl).trim();
+    if (!u || u === '#' || !isSafeUrl(u)) return '';
+    if (/^https?:\/\//i.test(u)) return u;
+
+    const p = (platform || '').toLowerCase();
+    if (u.startsWith('@')) {
+      const handle = u.slice(1);
+      if (p === 'telegram') return `https://t.me/${handle}`;
+      if (p === 'youtube') return `https://youtube.com/@${handle}`;
+      if (p === 'facebook') return `https://facebook.com/${handle}`;
+      return `https://instagram.com/${handle}`;
+    }
+
+    if (/^(www\.)?(instagram\.com|facebook\.com|t\.me|telegram\.me|youtube\.com|youtu\.be|tiktok\.com|wa\.me)/i.test(u)) {
+      return 'https://' + u.replace(/^https?:\/\//i, '');
+    }
+
+    return 'https://' + u;
+  }
+
   function applySocialData(data, lang) {
     if (!data) return;
     const sections = document.querySelectorAll('.nomads-social-section');
@@ -167,57 +197,70 @@
       // 4. Kartlar Izgarası (.nomads-social-grid)
       const gridEl = section.querySelector('.nomads-social-grid');
       if (gridEl && rawCards.length > 0) {
-        gridEl.innerHTML = '';
-
+        const siteSocial = (data && data.site_social) || {};
         const activeCards = rawCards
-          .filter(c => c && c.is_active !== false)
+          .filter(c => {
+            if (!c || c.is_active === false) return false;
+            const p = (c.platform || 'instagram').toLowerCase();
+            const cardUrl = (c.url && String(c.url).trim() !== '#') ? String(c.url).trim() : '';
+            const raw = cardUrl || (siteSocial[p] || '').trim();
+            const norm = normalizeSocialUrl(p, raw);
+            return !!norm;
+          })
           .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
 
-        activeCards.forEach(card => {
-          const cid = String(card.id || '');
-          const ct = cardTrans[cid] || {};
+        if (activeCards.length > 0) {
+          gridEl.innerHTML = '';
 
-          const badgeLabel = ct.badge_label || card.badge_label || card.platform || 'Social';
-          const cardTitle = ct.title || card.title || '';
-          const cardSubtitle = ct.subtitle || card.subtitle || '';
-          const btnText = ct.button_text || card.button_text || 'Follow';
-          const linkUrl = card.url || '#';
-          const imageUrl = resolveSocialImage(card.image_url, 'https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80');
-          const platform = (card.platform || 'instagram').toLowerCase();
-          const badgeClass = getBadgeClass(platform);
-          const iconSvg = getPlatformSvg(platform);
+          activeCards.forEach(card => {
+            const cid = String(card.id || '');
+            const ct = cardTrans[cid] || {};
+            const platform = (card.platform || 'instagram').toLowerCase();
+            const cardUrl = (card.url && String(card.url).trim() !== '#') ? String(card.url).trim() : '';
+            const rawUrl = cardUrl || siteSocial[platform] || '';
+            const linkUrl = normalizeSocialUrl(platform, rawUrl);
+            if (!linkUrl) return;
 
-          const cardLink = document.createElement('a');
-          cardLink.href = linkUrl;
-          cardLink.target = '_blank';
-          cardLink.rel = 'noopener noreferrer';
-          cardLink.className = 'nomads-social-card';
+            const badgeLabel = ct.badge_label || card.badge_label || card.platform || 'Social';
+            const cardTitle = ct.title || card.title || '';
+            const cardSubtitle = ct.subtitle || card.subtitle || '';
+            const btnText = ct.button_text || card.button_text || 'Follow';
+            const imageUrl = resolveSocialImage(card.image_url, 'https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80');
+            const badgeClass = getBadgeClass(platform);
+            const iconSvg = getPlatformSvg(platform);
 
-          cardLink.innerHTML = `
-            <div class="nomads-social-thumb">
-              <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(badgeLabel)}" loading="lazy" />
-              <div class="nomads-social-gradient"></div>
-              <div class="nomads-social-badge-top ${badgeClass}">
-                ${iconSvg}
-                <span>${escapeHtml(badgeLabel)}</span>
+            const cardLink = document.createElement('a');
+            cardLink.href = linkUrl;
+            cardLink.target = '_blank';
+            cardLink.rel = 'noopener noreferrer';
+            cardLink.className = 'nomads-social-card';
+
+            cardLink.innerHTML = `
+              <div class="nomads-social-thumb">
+                <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(badgeLabel)}" loading="lazy" />
+                <div class="nomads-social-gradient"></div>
+                <div class="nomads-social-badge-top ${badgeClass}">
+                  ${iconSvg}
+                  <span>${escapeHtml(badgeLabel)}</span>
+                </div>
+                <div class="nomads-social-info-overlay">
+                  <span class="social-meta-sub">${escapeHtml(cardSubtitle)}</span>
+                  <h4 class="social-meta-title">${escapeHtml(cardTitle)}</h4>
+                </div>
               </div>
-              <div class="nomads-social-info-overlay">
-                <span class="social-meta-sub">${escapeHtml(cardSubtitle)}</span>
-                <h4 class="social-meta-title">${escapeHtml(cardTitle)}</h4>
+              <div class="nomads-social-bar">
+                <span>${escapeHtml(btnText)}</span>
+                <div class="social-arrow-circle">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
               </div>
-            </div>
-            <div class="nomads-social-bar">
-              <span>${escapeHtml(btnText)}</span>
-              <div class="social-arrow-circle">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </div>
-            </div>
-          `;
+            `;
 
-          gridEl.appendChild(cardLink);
-        });
+            gridEl.appendChild(cardLink);
+          });
+        }
       }
     });
   }
