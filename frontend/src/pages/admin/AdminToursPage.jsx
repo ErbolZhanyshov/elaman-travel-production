@@ -25,6 +25,7 @@ import {
 import { exportToursToExcel } from '../../utils/excelExport'
 import {
   LANG_TABS,
+  autoTranslateBatch,
   autoTranslateToFourLangs,
   loadCustomTranslationsMap,
   saveCustomTranslationsMap,
@@ -251,15 +252,17 @@ export default function AdminToursPage({ defaultViewMode }) {
     setTranslating(true)
     setError('')
     try {
-      const [trTitle, trDesc] = await Promise.all([
-        rawTitle ? autoTranslateToFourLangs(rawTitle) : Promise.resolve({ en: '', ru: '', ky: '', tr: '' }),
-        rawDesc ? autoTranslateToFourLangs(rawDesc) : Promise.resolve({ en: '', ru: '', ky: '', tr: '' }),
-      ])
-      if (rawTitle) setI18nTitle(trTitle)
-      if (rawDesc) setI18nDesc(trDesc)
+      const texts = [rawTitle, rawDesc].filter(Boolean)
+      const batchResult = await autoTranslateBatch(texts, activeLangTab, API_URL)
+      if (rawTitle && batchResult[rawTitle]) {
+        setI18nTitle(batchResult[rawTitle])
+      }
+      if (rawDesc && batchResult[rawDesc]) {
+        setI18nDesc(batchResult[rawDesc])
+      }
       setNotice('✨ 4 тилге (KG, RU, EN, TR) ийгиликтүү авто-которулду! Төмөнкү табдардан текшерип же оңдой аласыз.')
     } catch (err) {
-      setError('Авто-которууда ката кетти.')
+      setError(err.message || 'Авто-которууда ката кетти.')
     } finally {
       setTranslating(false)
     }
@@ -293,12 +296,23 @@ export default function AdminToursPage({ defaultViewMode }) {
       const tDesc = (tour.description || '').trim()
       const existingTitle = customMap[tTitle] || null
       const existingDesc = customMap[tDesc] || null
-      const [filledTitle, filledDesc] = await Promise.all([
-        tTitle ? autoTranslateToFourLangs(tTitle, existingTitle) : Promise.resolve({ en: '', ru: '', ky: '', tr: '' }),
-        tDesc ? autoTranslateToFourLangs(tDesc, existingDesc) : Promise.resolve({ en: '', ru: '', ky: '', tr: '' }),
-      ])
-      setI18nTitle(filledTitle)
-      setI18nDesc(filledDesc)
+      const needed = []
+      if (tTitle && !existingTitle) needed.push(tTitle)
+      if (tDesc && !existingDesc) needed.push(tDesc)
+      let fetched = {}
+      if (needed.length > 0) {
+        try {
+          fetched = await autoTranslateBatch(needed, 'ky', API_URL)
+        } catch {
+          // ignore prefetch errors
+        }
+      }
+      if (tTitle) {
+        setI18nTitle(existingTitle || fetched[tTitle] || { en: tTitle, ru: tTitle, ky: tTitle, tr: tTitle })
+      }
+      if (tDesc) {
+        setI18nDesc(existingDesc || fetched[tDesc] || { en: tDesc, ru: tDesc, ky: tDesc, tr: tDesc })
+      }
     })
     try {
       const response = await fetch(`${API_URL}/tours/${tour.id}/departures/`, { credentials: 'include' })
@@ -440,20 +454,55 @@ export default function AdminToursPage({ defaultViewMode }) {
       }
 
       // Save 4-language translations (auto-filling any empty language tab automatically)
-      const [finalTitleI18n, finalDescI18n] = await Promise.all([
-        autoTranslateToFourLangs(payload.title, i18nTitle),
-        autoTranslateToFourLangs(payload.description, i18nDesc),
-      ])
+      const textsToTranslate = []
+      const hasMissingTitle = !['en', 'ru', 'ky', 'tr'].every((k) => (i18nTitle[k] || '').trim())
+      const hasMissingDesc = !['en', 'ru', 'ky', 'tr'].every((k) => (i18nDesc[k] || '').trim())
+      if (payload.title && hasMissingTitle) textsToTranslate.push(payload.title)
+      if (payload.description && hasMissingDesc) textsToTranslate.push(payload.description)
+
+      let batchTr = {}
+      let translationError = null
+      if (textsToTranslate.length > 0) {
+        try {
+          batchTr = await autoTranslateBatch(textsToTranslate, activeLangTab, API_URL)
+        } catch (err) {
+          translationError = err.message || 'Авто-которуу сервери жеткиликсиз'
+        }
+      }
+
+      const finalTitleI18n = {
+        en: (i18nTitle.en || '').trim() || batchTr[payload.title]?.en?.trim() || (activeLangTab === 'en' ? payload.title : ''),
+        ru: (i18nTitle.ru || '').trim() || batchTr[payload.title]?.ru?.trim() || (activeLangTab === 'ru' ? payload.title : ''),
+        ky: (i18nTitle.ky || '').trim() || batchTr[payload.title]?.ky?.trim() || (activeLangTab === 'ky' ? payload.title : ''),
+        tr: (i18nTitle.tr || '').trim() || batchTr[payload.title]?.tr?.trim() || (activeLangTab === 'tr' ? payload.title : ''),
+      }
+      const finalDescI18n = {
+        en: (i18nDesc.en || '').trim() || batchTr[payload.description]?.en?.trim() || (activeLangTab === 'en' ? payload.description : ''),
+        ru: (i18nDesc.ru || '').trim() || batchTr[payload.description]?.ru?.trim() || (activeLangTab === 'ru' ? payload.description : ''),
+        ky: (i18nDesc.ky || '').trim() || batchTr[payload.description]?.ky?.trim() || (activeLangTab === 'ky' ? payload.description : ''),
+        tr: (i18nDesc.tr || '').trim() || batchTr[payload.description]?.tr?.trim() || (activeLangTab === 'tr' ? payload.description : ''),
+      }
+
       await saveCustomTranslationsMap(API_URL, {
         [payload.title]: finalTitleI18n,
         [payload.description]: finalDescI18n,
       })
 
-      setNotice(
-        editingId
-          ? 'Тур, чыгуу даталары жана 4 тилдеги (KG, RU, EN, TR) котормолору ийгиликтүү жаңыртылды!'
-          : 'Жаңы тур, чыгуу даталары жана 4 тилдеги (KG, RU, EN, TR) котормолору ийгиликтүү сакталды!'
+      const hasEmptyLang = ['en', 'ru', 'ky', 'tr'].some(
+        (l) => !finalTitleI18n[l] || (payload.description && !finalDescI18n[l])
       )
+
+      if (translationError) {
+        setNotice(`Тур жана даталар сакталды, бирок авто-которуу аткарылган жок (${translationError}). Тил табдарынан текшерип толтуруңуз.`)
+      } else if (hasEmptyLang) {
+        setNotice('Тур жана даталар сакталды (кээ бир тилдердеги котормолор толук эмес). Тил табдарынан текшерип коюңуз.')
+      } else {
+        setNotice(
+          editingId
+            ? 'Тур, чыгуу даталары жана 4 тилдеги (KG, RU, EN, TR) котормолору ийгиликтүү жаңыртылды!'
+            : 'Жаңы тур, чыгуу даталары жана 4 тилдеги (KG, RU, EN, TR) котормолору ийгиликтүү сакталды!'
+        )
+      }
       setFormOpen(false)
       setEditingId(null)
       setForm({ ...emptyForm })

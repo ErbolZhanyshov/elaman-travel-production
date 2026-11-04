@@ -369,22 +369,30 @@ def offline_glossary_translate(text: str, target_lang: str, source_lang: str) ->
     return res
 
 
-def translate_text_to_all_langs(text: str, existing_custom: Dict[str, Dict[str, str]]) -> Dict[str, str]:
+def translate_text_to_all_langs(
+    text: str,
+    existing_custom: Dict[str, Dict[str, str]],
+    source_lang: Optional[str] = None,
+) -> Dict[str, str]:
     clean = (text or "").strip()
     if not clean:
         return {"en": "", "ru": "", "ky": "", "tr": ""}
 
+    valid_src = (source_lang or "").strip().lower()
+    src_lang = valid_src if valid_src in ("en", "ru", "ky", "tr") else detect_source_lang(clean)
+
     if clean in existing_custom:
         entry = existing_custom[clean]
         if all(entry.get(k) for k in ("en", "ru", "ky", "tr")):
-            return {
+            res = {
                 "en": entry["en"],
                 "ru": entry["ru"],
                 "ky": entry["ky"],
                 "tr": entry["tr"],
             }
+            res[src_lang] = clean
+            return res
 
-    src_lang = detect_source_lang(clean)
     out: Dict[str, str] = {}
     for lang in ("en", "ru", "ky", "tr"):
         if lang == src_lang:
@@ -417,6 +425,7 @@ def ensure_texts_translated(db: Session, texts: List[Optional[str]]) -> None:
 
 class AutoTranslateRequest(BaseModel):
     texts: List[str]
+    source_lang: Optional[str] = None
 
 
 class SaveTranslationsRequest(BaseModel):
@@ -436,11 +445,13 @@ def auto_translate_texts(
 ):
     existing = load_custom_translations(db)
     result: Dict[str, Dict[str, str]] = {}
+    valid_source = (body.source_lang or "").strip().lower()
+    src_lang_param = valid_source if valid_source in ("en", "ru", "ky", "tr") else None
     for raw in body.texts:
         clean = (raw or "").strip()
         if not clean:
             continue
-        result[clean] = translate_text_to_all_langs(clean, existing)
+        result[clean] = translate_text_to_all_langs(clean, existing, source_lang=src_lang_param)
     return {"translations": result}
 
 

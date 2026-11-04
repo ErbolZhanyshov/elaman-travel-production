@@ -8,6 +8,7 @@ import { useAdminLang } from '../../context/AdminLanguageContext'
 import { ArrowLeft, Plus, Trash2, Save, RefreshCw, Upload, ChevronLeft, ChevronRight, X, Navigation, Globe, Check, Sparkles } from 'lucide-react'
 import {
   LANG_TABS,
+  autoTranslateBatch,
   autoTranslateToFourLangs,
   loadCustomTranslationsMap,
   saveCustomTranslationsMap,
@@ -274,16 +275,37 @@ export default function AdminTourDetailsPage() {
     setTranslatingDetails(true)
     setError('')
     try {
+      const textList = Array.from(texts)
+      const translationsMap = await autoTranslateBatch(textList, activeLangTab, API_URL)
       const updated = { ...detailsI18nMap }
-      await Promise.all(
-        Array.from(texts).map(async (txt) => {
-          updated[txt] = await autoTranslateToFourLangs(txt, updated[txt] || null)
-        })
-      )
+      let incompleteCount = 0
+
+      for (const txt of textList) {
+        const fetched = translationsMap[txt] || {}
+        const existing = updated[txt] || {}
+        const mergedEntry = {
+          en: existing.en?.trim() || fetched.en?.trim() || (activeLangTab === 'en' ? txt : ''),
+          ru: existing.ru?.trim() || fetched.ru?.trim() || (activeLangTab === 'ru' ? txt : ''),
+          ky: existing.ky?.trim() || fetched.ky?.trim() || (activeLangTab === 'ky' ? txt : ''),
+          tr: existing.tr?.trim() || fetched.tr?.trim() || (activeLangTab === 'tr' ? txt : ''),
+        }
+        updated[txt] = mergedEntry
+        for (const lang of ['en', 'ru', 'ky', 'tr']) {
+          if (!mergedEntry[lang]) {
+            incompleteCount++
+          }
+        }
+      }
       setDetailsI18nMap(updated)
-      setNotice('✨ Турдун бардык программасы жана деталдары 4 тилге (KG, RU, EN, TR) авто-которулду! Төмөндөн текшерип же оңдоп сактай аласыз.')
+
+      if (incompleteCount > 0) {
+        setError(`Эскертүү: Авто-которуу аяктады, бирок ${incompleteCount} котормо бош калды. Төмөнкү тил табдарынан текшерип, кол менен толтуруңуз.`)
+        setNotice('')
+      } else {
+        setNotice('✨ Турдун бардык программасы жана деталдары 4 тилге (KG, RU, EN, TR) авто-которулду! Төмөндөн текшерип же оңдоп сактай аласыз.')
+      }
     } catch (err) {
-      setError('Авто-которууда ката кетти.')
+      setError(err.message || 'Авто-которууда ката кетти. Мурунку котормолор сакталды.')
     } finally {
       setTranslatingDetails(false)
     }
@@ -1072,16 +1094,50 @@ export default function AdminTourDetailsPage() {
         if (srv.description?.trim()) allTexts.add(srv.description.trim())
       }
 
+      const textList = Array.from(allTexts)
+      const missingTexts = textList.filter((txt) => {
+        const entry = detailsI18nMap[txt]
+        return !entry || !['en', 'ru', 'ky', 'tr'].every((k) => (entry[k] || '').trim())
+      })
+
+      let batchResult = {}
+      let translationError = null
+      if (missingTexts.length > 0) {
+        try {
+          batchResult = await autoTranslateBatch(missingTexts, activeLangTab, API_URL)
+        } catch (err) {
+          translationError = err.message || 'Авто-которуу сервери жеткиликсиз'
+        }
+      }
+
       const toSaveMap = {}
-      await Promise.all(
-        Array.from(allTexts).map(async (txt) => {
-          toSaveMap[txt] = await autoTranslateToFourLangs(txt, detailsI18nMap[txt] || null)
-        })
-      )
+      let incompleteCount = 0
+      for (const txt of textList) {
+        const existing = detailsI18nMap[txt] || {}
+        const fetched = batchResult[txt] || {}
+        const entry = {
+          en: existing.en?.trim() || fetched.en?.trim() || (activeLangTab === 'en' ? txt : ''),
+          ru: existing.ru?.trim() || fetched.ru?.trim() || (activeLangTab === 'ru' ? txt : ''),
+          ky: existing.ky?.trim() || fetched.ky?.trim() || (activeLangTab === 'ky' ? txt : ''),
+          tr: existing.tr?.trim() || fetched.tr?.trim() || (activeLangTab === 'tr' ? txt : ''),
+        }
+        toSaveMap[txt] = entry
+        for (const lang of ['en', 'ru', 'ky', 'tr']) {
+          if (!entry[lang]) incompleteCount++
+        }
+      }
       await saveCustomTranslationsMap(API_URL, toSaveMap)
       setDetailsI18nMap((prev) => ({ ...prev, ...toSaveMap }))
 
-      setNotice('Турдун деталдары жана 4 тилдеги (KG, RU, EN, TR) котормолору ийгиликтүү сакталды!')
+      if (translationError) {
+        setError(`Турдун деталдары сакталды, бирок авто-которууда ката болду: ${translationError}. Жетпеген котормолорду кол менен текшерип толтуруңуз.`)
+        setNotice('')
+      } else if (incompleteCount > 0) {
+        setError(`Турдун деталдары сакталды, бирок ${incompleteCount} тил талаасы бош калды. Тил табдарынан текшерип толтуруңуз.`)
+        setNotice('')
+      } else {
+        setNotice('Турдун деталдары жана 4 тилдеги (KG, RU, EN, TR) котормолору ийгиликтүү сакталды!')
+      }
 
     } catch (err) {
 

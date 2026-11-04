@@ -41,6 +41,49 @@ const HERO_LANG_TABS = [
   { code: 'ru', label: 'Русский', flag: '🇷🇺' },
 ]
 
+const COUNTRY_LANG_TABS = [
+  { code: 'ky', label: 'Кыргызча', flag: '🇰🇬', badge: 'KG' },
+  { code: 'tr', label: 'Türkçe', flag: '🇹🇷', badge: 'TR' },
+  { code: 'en', label: 'English', flag: '🇬🇧', badge: 'EN' },
+  { code: 'ru', label: 'Русский', flag: '🇷🇺', badge: 'RU' },
+]
+
+const emptyCountryTranslations = () => ({
+  ky: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', cta_text: '' },
+  tr: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', cta_text: '' },
+  en: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', cta_text: '' },
+  ru: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', cta_text: '' },
+})
+
+function detectCanonicalCountrySourceLang(fields) {
+  const combined = (fields || []).filter(Boolean).join(' ').trim().toLowerCase()
+  if (!combined) return 'tr'
+
+  // 1. Cyrillic check: distinguish Kyrgyz vs Russian
+  if (/[а-яё]/i.test(combined)) {
+    if (
+      /[өүң]/i.test(combined) ||
+      /(кыргызстан|бишкек|ысык|нарын|талас|баткен|жалал-абад|чуй|ош|жана|менен|үчүн|шаары|көлү|тоолору|капчыгайы|туру|боюнча|кооз|күн|саякат|өлкө|борбор)/i.test(combined)
+    ) {
+      return 'ky'
+    }
+    return 'ru'
+  }
+
+  // 2. Turkish specific characters: ğ, ş, ı, ç
+  if (/[ğşıç]/i.test(combined)) {
+    return 'tr'
+  }
+
+  // 3. Clear English check (keywords that do not exist in Turkish)
+  if (/\b(the|and|in|of|with|for|to|is|our|tours|explore|best|travel|country|visit|season|landscape)\b/i.test(combined)) {
+    return 'en'
+  }
+
+  // 4. Canonical country fields in this admin panel default to Turkish ('tr')
+  return 'tr'
+}
+
 const defaultHeroContent = {
   badge: 'Orta Asya Destinasyonları',
   title: 'Destinasyonlar',
@@ -149,6 +192,7 @@ const emptyCountryForm = {
   highlight_tags: [''],
   cta_text: 'Explore Tours',
   cta_link: 'group-tours.html',
+  translations: emptyCountryTranslations(),
   is_active: true,
   sort_order: 0,
 }
@@ -204,6 +248,8 @@ export default function AdminDestinationsPage() {
   const [countryFormData, setCountryFormData] = useState(emptyCountryForm)
   const [countrySaving, setCountrySaving] = useState(false)
   const [countryUploadingImage, setCountryUploadingImage] = useState(false)
+  const [countryLangTab, setCountryLangTab] = useState('ky')
+  const [countryTranslating, setCountryTranslating] = useState(false)
 
   useEffect(() => {
     fetchHeroConfig()
@@ -570,15 +616,137 @@ export default function AdminDestinationsPage() {
     }
   }
 
+  function updateCountryTranslationField(field, value) {
+    setCountryFormData((prev) => {
+      const trans = { ...(prev.translations || emptyCountryTranslations()) }
+      const langObj = { ...(trans[countryLangTab] || {}) }
+      langObj[field] = value
+      trans[countryLangTab] = langObj
+      return {
+        ...prev,
+        translations: trans,
+      }
+    })
+  }
+
+  async function handleAutoTranslateCountry() {
+    const srcName = (countryFormData.name || '').trim()
+    if (!srcName) {
+      setError('Которуу үчүн адегенде өлкөнүн негизги аталышын жазыңыз.')
+      return
+    }
+    setCountryTranslating(true)
+    setError('')
+    try {
+      const srcTitle = (countryFormData.title || countryFormData.name || '').trim()
+      const srcDesc = (countryFormData.description || '').trim()
+      const srcCapital = (countryFormData.capital_hub || '').trim()
+      const srcSeason = (countryFormData.best_season || '').trim()
+      const srcLandscape = (countryFormData.landscape || '').trim()
+      const srcHighlights = (countryFormData.top_highlights || '').trim()
+      const srcCtaText = (countryFormData.cta_text || 'Explore Tours').trim()
+
+      // The canonical country fields are the single source of truth.
+      // Source text and source_lang must strictly match.
+      // If canonical fields are Turkish, send source_lang="tr", regardless of the selected translation tab.
+      // Never send the selected target tab (countryLangTab) as source language.
+      const detectedSrcLang = detectCanonicalCountrySourceLang([
+        srcName,
+        srcTitle,
+        srcDesc,
+        srcCapital,
+        srcLandscape,
+        srcHighlights,
+      ])
+
+      const res = await fetch(`${API_URL}/destinations/auto-translate`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: srcName,
+          title: srcTitle,
+          description: srcDesc,
+          capital_hub: srcCapital,
+          best_season: srcSeason,
+          landscape: srcLandscape,
+          top_highlights: srcHighlights,
+          highlight_tags: (countryFormData.highlight_tags || []).filter(Boolean),
+          cta_text: srcCtaText,
+          source_lang: detectedSrcLang,
+        }),
+      })
+
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('Admin oturumu geçersiz veya yetkiniz yok (401/403). Lütfen tekrar giriş yapın.')
+      }
+
+      if (!res.ok) {
+        let msg = ''
+        try {
+          const d = await res.json()
+          msg = d.detail || d.message || ''
+        } catch {}
+        throw new Error(msg || `Котормо кызматы жеткиликсиз (HTTP ${res.status})`)
+      }
+
+      const data = await res.json()
+      if (data && data.translations) {
+        setCountryFormData((prev) => {
+          // Preserve canonical fields and existing country translations
+          const mergedTrans = { ...(prev.translations || emptyCountryTranslations()) }
+          for (const lang of ['ky', 'tr', 'en', 'ru']) {
+            const existingLang = mergedTrans[lang] || {}
+            const incomingLang = data.translations[lang] || {}
+            const updatedLang = { ...existingLang }
+            for (const [k, v] of Object.entries(incomingLang)) {
+              if (v !== undefined && v !== null && String(v).trim()) {
+                updatedLang[k] = v
+              }
+            }
+            mergedTrans[lang] = updatedLang
+          }
+          return {
+            ...prev,
+            translations: mergedTrans,
+          }
+        })
+        setNotice('✨ Өлкө маалыматтары 4 тилге (KG, TR, EN, RU) ийгиликтүү авто-которулду!')
+        setTimeout(() => setNotice(''), 4000)
+      }
+    } catch (err) {
+      setError(err.message || 'Өлкөнү которууда ката кетти.')
+    } finally {
+      setCountryTranslating(false)
+    }
+  }
+
   function handleOpenCreateCountry() {
     setEditingCountryId(null)
     setCountryFormData(JSON.parse(JSON.stringify(emptyCountryForm)))
+    setCountryLangTab('ky')
     setIsCountryModalOpen(true)
     setError('')
   }
 
   function handleOpenEditCountry(item) {
     setEditingCountryId(item.id)
+    let parsedTranslations = emptyCountryTranslations()
+    if (item.translations) {
+      try {
+        const raw = typeof item.translations === 'string' ? JSON.parse(item.translations) : item.translations
+        if (raw && typeof raw === 'object') {
+          parsedTranslations = {
+            ky: { ...emptyCountryTranslations().ky, ...(raw.ky || {}) },
+            tr: { ...emptyCountryTranslations().tr, ...(raw.tr || {}) },
+            en: { ...emptyCountryTranslations().en, ...(raw.en || {}) },
+            ru: { ...emptyCountryTranslations().ru, ...(raw.ru || {}) },
+          }
+        }
+      } catch {
+        // fallback
+      }
+    }
     setCountryFormData({
       name: item.name || '',
       slug: item.slug || '',
@@ -594,9 +762,11 @@ export default function AdminDestinationsPage() {
       highlight_tags: item.highlight_tags && item.highlight_tags.length ? item.highlight_tags : [''],
       cta_text: item.cta_text || 'Explore Tours',
       cta_link: item.cta_link || `group-tours.html?country=${item.name || ''}`,
+      translations: parsedTranslations,
       is_active: item.is_active !== false,
       sort_order: Number(item.sort_order) || 0,
     })
+    setCountryLangTab('ky')
     setIsCountryModalOpen(true)
     setError('')
   }
@@ -676,15 +846,16 @@ export default function AdminDestinationsPage() {
     setCountrySaving(true)
     setError('')
     try {
-      if (!countryFormData.name.trim()) throw new Error('Ülke adı zorunludur!')
+      const canonicalName = (countryFormData.name || '').trim()
+      if (!canonicalName) throw new Error('Ülke adı zorunludur!')
 
       const payload = {
-        name: countryFormData.name.trim(),
-        slug: countryFormData.slug.trim() || undefined,
-        flag: countryFormData.flag.trim() || '📍',
-        flag_badge: countryFormData.flag_badge.trim() || `${countryFormData.flag.trim()} ${countryFormData.name.trim()}`,
-        image_url: countryFormData.image_url.trim(),
-        title: (countryFormData.title || countryFormData.name).trim(),
+        name: canonicalName,
+        slug: countryFormData.slug?.trim() || undefined,
+        flag: countryFormData.flag?.trim() || '📍',
+        flag_badge: countryFormData.flag_badge?.trim() || `${countryFormData.flag?.trim() || '📍'} ${canonicalName}`,
+        image_url: (countryFormData.image_url || '').trim(),
+        title: (countryFormData.title || canonicalName).trim(),
         description: (countryFormData.description || '').trim(),
         capital_hub: (countryFormData.capital_hub || '').trim(),
         best_season: (countryFormData.best_season || '').trim(),
@@ -692,7 +863,8 @@ export default function AdminDestinationsPage() {
         top_highlights: (countryFormData.top_highlights || '').trim(),
         highlight_tags: (countryFormData.highlight_tags || []).map((t) => String(t).trim()).filter(Boolean),
         cta_text: (countryFormData.cta_text || 'Explore Tours').trim(),
-        cta_link: (countryFormData.cta_link || `group-tours.html?country=${encodeURIComponent(countryFormData.name.trim())}`).trim(),
+        cta_link: (countryFormData.cta_link || `group-tours.html?country=${encodeURIComponent(canonicalName)}`).trim(),
+        translations: countryFormData.translations || {},
         is_active: Boolean(countryFormData.is_active),
         sort_order: Number(countryFormData.sort_order) || 0,
       }
@@ -1614,6 +1786,132 @@ export default function AdminDestinationsPage() {
                     placeholder="Kapadokya & İstanbul"
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                   />
+                </div>
+              </div>
+
+              {/* ── 4-LANGUAGE TRANSLATION CONTROLS & AUTO-TRANSLATE ── */}
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/70 pb-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {COUNTRY_LANG_TABS.map((tab) => {
+                      const isFilled = Boolean(
+                        (countryFormData.translations?.[tab.code]?.name || '').trim() ||
+                        (countryFormData.translations?.[tab.code]?.description || '').trim()
+                      )
+                      const isActive = countryLangTab === tab.code
+                      return (
+                        <button
+                          key={tab.code}
+                          type="button"
+                          onClick={() => setCountryLangTab(tab.code)}
+                          className={`px-3 py-1.5 text-xs font-bold rounded-lg transition flex items-center gap-1.5 ${
+                            isActive
+                              ? 'bg-slate-900 text-white shadow-sm'
+                              : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-400'
+                          }`}
+                        >
+                          <span>{tab.flag}</span>
+                          <span>{tab.label}</span>
+                          {isFilled && <span className="text-[10px] text-emerald-600 font-bold">✓</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAutoTranslateCountry}
+                    disabled={countryTranslating}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-50 shadow-sm"
+                  >
+                    <Sparkles className={`w-3.5 h-3.5 ${countryTranslating ? 'animate-spin' : ''}`} />
+                    <span>{countryTranslating ? 'Которулууда...' : '✨ 4 тилге авто-которуу'}</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3 bg-white p-3.5 rounded-lg border border-emerald-100">
+                  <p className="text-[11px] text-slate-500">
+                    Тандалган тил: <strong>{COUNTRY_LANG_TABS.find((t) => t.code === countryLangTab)?.label} ({countryLangTab.toUpperCase()})</strong>. Бул жердеги өзгөртүүлөр кошумча тилдик котормо катары сакталат жана негизги талааларга таасир этпейт.
+                  </p>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Өлкөнүн аталышы ({countryLangTab.toUpperCase()})
+                    </label>
+                    <input
+                      type="text"
+                      value={countryFormData.translations?.[countryLangTab]?.name || ''}
+                      onChange={(e) => updateCountryTranslationField('name', e.target.value)}
+                      placeholder={`Авто-которулат же ${countryLangTab.toUpperCase()} тилинде жазыңыз...`}
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:border-emerald-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Сүрөттөлүшү / Description ({countryLangTab.toUpperCase()})
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={countryFormData.translations?.[countryLangTab]?.description || ''}
+                      onChange={(e) => updateCountryTranslationField('description', e.target.value)}
+                      placeholder={`Авто-которулат же ${countryLangTab.toUpperCase()} тилинде жазыңыз...`}
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-emerald-600"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Борбор / Merkez ({countryLangTab.toUpperCase()})
+                      </label>
+                      <input
+                        type="text"
+                        value={countryFormData.translations?.[countryLangTab]?.capital_hub || ''}
+                        onChange={(e) => updateCountryTranslationField('capital_hub', e.target.value)}
+                        placeholder={`Мисалы: Bişkek`}
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-emerald-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Ылайыктуу мезгил / Sezon ({countryLangTab.toUpperCase()})
+                      </label>
+                      <input
+                        type="text"
+                        value={countryFormData.translations?.[countryLangTab]?.best_season || ''}
+                        onChange={(e) => updateCountryTranslationField('best_season', e.target.value)}
+                        placeholder={`Мисалы: May – October`}
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-emerald-600"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Жаратылышы / Coğrafya ({countryLangTab.toUpperCase()})
+                      </label>
+                      <input
+                        type="text"
+                        value={countryFormData.translations?.[countryLangTab]?.landscape || ''}
+                        onChange={(e) => updateCountryTranslationField('landscape', e.target.value)}
+                        placeholder={`Мисалы: Dağlar ve Göller`}
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-emerald-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Негизги жерлер / Highlights ({countryLangTab.toUpperCase()})
+                      </label>
+                      <input
+                        type="text"
+                        value={countryFormData.translations?.[countryLangTab]?.top_highlights || ''}
+                        onChange={(e) => updateCountryTranslationField('top_highlights', e.target.value)}
+                        placeholder={`Мисалы: Kapadokya & İstanbul`}
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-emerald-600"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 

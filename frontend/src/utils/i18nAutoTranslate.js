@@ -3,6 +3,8 @@
 // Supports: EN (English), RU (Russian), KY (Kyrgyz), TR (Turkish)
 // ============================================================================
 
+import { API_BASE_URL } from '../config/api'
+
 export const LANG_TABS = [
   { code: 'ky', label: 'Кыргызча', flag: '🇰🇬', badge: 'KG' },
   { code: 'ru', label: 'Русский', flag: '🇷🇺', badge: 'RU' },
@@ -224,76 +226,190 @@ export function applyGlossaryFixes(translatedText, targetLang, originalSourceTex
   return result
 }
 
-async function googleGtxTranslate(text, targetLang, sourceLang = 'auto') {
-  const clean = String(text || '').trim()
-  if (!clean) return ''
-  if (sourceLang === targetLang) return clean
+export async function autoTranslateBatch(texts, sourceLang = null, apiUrl = API_BASE_URL) {
+  if (!Array.isArray(texts)) return {}
+  const cleanTexts = Array.from(
+    new Set(
+      texts
+        .map((t) => (typeof t === 'string' ? t.trim() : ''))
+        .filter((t) => Boolean(t))
+    )
+  )
+  if (cleanTexts.length === 0) return {}
 
-  try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(clean)}`
-    const response = await fetch(url)
-    if (!response.ok) throw new Error('GTX request failed')
-    const data = await response.json()
-    if (Array.isArray(data) && Array.isArray(data[0])) {
-      const combined = data[0].map((part) => (part && part[0] ? part[0] : '')).join('')
-      if (combined) {
-        return applyGlossaryFixes(combined.trim(), targetLang, clean)
-      }
-    }
-  } catch {
-    // Fallback to glossary replacement if offline
+  const response = await fetch(`${apiUrl}/translations/auto-translate`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      texts: cleanTexts,
+      ...(sourceLang ? { source_lang: sourceLang } : {}),
+    }),
+  })
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error('Admin oturumu geçersiz veya yetkiniz yok (401/403). Lütfen tekrar giriş yapın.')
   }
 
-  return applyGlossaryFixes(clean, targetLang, clean)
+  if (!response.ok) {
+    let detail = ''
+    try {
+      const errJson = await response.json()
+      detail = errJson.detail || errJson.message || ''
+    } catch {
+      // ignore JSON parsing error
+    }
+    throw new Error(detail || `Котормо кызматы жеткиликсиз болду (HTTP ${response.status})`)
+  }
+
+  const data = await response.json()
+  if (!data || typeof data.translations !== 'object' || data.translations === null) {
+    throw new Error('Котормо серверинен жараксыз жооп келди.')
+  }
+
+  return data.translations
 }
 
-export async function autoTranslateToFourLangs(text, existingEntry = null) {
+export async function autoTranslateToFourLangs(text, existingEntry = null, sourceLang = null, apiUrl = API_BASE_URL) {
   const clean = String(text || '').trim()
   if (!clean) {
     return { en: '', ru: '', ky: '', tr: '' }
   }
 
-  const srcLang = detectSourceLanguage(clean)
-  const langs = ['en', 'ru', 'ky', 'tr']
-  const result = { en: '', ru: '', ky: '', tr: '' }
+  // If existingEntry already has all 4 languages populated with non-empty text, return them immediately
+  if (
+    existingEntry &&
+    typeof existingEntry === 'object' &&
+    ['en', 'ru', 'ky', 'tr'].every((k) => (existingEntry[k] || '').trim())
+  ) {
+    return {
+      en: existingEntry.en.trim(),
+      ru: existingEntry.ru.trim(),
+      ky: existingEntry.ky.trim(),
+      tr: existingEntry.tr.trim(),
+    }
+  }
 
-  await Promise.all(
-    langs.map(async (lang) => {
-      if (existingEntry && existingEntry[lang] && existingEntry[lang].trim()) {
-        result[lang] = existingEntry[lang].trim()
-        return
-      }
-      if (lang === srcLang) {
-        result[lang] = clean
-      } else {
-        result[lang] = await googleGtxTranslate(clean, lang, srcLang)
-      }
-    })
-  )
+  const translationsMap = await autoTranslateBatch([clean], sourceLang, apiUrl)
+  const entry = translationsMap[clean] || {}
 
-  return result
+  const effectiveSrc = (sourceLang || detectSourceLanguage(clean)).toLowerCase()
+
+  return {
+    en: (existingEntry?.en?.trim()) || entry.en || (effectiveSrc === 'en' ? clean : ''),
+    ru: (existingEntry?.ru?.trim()) || entry.ru || (effectiveSrc === 'ru' ? clean : ''),
+    ky: (existingEntry?.ky?.trim()) || entry.ky || (effectiveSrc === 'ky' ? clean : ''),
+    tr: (existingEntry?.tr?.trim()) || entry.tr || (effectiveSrc === 'tr' ? clean : ''),
+  }
 }
 
-export async function loadCustomTranslationsMap(apiUrl) {
+/**
+ * Strictly verifies and retrieves the custom translations map from the server.
+ * Returns { verified: true, map: { ... } } ONLY if the server responded successfully
+ * and the custom_translations value was actually retrieved and parsed.
+ * Never treats an empty response from a failed or unverified request as a valid map.
+ */
+export async function fetchVerifiedCustomTranslations(apiUrl = API_BASE_URL) {
+  // 1. First try the dedicated /translations/custom endpoint
   try {
-    const res = await fetch(`${apiUrl}/settings/`)
-    if (!res.ok) return {}
-    const data = await res.json()
-    if (data && data.custom_translations) {
-      const parsed = JSON.parse(data.custom_translations)
-      if (parsed && typeof parsed === 'object') return parsed
+    const resCust = await fetch(`${apiUrl}/translations/custom`, { credentials: 'include' })
+    if (resCust.ok) {
+      const dataCust = await resCust.json()
+      if (dataCust && typeof dataCust === 'object' && !Array.isArray(dataCust)) {
+        if (Object.keys(dataCust).length > 0) {
+          return { verified: true, map: dataCust, source: '/translations/custom' }
+        }
+      }
     }
   } catch (err) {
-    console.warn('Could not load custom_translations:', err)
+    console.warn('Could not verify translations from /translations/custom:', err)
+  }
+
+  // 2. Check /settings/ to retrieve custom_translations setting row
+  try {
+    const resSettings = await fetch(`${apiUrl}/settings/`, { credentials: 'include' })
+    if (!resSettings.ok) {
+      return {
+        verified: false,
+        map: null,
+        error: `Сервердин жөндөөлөр кызматы жооп берген жок (HTTP ${resSettings.status})`,
+      }
+    }
+    const settingsData = await resSettings.json()
+    if (!settingsData || typeof settingsData !== 'object') {
+      return {
+        verified: false,
+        map: null,
+        error: 'Серверден жөндөөлөр жараксыз форматта келди',
+      }
+    }
+
+    // Verify response authenticity (check for standard settings keys)
+    const isAuthentic = Boolean(
+      settingsData.site_title || settingsData.phone || settingsData.whatsapp || ('custom_translations' in settingsData)
+    )
+    if (!isAuthentic) {
+      return {
+        verified: false,
+        map: null,
+        error: 'Сервердин жөндөөлөр базасы тастыкталган жок',
+      }
+    }
+
+    if (typeof settingsData.custom_translations === 'string') {
+      const raw = settingsData.custom_translations.trim()
+      if (!raw || raw === '{}') {
+        return { verified: true, map: {}, source: '/settings/' }
+      }
+      try {
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return { verified: true, map: parsed, source: '/settings/' }
+        }
+        return {
+          verified: false,
+          map: null,
+          error: 'Сервердеги custom_translations JSON форматы бузулган',
+        }
+      } catch (parseErr) {
+        return {
+          verified: false,
+          map: null,
+          error: `custom_translations JSON парсинг катасы: ${parseErr.message}`,
+        }
+      }
+    } else if (settingsData.custom_translations && typeof settingsData.custom_translations === 'object') {
+      return { verified: true, map: settingsData.custom_translations, source: '/settings/' }
+    } else if (!('custom_translations' in settingsData)) {
+      // Authentic settings, but no custom_translations key yet saved
+      return { verified: true, map: {}, source: '/settings/initial' }
+    }
+  } catch (err) {
+    return {
+      verified: false,
+      map: null,
+      error: `Серверге туташуу катасы: ${err.message}`,
+    }
+  }
+
+  return {
+    verified: false,
+    map: null,
+    error: 'Учурдагы котормолорду серверден тастыктоо мүмкүн болгон жок',
+  }
+}
+
+export async function loadCustomTranslationsMap(apiUrl = API_BASE_URL) {
+  const result = await fetchVerifiedCustomTranslations(apiUrl)
+  if (result.verified && result.map) {
+    return result.map
   }
   return {}
 }
 
-export async function saveCustomTranslationsMap(apiUrl, newEntries) {
+export async function saveCustomTranslationsMap(apiUrl = API_BASE_URL, newEntries = {}) {
   try {
-    const current = await loadCustomTranslationsMap(apiUrl)
-    const merged = { ...current }
-
+    const cleanedMap = {}
     for (const [rawKey, langMap] of Object.entries(newEntries || {})) {
       const key = String(rawKey || '').trim()
       if (!key || !langMap || typeof langMap !== 'object') continue
@@ -303,16 +419,70 @@ export async function saveCustomTranslationsMap(apiUrl, newEntries) {
         ky: String(langMap.ky || '').trim(),
         tr: String(langMap.tr || '').trim(),
       }
-      merged[key] = entry
+      cleanedMap[key] = entry
       // Also index by each translated variant so lookup works regardless of which language is stored in DB
       for (const variant of Object.values(entry)) {
-        if (variant && !merged[variant]) {
-          merged[variant] = entry
+        if (variant && !cleanedMap[variant]) {
+          cleanedMap[variant] = entry
         }
       }
     }
 
-    await fetch(`${apiUrl}/settings/bulk`, {
+    if (Object.keys(cleanedMap).length === 0) {
+      return await loadCustomTranslationsMap(apiUrl)
+    }
+
+    // ── 1. PREFERRED: Authenticated atomic backend /translations/save ──
+    // Merges atomically on server side with zero risk of wiping existing entries
+    let saveRes = null
+    let saveNetworkError = null
+    try {
+      saveRes = await fetch(`${apiUrl}/translations/save`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ translations: cleanedMap }),
+      })
+    } catch (netErr) {
+      saveNetworkError = netErr
+      console.warn('/translations/save network error, evaluating verified fallback:', netErr)
+    }
+
+    if (saveRes) {
+      if (saveRes.status === 401 || saveRes.status === 403) {
+        throw new Error('Admin oturumu geçersiz veya yetkiniz yok (401/403). Lütfen tekrar giriş yapın.')
+      }
+      if (saveRes.ok) {
+        // Atomic save succeeded!
+        return await loadCustomTranslationsMap(apiUrl)
+      }
+    }
+
+    // ── 2. FALLBACK: /settings/bulk with STRICT DATA INTEGRITY VERIFICATION ──
+    // RULE 1: Never treat an empty object returned by loadCustomTranslationsMap() as successfully loaded.
+    // RULE 2: Verify that existing custom_translations was actually retrieved and parsed from DB.
+    // RULE 3: If existing map cannot be verified, STOP immediately — NEVER send an incomplete map to /settings/bulk!
+    // RULE 4: Preserve all unrelated translation entries by merging onto verified existing map.
+    const verification = await fetchVerifiedCustomTranslations(apiUrl)
+
+    if (!verification.verified || verification.map === null) {
+      const reason = verification.error || saveNetworkError?.message || 'Серверден котормо базасы тастыкталган жок'
+      throw new Error(
+        `Котормолорду сактоо токтотулду: учурдагы котормолор базасы серверден тастыкталган жок (${reason}). Бар болгон котормолорду жоготпоо үчүн сактоо токтотулду.`
+      )
+    }
+
+    const verifiedExistingMap = verification.map
+    const merged = { ...verifiedExistingMap, ...cleanedMap }
+
+    // Final safety assertion: never send a truncated/reduced map
+    if (Object.keys(merged).length < Object.keys(verifiedExistingMap).length) {
+      throw new Error(
+        'Котормолорду сактоо токтотулду: котормолор базасынын көлөмү азайып кетүү коркунучу бар. Бар болгон маалыматтарды коргоо үчүн сактоо токтотулду.'
+      )
+    }
+
+    const bulkRes = await fetch(`${apiUrl}/settings/bulk`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -322,9 +492,18 @@ export async function saveCustomTranslationsMap(apiUrl, newEntries) {
         },
       }),
     })
+
+    if (bulkRes.status === 401 || bulkRes.status === 403) {
+      throw new Error('Admin oturumu geçersiz veya yetkiniz yok (401/403). Lütfen tekrar giriş yapın.')
+    }
+
+    if (!bulkRes.ok) {
+      throw new Error(`Котормолорду сактоо оңушсуз болду (HTTP ${bulkRes.status})`)
+    }
+
     return merged
   } catch (err) {
     console.error('Could not save custom_translations:', err)
-    return null
+    throw err
   }
 }
