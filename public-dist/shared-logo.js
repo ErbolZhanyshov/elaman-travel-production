@@ -62,6 +62,11 @@
       mimeType = 'image/webp';
     }
 
+    const existingFavicon = document.getElementById('siteFavicon');
+    if (existingFavicon && existingFavicon.getAttribute('href') === target) {
+      return;
+    }
+
     const oldLinks = document.querySelectorAll("link[rel*='icon']");
     oldLinks.forEach((el) => {
       try {
@@ -242,10 +247,36 @@
   }
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    // MutationObserver for any dynamically inserted navbar elements
+    // MutationObserver for any dynamically inserted navbar elements safely
     if (typeof MutationObserver !== 'undefined') {
-      const observer = new MutationObserver(() => {
-        applySiteLogo();
+      let logoObserverTimer = null;
+      let isApplyingLogo = false;
+      const observer = new MutationObserver((mutations) => {
+        if (isApplyingLogo) return;
+        let hasNavbar = false;
+        for (const m of mutations) {
+          if (m.addedNodes && m.addedNodes.length) {
+            for (const n of m.addedNodes) {
+              if (n.nodeType === 1 && (n.classList?.contains('navbar__logo') || (n.querySelector && n.querySelector('.navbar__logo')))) {
+                hasNavbar = true;
+                break;
+              }
+            }
+          }
+          if (hasNavbar) break;
+        }
+        if (!hasNavbar) return;
+
+        if (logoObserverTimer) clearTimeout(logoObserverTimer);
+        logoObserverTimer = setTimeout(() => {
+          if (isApplyingLogo) return;
+          isApplyingLogo = true;
+          try {
+            applySiteLogo();
+          } finally {
+            isApplyingLogo = false;
+          }
+        }, 200);
       });
       const attach = () => {
         if (document.body) {

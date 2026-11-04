@@ -1840,7 +1840,7 @@
 
       const resolveTourImage = (rawValue, fallbackUrl) => {
         const v = String(rawValue || "").trim();
-        if (!v) return fallbackUrl;
+        if (!v || v === "null" || v === "undefined") return fallbackUrl;
         if (/^https?:\/\//i.test(v)) return v;
         if (v.startsWith("/media/")) return `${API_BASE_URL}${v}`;
         if (v.startsWith("media/")) return `${API_BASE_URL}/${v}`;
@@ -1850,12 +1850,20 @@
 
       const imageForTour = (tour) => {
         const customImg = tour.overview_image || tour.hero_image;
-        let fallback = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&auto=format&fit=crop&q=80";
+        let fallback = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80";
         const title = `${tour.title || ""} ${tour.slug || ""}`.toLowerCase();
         if (title.includes("kazak") || title.includes("kazakh")) {
-          fallback = "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&auto=format&fit=crop&q=80";
-        } else if (title.includes("sary") || title.includes("lake") || title.includes("issyk")) {
-          fallback = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80";
+          fallback = "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=700&auto=format&fit=crop&q=80";
+        } else if (title.includes("sary") || title.includes("lake") || title.includes("issyk") || title.includes("song")) {
+          fallback = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=700&auto=format&fit=crop&q=80";
+        } else if (title.includes("istanbul") || title.includes("turkey") || title.includes("türk")) {
+          fallback = "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=700&auto=format&fit=crop&q=80";
+        } else if (title.includes("new-york") || title.includes("new york") || title.includes("york")) {
+          fallback = "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=700&auto=format&fit=crop&q=80";
+        } else if (title.includes("milan") || title.includes("italy")) {
+          fallback = "https://images.unsplash.com/photo-1513581166391-887a96ddeafd?w=700&auto=format&fit=crop&q=80";
+        } else if (title.includes("uzbek") || title.includes("samarkand") || title.includes("bukhara")) {
+          fallback = "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=700&auto=format&fit=crop&q=80";
         }
         return resolveTourImage(customImg, fallback);
       };
@@ -1939,7 +1947,7 @@
         return `
           <article class="nomad-tour-card" data-cat="central-asia">
             <div class="nomad-tour-thumb">
-              <img src="${image}" alt="${title}" loading="lazy" />
+              <img src="${image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80';" />
               <span class="nomad-thumb-country">${country}</span>
             </div>
             <div class="nomad-tour-title-col">
@@ -2027,7 +2035,7 @@
             return `
               <div class="dest-item${isWide}" onclick="window.location.href='tour.html?id=${encodeURIComponent(tour.id)}'">
                 <div class="dest-item__card">
-                  <img src="${img}" alt="${title}" loading="lazy" />
+                  <img src="${img}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80';" />
                   <span class="dest-item__badge">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
                     ${badgeText}
@@ -2094,7 +2102,7 @@
             const badgeRight = 'Elaman Travel';
             const waSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M17.472 14.382c-.301-.15-1.78-.879-2.056-.98-.276-.1-.477-.15-.677.15-.2.301-.777.98-.953 1.18-.175.201-.351.226-.652.076-.301-.151-1.27-.468-2.42-1.493-.896-.798-1.501-1.785-1.677-2.086-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.175.201-.301.301-.502.1-.201.05-.376-.025-.527-.076-.15-.678-1.633-.929-2.236-.244-.588-.493-.508-.678-.517-.175-.01-.376-.01-.577-.01-.201 0-.527.075-.803.376s-1.054 1.03-1.054 2.511c0 1.482 1.08 2.912 1.23 3.113.151.201 2.124 3.243 5.147 4.546.719.31 1.28.496 1.718.635.722.23 1.38.197 1.9.12.58-.087 1.78-.727 2.031-1.43.251-.703.251-1.305.176-1.43-.075-.126-.276-.201-.577-.352z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.397C8.423 21.494 10.153 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.61 0-3.11-.47-4.38-1.28l-.31-.2-2.96.83.8-2.88-.21-.33C4.09 15.07 3.6 13.59 3.6 12c0-4.63 3.77-8.4 8.4-8.4 4.63 0 8.4 3.77 8.4 8.4 0 4.63-3.77 8.4-8.4 8.4z"/></svg>';
             return `<article class="discount-tour-card">
-              <div class="discount-tour-thumb"><img src="${escapeHtml(imageForTour(tour))}" alt="${title}" loading="lazy"><span class="discount-ribbon">🔥 ${percent}% OFF</span><span class="discount-tour-loc">📍 ${locText}</span><span class="discount-tour-duration">⏱ ${duration} ${duration === 1 ? 'Day' : 'Days'}</span></div>
+              <div class="discount-tour-thumb"><img src="${escapeHtml(imageForTour(tour))}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&auto=format&fit=crop&q=80';"><span class="discount-ribbon">🔥 ${percent}% OFF</span><span class="discount-tour-loc">📍 ${locText}</span><span class="discount-tour-duration">⏱ ${duration} ${duration === 1 ? 'Day' : 'Days'}</span></div>
               <div class="discount-tour-body"><div class="discount-tour-meta-row"><span class="discount-tag-pill">${offerBadge}</span><span class="discount-date-badge">${escapeHtml(badgeRight)}</span></div>
               <h3 class="discount-tour-title">${title}</h3><p class="discount-tour-desc">${escapeHtml(tour.description || 'Discover this tour with Elaman Travel.')}</p>
               <div class="discount-tour-pricing"><div class="discount-price-col"><span class="discount-old-price">${money(original, tour.currency)}</span><div class="discount-price-flex"><strong class="discount-new-price">${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(discounted)}</strong><span class="discount-price-sub">${escapeHtml(tour.currency || 'USD')} / person</span></div></div><span class="discount-save-badge">Save ${money(saving, tour.currency)}</span></div>
@@ -2107,7 +2115,7 @@
       load();
     })();
   </script>
-  <script src="translations.js?v=40.0"></script>
+  <script src="translations.js?v=42.0"></script>
   <script src="script.js?v=26.0"></script>
   <script>
     // Bulletproof Hero Custom Select Dropdowns

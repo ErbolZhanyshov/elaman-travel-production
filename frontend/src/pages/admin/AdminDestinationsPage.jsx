@@ -49,10 +49,10 @@ const COUNTRY_LANG_TABS = [
 ]
 
 const emptyCountryTranslations = () => ({
-  ky: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', cta_text: '' },
-  tr: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', cta_text: '' },
-  en: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', cta_text: '' },
-  ru: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', cta_text: '' },
+  ky: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', highlight_tags: [], cta_text: '' },
+  tr: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', highlight_tags: [], cta_text: '' },
+  en: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', highlight_tags: [], cta_text: '' },
+  ru: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', highlight_tags: [], cta_text: '' },
 })
 
 function detectCanonicalCountrySourceLang(fields) {
@@ -189,7 +189,7 @@ const emptyCountryForm = {
   best_season: 'May – October',
   landscape: '',
   top_highlights: '',
-  highlight_tags: [''],
+  highlight_tags: [],
   cta_text: 'Explore Tours',
   cta_link: 'group-tours.html',
   translations: emptyCountryTranslations(),
@@ -250,6 +250,14 @@ export default function AdminDestinationsPage() {
   const [countryUploadingImage, setCountryUploadingImage] = useState(false)
   const [countryLangTab, setCountryLangTab] = useState('ky')
   const [countryTranslating, setCountryTranslating] = useState(false)
+
+  // State for Country Highlight Tags / Chips management
+  const [countryNewTagInput, setCountryNewTagInput] = useState('')
+  const [editingTagIndex, setEditingTagIndex] = useState(null)
+  const [editingTagValue, setEditingTagValue] = useState('')
+  const [transNewTagInput, setTransNewTagInput] = useState('')
+  const [transEditingTagIndex, setTransEditingTagIndex] = useState(null)
+  const [transEditingTagValue, setTransEditingTagValue] = useState('')
 
   useEffect(() => {
     fetchHeroConfig()
@@ -671,7 +679,7 @@ export default function AdminDestinationsPage() {
           best_season: srcSeason,
           landscape: srcLandscape,
           top_highlights: srcHighlights,
-          highlight_tags: (countryFormData.highlight_tags || []).filter(Boolean),
+          highlight_tags: (countryFormData.highlight_tags || []).map((t) => String(t).trim()).filter(Boolean),
           cta_text: srcCtaText,
           source_lang: detectedSrcLang,
         }),
@@ -700,8 +708,12 @@ export default function AdminDestinationsPage() {
             const incomingLang = data.translations[lang] || {}
             const updatedLang = { ...existingLang }
             for (const [k, v] of Object.entries(incomingLang)) {
-              if (v !== undefined && v !== null && String(v).trim()) {
-                updatedLang[k] = v
+              if (v !== undefined && v !== null) {
+                if (Array.isArray(v)) {
+                  if (v.length > 0) updatedLang[k] = v
+                } else if (String(v).trim()) {
+                  updatedLang[k] = v
+                }
               }
             }
             mergedTrans[lang] = updatedLang
@@ -725,6 +737,12 @@ export default function AdminDestinationsPage() {
     setEditingCountryId(null)
     setCountryFormData(JSON.parse(JSON.stringify(emptyCountryForm)))
     setCountryLangTab('ky')
+    setCountryNewTagInput('')
+    setEditingTagIndex(null)
+    setEditingTagValue('')
+    setTransNewTagInput('')
+    setTransEditingTagIndex(null)
+    setTransEditingTagValue('')
     setIsCountryModalOpen(true)
     setError('')
   }
@@ -747,6 +765,43 @@ export default function AdminDestinationsPage() {
         // fallback
       }
     }
+
+    // Ensure translations highlight_tags are proper string arrays
+    for (const lang of ['ky', 'tr', 'en', 'ru']) {
+      const langObj = parsedTranslations[lang]
+      if (langObj) {
+        if (Array.isArray(langObj.highlight_tags)) {
+          langObj.highlight_tags = langObj.highlight_tags.map((t) => String(t).trim()).filter(Boolean)
+        } else if (typeof langObj.highlight_tags === 'string' && langObj.highlight_tags.trim()) {
+          try {
+            const p = JSON.parse(langObj.highlight_tags)
+            langObj.highlight_tags = Array.isArray(p) ? p.map((t) => String(t).trim()).filter(Boolean) : [langObj.highlight_tags.trim()]
+          } catch {
+            langObj.highlight_tags = langObj.highlight_tags.split(',').map((s) => s.trim()).filter(Boolean)
+          }
+        } else {
+          langObj.highlight_tags = []
+        }
+      }
+    }
+
+    let initialTags = []
+    if (Array.isArray(item.highlight_tags)) {
+      initialTags = item.highlight_tags.map((t) => String(t).trim()).filter(Boolean)
+    } else if (typeof item.highlight_tags === 'string' && item.highlight_tags.trim()) {
+      try {
+        const p = JSON.parse(item.highlight_tags)
+        initialTags = Array.isArray(p) ? p.map((t) => String(t).trim()).filter(Boolean) : [item.highlight_tags.trim()]
+      } catch {
+        initialTags = item.highlight_tags.split(',').map((s) => s.trim()).filter(Boolean)
+      }
+    }
+
+    // If highlight_tags was empty but top_highlights has comma-separated highlights, fall back safely
+    if (initialTags.length === 0 && item.top_highlights && item.top_highlights.includes(',')) {
+      initialTags = item.top_highlights.split(',').map((s) => s.trim()).filter(Boolean)
+    }
+
     setCountryFormData({
       name: item.name || '',
       slug: item.slug || '',
@@ -759,7 +814,7 @@ export default function AdminDestinationsPage() {
       best_season: item.best_season || '',
       landscape: item.landscape || '',
       top_highlights: item.top_highlights || '',
-      highlight_tags: item.highlight_tags && item.highlight_tags.length ? item.highlight_tags : [''],
+      highlight_tags: initialTags,
       cta_text: item.cta_text || 'Explore Tours',
       cta_link: item.cta_link || `group-tours.html?country=${item.name || ''}`,
       translations: parsedTranslations,
@@ -767,8 +822,142 @@ export default function AdminDestinationsPage() {
       sort_order: Number(item.sort_order) || 0,
     })
     setCountryLangTab('ky')
+    setCountryNewTagInput('')
+    setEditingTagIndex(null)
+    setEditingTagValue('')
+    setTransNewTagInput('')
+    setTransEditingTagIndex(null)
+    setTransEditingTagValue('')
     setIsCountryModalOpen(true)
     setError('')
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // HIGHLIGHT TAGS / CHIPS MANAGEMENT HANDLERS
+  // ─────────────────────────────────────────────────────────────
+  function handleAddHighlightTag() {
+    const val = countryNewTagInput.trim()
+    if (!val) return
+    const incoming = val.split(',').map((s) => s.trim()).filter(Boolean)
+    setCountryFormData((prev) => {
+      const existing = prev.highlight_tags || []
+      const existingLower = new Set(existing.map((t) => t.toLowerCase()))
+      const toAdd = incoming.filter((t) => !existingLower.has(t.toLowerCase()))
+      return {
+        ...prev,
+        highlight_tags: [...existing, ...toAdd],
+      }
+    })
+    setCountryNewTagInput('')
+  }
+
+  function handleRemoveHighlightTag(idxToRemove) {
+    setCountryFormData((prev) => ({
+      ...prev,
+      highlight_tags: (prev.highlight_tags || []).filter((_, i) => i !== idxToRemove),
+    }))
+    if (editingTagIndex === idxToRemove) {
+      setEditingTagIndex(null)
+      setEditingTagValue('')
+    }
+  }
+
+  function handleStartEditHighlightTag(idx, currentText) {
+    setEditingTagIndex(idx)
+    setEditingTagValue(currentText)
+  }
+
+  function handleSaveEditHighlightTag(idx) {
+    const val = editingTagValue.trim()
+    if (!val) {
+      handleRemoveHighlightTag(idx)
+      return
+    }
+    setCountryFormData((prev) => {
+      const updated = [...(prev.highlight_tags || [])]
+      updated[idx] = val
+      return {
+        ...prev,
+        highlight_tags: updated,
+      }
+    })
+    setEditingTagIndex(null)
+    setEditingTagValue('')
+  }
+
+  function handleCancelEditHighlightTag() {
+    setEditingTagIndex(null)
+    setEditingTagValue('')
+  }
+
+  function handleAddTransHighlightTag() {
+    const val = transNewTagInput.trim()
+    if (!val) return
+    const incoming = val.split(',').map((s) => s.trim()).filter(Boolean)
+    setCountryFormData((prev) => {
+      const trans = { ...(prev.translations || emptyCountryTranslations()) }
+      const langObj = { ...(trans[countryLangTab] || {}) }
+      const existing = Array.isArray(langObj.highlight_tags) ? langObj.highlight_tags : []
+      const existingLower = new Set(existing.map((t) => t.toLowerCase()))
+      const toAdd = incoming.filter((t) => !existingLower.has(t.toLowerCase()))
+      langObj.highlight_tags = [...existing, ...toAdd]
+      trans[countryLangTab] = langObj
+      return {
+        ...prev,
+        translations: trans,
+      }
+    })
+    setTransNewTagInput('')
+  }
+
+  function handleRemoveTransHighlightTag(idxToRemove) {
+    setCountryFormData((prev) => {
+      const trans = { ...(prev.translations || emptyCountryTranslations()) }
+      const langObj = { ...(trans[countryLangTab] || {}) }
+      const existing = Array.isArray(langObj.highlight_tags) ? langObj.highlight_tags : []
+      langObj.highlight_tags = existing.filter((_, i) => i !== idxToRemove)
+      trans[countryLangTab] = langObj
+      return {
+        ...prev,
+        translations: trans,
+      }
+    })
+    if (transEditingTagIndex === idxToRemove) {
+      setTransEditingTagIndex(null)
+      setTransEditingTagValue('')
+    }
+  }
+
+  function handleStartEditTransHighlightTag(idx, currentText) {
+    setTransEditingTagIndex(idx)
+    setTransEditingTagValue(currentText)
+  }
+
+  function handleSaveEditTransHighlightTag(idx) {
+    const val = transEditingTagValue.trim()
+    if (!val) {
+      handleRemoveTransHighlightTag(idx)
+      return
+    }
+    setCountryFormData((prev) => {
+      const trans = { ...(prev.translations || emptyCountryTranslations()) }
+      const langObj = { ...(trans[countryLangTab] || {}) }
+      const existing = Array.isArray(langObj.highlight_tags) ? [...langObj.highlight_tags] : []
+      existing[idx] = val
+      langObj.highlight_tags = existing
+      trans[countryLangTab] = langObj
+      return {
+        ...prev,
+        translations: trans,
+      }
+    })
+    setTransEditingTagIndex(null)
+    setTransEditingTagValue('')
+  }
+
+  function handleCancelEditTransHighlightTag() {
+    setTransEditingTagIndex(null)
+    setTransEditingTagValue('')
   }
 
   async function handleToggleCountryStatus(item) {
@@ -849,6 +1038,26 @@ export default function AdminDestinationsPage() {
       const canonicalName = (countryFormData.name || '').trim()
       if (!canonicalName) throw new Error('Ülke adı zorunludur!')
 
+      const cleanTags = (countryFormData.highlight_tags || []).map((t) => String(t).trim()).filter(Boolean)
+
+      // Ensure translations highlight_tags are saved cleanly as string arrays
+      const cleanTranslations = {}
+      for (const [lang, tData] of Object.entries(countryFormData.translations || {})) {
+        if (tData && typeof tData === 'object') {
+          cleanTranslations[lang] = {
+            ...tData,
+            highlight_tags: Array.isArray(tData.highlight_tags)
+              ? tData.highlight_tags.map((t) => String(t).trim()).filter(Boolean)
+              : [],
+          }
+        }
+      }
+
+      let topHighlightsVal = (countryFormData.top_highlights || '').trim()
+      if (!topHighlightsVal && cleanTags.length > 0) {
+        topHighlightsVal = cleanTags.slice(0, 2).join(' & ')
+      }
+
       const payload = {
         name: canonicalName,
         slug: countryFormData.slug?.trim() || undefined,
@@ -860,11 +1069,11 @@ export default function AdminDestinationsPage() {
         capital_hub: (countryFormData.capital_hub || '').trim(),
         best_season: (countryFormData.best_season || '').trim(),
         landscape: (countryFormData.landscape || '').trim(),
-        top_highlights: (countryFormData.top_highlights || '').trim(),
-        highlight_tags: (countryFormData.highlight_tags || []).map((t) => String(t).trim()).filter(Boolean),
+        top_highlights: topHighlightsVal,
+        highlight_tags: cleanTags,
         cta_text: (countryFormData.cta_text || 'Explore Tours').trim(),
         cta_link: (countryFormData.cta_link || `group-tours.html?country=${encodeURIComponent(canonicalName)}`).trim(),
-        translations: countryFormData.translations || {},
+        translations: cleanTranslations,
         is_active: Boolean(countryFormData.is_active),
         sort_order: Number(countryFormData.sort_order) || 0,
       }
@@ -904,7 +1113,8 @@ export default function AdminDestinationsPage() {
     const matchesSearch =
       (item.name || '').toLowerCase().includes(query) ||
       (item.title || '').toLowerCase().includes(query) ||
-      (item.description || '').toLowerCase().includes(query)
+      (item.description || '').toLowerCase().includes(query) ||
+      (Array.isArray(item.highlight_tags) && item.highlight_tags.some((t) => String(t).toLowerCase().includes(query)))
     const matchesStatus =
       selectedCountryStatus === 'all' ||
       (selectedCountryStatus === 'active' && item.is_active) ||
@@ -1459,6 +1669,28 @@ export default function AdminDestinationsPage() {
                         <span className="text-slate-500">En İyi Sezon:</span>
                         <strong className="text-slate-800">{dest.best_season || '—'}</strong>
                       </div>
+                      {Array.isArray(dest.highlight_tags) && dest.highlight_tags.length > 0 && (
+                        <div className="pt-1.5 border-t border-slate-200/70">
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">
+                            Öne Çıkan Yerler ({dest.highlight_tags.length}):
+                          </span>
+                          <div className="flex flex-wrap gap-1">
+                            {dest.highlight_tags.slice(0, 4).map((t, idx) => (
+                              <span
+                                key={idx}
+                                className="inline-block px-2 py-0.5 text-[10px] font-medium bg-white text-slate-700 rounded-full border border-slate-200 shadow-2xs"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                            {dest.highlight_tags.length > 4 && (
+                              <span className="inline-block px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                                +{dest.highlight_tags.length - 4}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="pt-3 border-t border-slate-100 mt-auto flex items-center justify-between gap-2">
@@ -1778,14 +2010,132 @@ export default function AdminDestinationsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Öne Çıkanlar (Highlights)</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Öne Çıkanlar (Özet Metin)</label>
                   <input
                     type="text"
                     value={countryFormData.top_highlights}
                     onChange={(e) => setCountryFormData((p) => ({ ...p, top_highlights: e.target.value }))}
-                    placeholder="Kapadokya & İstanbul"
+                    placeholder="örn: Kapadokya & İstanbul"
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                   />
+                </div>
+              </div>
+
+              {/* ── HIGHLIGHT TAGS / CHIPS MANAGEMENT (COUNTRY-SPECIFIC TOURIST HIGHLIGHTS) ── */}
+              <div className="space-y-2 border border-slate-200 rounded-xl p-3.5 bg-slate-50/70">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Öne Çıkan Turistik Yerler (Highlight Tags / Chips)</span>
+                    <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                      {countryFormData.highlight_tags?.length || 0}
+                    </span>
+                  </label>
+                  <span className="text-[11px] text-slate-500">Sitede yuvarlak etiket (chip) olarak görünür</span>
+                </div>
+
+                {/* Tags List */}
+                <div className="flex flex-wrap gap-2 min-h-[42px] p-2.5 bg-white border border-slate-200 rounded-lg items-center">
+                  {(!countryFormData.highlight_tags || countryFormData.highlight_tags.length === 0) ? (
+                    <span className="text-xs text-slate-400 italic">
+                      Henüz öne çıkan yer eklenmedi (örn: Issyk-Kul Lake, Ala-Archa, Son-Kul...)
+                    </span>
+                  ) : (
+                    countryFormData.highlight_tags.map((tag, idx) => {
+                      const isEditing = editingTagIndex === idx
+                      if (isEditing) {
+                        return (
+                          <div key={idx} className="flex items-center gap-1 bg-blue-50 border border-blue-300 rounded-full px-2 py-1 shadow-sm">
+                            <input
+                              type="text"
+                              autoFocus
+                              value={editingTagValue}
+                              onChange={(e) => setEditingTagValue(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault()
+                                  handleSaveEditHighlightTag(idx)
+                                } else if (e.key === 'Escape') {
+                                  e.preventDefault()
+                                  handleCancelEditHighlightTag()
+                                }
+                              }}
+                              className="text-xs px-2 py-0.5 border border-blue-400 rounded-full outline-none bg-white text-slate-800 w-36"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleSaveEditHighlightTag(idx)}
+                              className="p-1 text-emerald-600 hover:text-emerald-800 rounded-full hover:bg-emerald-100 transition"
+                              title="Kaydet"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleCancelEditHighlightTag}
+                              className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200 transition"
+                              title="İptal"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )
+                      }
+
+                      return (
+                        <div
+                          key={idx}
+                          className="group inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 hover:bg-slate-200/90 text-slate-800 border border-slate-200 rounded-full text-xs font-semibold transition shadow-xs"
+                        >
+                          <span>{tag}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditHighlightTag(idx, tag)}
+                            className="p-0.5 text-slate-400 hover:text-blue-600 rounded-full hover:bg-white/80 transition"
+                            title="Düzenle"
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveHighlightTag(idx)}
+                            className="p-0.5 text-slate-400 hover:text-rose-600 rounded-full hover:bg-white/80 transition"
+                            title="Sil"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
+
+                {/* Add new tag row */}
+                <div className="flex gap-2 pt-1">
+                  <div className="relative flex-1">
+                    <input
+                      type="text"
+                      value={countryNewTagInput}
+                      onChange={(e) => setCountryNewTagInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          handleAddHighlightTag()
+                        }
+                      }}
+                      placeholder="Yeni öne çıkan yer adı (örn: Ala-Archa veya virgülle: Charyn Canyon, Kaindy Lake)..."
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-blue-500 bg-white"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddHighlightTag}
+                    disabled={!countryNewTagInput.trim()}
+                    className="px-3.5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm flex items-center gap-1.5 transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Ekle</span>
+                  </button>
                 </div>
               </div>
 
@@ -1803,7 +2153,11 @@ export default function AdminDestinationsPage() {
                         <button
                           key={tab.code}
                           type="button"
-                          onClick={() => setCountryLangTab(tab.code)}
+                          onClick={() => {
+                            setCountryLangTab(tab.code)
+                            setTransEditingTagIndex(null)
+                            setTransEditingTagValue('')
+                          }}
                           className={`px-3 py-1.5 text-xs font-bold rounded-lg transition flex items-center gap-1.5 ${
                             isActive
                               ? 'bg-slate-900 text-white shadow-sm'
@@ -1910,6 +2264,125 @@ export default function AdminDestinationsPage() {
                         placeholder={`Мисалы: Kapadokya & İstanbul`}
                         className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-emerald-600"
                       />
+                    </div>
+                  </div>
+
+                  {/* Translated Highlight Tags */}
+                  <div className="space-y-2 border border-emerald-200 rounded-xl p-3 bg-emerald-50/50">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <Tag className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Кызыктуу жерлер / Highlight Tags ({countryLangTab.toUpperCase()})</span>
+                        <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
+                          {countryFormData.translations?.[countryLangTab]?.highlight_tags?.length || 0}
+                        </span>
+                      </label>
+                      <span className="text-[11px] text-slate-500">
+                        «4 тилге авто-которуу» баскычы аркылуу автоматтык которулат же өзүңүз жазыңыз
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 min-h-[40px] p-2.5 bg-white border border-emerald-200 rounded-lg items-center">
+                      {(!countryFormData.translations?.[countryLangTab]?.highlight_tags ||
+                        countryFormData.translations[countryLangTab].highlight_tags.length === 0) ? (
+                        <span className="text-xs text-slate-400 italic">
+                          Бул тил үчүн тегдер азырынча жок. «4 тилге авто-которуу» баскычын басыңыз же төмөндөн кол менен кошуңуз.
+                        </span>
+                      ) : (
+                        countryFormData.translations[countryLangTab].highlight_tags.map((tag, idx) => {
+                          const isEditing = transEditingTagIndex === idx
+                          if (isEditing) {
+                            return (
+                              <div key={idx} className="flex items-center gap-1 bg-emerald-50 border border-emerald-300 rounded-full px-2 py-1 shadow-sm">
+                                <input
+                                  type="text"
+                                  autoFocus
+                                  value={transEditingTagValue}
+                                  onChange={(e) => setTransEditingTagValue(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault()
+                                      handleSaveEditTransHighlightTag(idx)
+                                    } else if (e.key === 'Escape') {
+                                      e.preventDefault()
+                                      handleCancelEditTransHighlightTag()
+                                    }
+                                  }}
+                                  className="text-xs px-2 py-0.5 border border-emerald-400 rounded-full outline-none bg-white text-slate-800 w-36"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => handleSaveEditTransHighlightTag(idx)}
+                                  className="p-1 text-emerald-600 hover:text-emerald-800 rounded-full hover:bg-emerald-100 transition"
+                                  title="Сактоо"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleCancelEditTransHighlightTag}
+                                  className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200 transition"
+                                  title="Жокко чыгаруу"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )
+                          }
+
+                          return (
+                            <div
+                              key={idx}
+                              className="group inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 hover:bg-emerald-100/90 text-slate-800 border border-emerald-200 rounded-full text-xs font-semibold transition shadow-xs"
+                            >
+                              <span>{tag}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditTransHighlightTag(idx, tag)}
+                                className="p-0.5 text-slate-400 hover:text-emerald-700 rounded-full hover:bg-white/80 transition"
+                                title="Өзгөртүү"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveTransHighlightTag(idx)}
+                                className="p-0.5 text-slate-400 hover:text-rose-600 rounded-full hover:bg-white/80 transition"
+                                title="Өчүрүү"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          )
+                        })
+                      )}
+                    </div>
+
+                    <div className="flex gap-2 pt-1">
+                      <div className="relative flex-1">
+                        <input
+                          type="text"
+                          value={transNewTagInput}
+                          onChange={(e) => setTransNewTagInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault()
+                              handleAddTransHighlightTag()
+                            }
+                          }}
+                          placeholder={`${countryLangTab.toUpperCase()} тилиндеги кызыктуу жерди жазыңыз...`}
+                          className="w-full px-3 py-2 text-xs border border-emerald-200 rounded-lg outline-none focus:border-emerald-600 bg-white"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddTransHighlightTag}
+                        disabled={!transNewTagInput.trim()}
+                        className="px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm flex items-center gap-1.5 transition"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Кошуу</span>
+                      </button>
                     </div>
                   </div>
                 </div>

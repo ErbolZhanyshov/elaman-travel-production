@@ -6212,9 +6212,171 @@
             "ru": "Отправить",
             "ky": "Жөнөтүү",
             "tr": "Gönder"
+    },
+    "Орто Азия Берметтерин саякаттоо!": {
+        "en": "Explore the Pearls of Central Asia!",
+        "ru": "Путешествие по жемчужинам Центральной Азии!",
+        "ky": "Орто Азия Берметтерин саякаттоо!",
+        "tr": "Orta Asya İncilerini Keşfedin!"
+    },
+    "Орто Азия Берметтерин саякаттоо": {
+        "en": "Explore the Pearls of Central Asia",
+        "ru": "Путешествие по жемчужинам Центральной Азии",
+        "ky": "Орто Азия Берметтерин саякаттоо",
+        "tr": "Orta Asya İncilerini Keşfedin"
+    },
+    "Орто Азия берметтерин саякаттоо!": {
+        "en": "Explore the Pearls of Central Asia!",
+        "ru": "Путешествие по жемчужинам Центральной Азии!",
+        "ky": "Орто Азия берметтерин саякаттоо!",
+        "tr": "Orta Asya İncilerini Keşfedin!"
+    },
+    "Орто Азия берметтерин саякаттоо": {
+        "en": "Explore the Pearls of Central Asia",
+        "ru": "Путешествие по жемчужинам Центральной Азии",
+        "ky": "Орто Азия берметтерин саякаттоо",
+        "tr": "Orta Asya İncilerini Keşfedin"
+    },
+    "Берметтерин саякаттоо!": {
+        "en": "Explore the Pearls!",
+        "ru": "Путешествуйте по жемчужинам!",
+        "ky": "Берметтерин саякаттоо!",
+        "tr": "İncilerini Keşfedin!"
+    },
+    "Берметтерин саякаттоо": {
+        "en": "Explore the Pearls",
+        "ru": "Путешествуйте по жемчужинам",
+        "ky": "Берметтерин саякаттоо",
+        "tr": "İncilerini Keşfedin"
+    },
+    "Explore the Pearls of Central Asia!": {
+        "en": "Explore the Pearls of Central Asia!",
+        "ru": "Путешествие по жемчужинам Центральной Азии!",
+        "ky": "Орто Азия Берметтерин саякаттоо!",
+        "tr": "Orta Asya İncilerini Keşfedin!"
+    },
+    "Explore the Pearls of Central Asia": {
+        "en": "Explore the Pearls of Central Asia",
+        "ru": "Путешествие по жемчужинам Центральной Азии",
+        "ky": "Орто Азия Берметтерин саякаттоо",
+        "tr": "Orta Asya İncilerini Keşfedin"
+    },
+    "Orta Asya İncilerini Keşfedin!": {
+        "en": "Explore the Pearls of Central Asia!",
+        "ru": "Путешествие по жемчужинам Центральной Азии!",
+        "ky": "Орто Азия Берметтерин саякаттоо!",
+        "tr": "Orta Asya İncilerini Keşfedin!"
+    },
+    "Orta Asya İncilerini Keşfedin": {
+        "en": "Explore the Pearls of Central Asia",
+        "ru": "Путешествие по жемчужинам Центральной Азии",
+        "ky": "Орто Азия Берметтерин саякаттоо",
+        "tr": "Orta Asya İncilerini Keşfedin"
+    },
+    "Путешествие по жемчужинам Центральной Азии!": {
+        "en": "Explore the Pearls of Central Asia!",
+        "ru": "Путешествие по жемчужинам Центральной Азии!",
+        "ky": "Орто Азия Берметтерин саякаттоо!",
+        "tr": "Orta Asya İncilerini Keşfedin!"
+    },
+    "Путешествие по жемчужинам Центральной Азии": {
+        "en": "Explore the Pearls of Central Asia",
+        "ru": "Путешествие по жемчужинам Центральной Азии",
+        "ky": "Орто Азия Берметтерин саякаттоо",
+        "tr": "Orta Asya İncilerini Keşfedin"
+    },
+    "The world's second-largest alpine lake, surrounded by snow-dusted Tien Shan peaks. Known as the \"Warm Lake\" because it never freezes even in bitter winter cold.": {
+        "en": "The world's second-largest alpine lake, surrounded by snow-dusted Tien Shan peaks. Known as the \"Warm Lake\" because it never freezes even in bitter winter cold.",
+        "ru": "Второе по величине высокогорное озеро в мире, окруженное заснеженными вершинами Тянь-Шаня. Называется «Теплым озером», потому что никогда не замерзает даже в суровые зимние морозы.",
+        "ky": "Тянь-Шаньдын карлуу чокулары менен курчалган дүйнөдөгү экинчи чоң бийик тоолуу көл. Кыштын ызгаарында да тоңбогондуктан «Жылуу көл» деп аталат.",
+        "tr": "Tanrı Dağları'nın karlı zirveleriyle çevrili dünyanın en büyük ikinci dağ gölü. En sert kış soğuklarında bile asla donmadığı için 'Sıcak Göl' olarak bilinir."
+    },
+    "The \"Pearl of Tien Shan\". Year-round ice-free lake at 1,607m altitude surrounded by thermal springs, red canyons, and alpine valleys.": {
+        "en": "The \"Pearl of Tien Shan\". Year-round ice-free lake at 1,607m altitude surrounded by thermal springs, red canyons, and alpine valleys.",
+        "ru": "«Жемчужина Тянь-Шаня». Незамерзающее круглый год озеро на высоте 1607 м, окруженное термальными источниками, красными каньонами и альпийскими долинами.",
+        "ky": "«Теңир-Тоо бермети». Термалдык булактар, кызыл каньондор жана альп өрөөндөрү менен курчалган 1607 м бийиктиктеги тоңбогон көл.",
+        "tr": "Tanrı Dağları'nın İncisi. Termal kaplıcalar, kızıl kanyonlar ve dağ vadileriyle çevrili, 1.607 m rakımda yıl boyu donmayan göl."
+    },
+    "The Serene Lake Escape tour was beyond words. Everything ran like clockwork, from comfortable luxury transfers to breathtaking camping spots.": {
+        "en": "The Serene Lake Escape tour was beyond words. Everything ran like clockwork, from comfortable luxury transfers to breathtaking camping spots.",
+        "ru": "Тур к безмятежному озеру превзошел все ожидания. Всё прошло как по часам — от комфортного трансфера до захватывающих мест для кемпинга.",
+        "ky": "Көлгө болгон тур бардык күтүүлөрдөн ашып түштү. Баары так уюштурулган — ыңгайлуу унаалардан баштап укмуштуудай кооз кемпинг жайларына чейин.",
+        "tr": "Huzurlu Göl Kaçamağı turu kelimelerle anlatılamazdı. Konforlu transferlerden nefes kesici kamp alanlarına kadar her şey saat gibi kusursuz işledi."
+    },
+    "Booking with Elaman Travel was the best decision. The local guides were deeply knowledgeable, polite, and made sure our safety was always #1.": {
+        "en": "Booking with Elaman Travel was the best decision. The local guides were deeply knowledgeable, polite, and made sure our safety was always #1.",
+        "ru": "Бронирование с Elaman Travel было лучшим решением. Местные гиды были очень эрудированными, вежливыми и ставили безопасность превыше всего.",
+        "ky": "Elaman Travel менен сапарга чыгуу эң туура чечим болду. Жергиликтүү гиддер абдан билимдүү, сылык жана коопсуздугубузду дайыма биринчи орунга коюшту.",
+        "tr": "Elaman Travel ile rezervasyon yapmak en iyi karardı. Yerel rehberler son derece bilgili, kibardı ve güvenliğimizi her zaman bir numaralı öncelik yaptı."
+    },
+    "The Silk Road tour changed my perspective on Central Asia. Breathtaking historical architecture, friendly hospitality, and delicious authentic meals.": {
+        "en": "The Silk Road tour changed my perspective on Central Asia. Breathtaking historical architecture, friendly hospitality, and delicious authentic meals.",
+        "ru": "Тур по Шелковому пути изменил мой взгляд на Центральную Азию. Захватывающая дух историческая архитектура, искреннее гостеприимство и вкуснейшая национальная кухня.",
+        "ky": "Жибек Жолу туру Борбордук Азияга болгон көз карашымды өзгөрттү. Тарыхый керемет архитектура, жылуу меймандостук жана даамдуу улуттук тамактар.",
+        "tr": "İpek Yolu turu Orta Asya'ya bakış açımı değiştirdi. Nefes kesici tarihi mimari, samimi misafirperverlik ve lezzetli otantik yemekler."
+    },
+    "Oriental bazaars of Uzbekistan": {
+        "en": "Oriental bazaars of Uzbekistan",
+        "ru": "Восточные базары Узбекистана",
+        "ky": "Өзбекстандын чыгыш базарлары",
+        "tr": "Özbekistan'ın Doğu Pazarları"
+    },
+    "Up to 10": {
+        "en": "Up to 10",
+        "ru": "До 10",
+        "ky": "10го чейин",
+        "tr": "10 kişiye kadar"
+    },
+    "Elaman Travel KG": {
+        "en": "Elaman Travel KG",
+        "ru": "Elaman Travel KG",
+        "ky": "Elaman Travel KG",
+        "tr": "Elaman Travel KG"
+    },
+    "30% deposit required": {
+        "en": "30% deposit required",
+        "ru": "Требуется депозит 30%",
+        "ky": "30% алдын ала төлөм талап кылынат",
+        "tr": "%30 ön ödeme gereklidir"
     }
   },
   HTML_BLOCKS: {
+    "Орто Азия<br>Берметтерин<br>саякаттоо!": {
+        "en": "Explore the Pearls<br>of Central Asia!",
+        "ru": "Путешествие по<br>жемчужинам Центральной Азии!",
+        "ky": "Орто Азия<br>Берметтерин<br>саякаттоо!",
+        "tr": "Orta Asya<br>İncilerini Keşfedin!"
+    },
+    "Орто Азия<br>Берметтерин<br>саякаттоо": {
+        "en": "Explore the Pearls<br>of Central Asia",
+        "ru": "Путешествие по<br>жемчужинам Центральной Азии",
+        "ky": "Орто Азия<br>Берметтерин<br>саякаттоо",
+        "tr": "Orta Asya<br>İncilerini Keşfedin"
+    },
+    "Орто Азия<br>Берметтерин саякаттоо!": {
+        "en": "Explore the Pearls<br>of Central Asia!",
+        "ru": "Путешествие по<br>жемчужинам Центральной Азии!",
+        "ky": "Орто Азия<br>Берметтерин саякаттоо!",
+        "tr": "Orta Asya<br>İncilerini Keşfedin!"
+    },
+    "Орто Азия<br>Берметтерин саякаттоо": {
+        "en": "Explore the Pearls<br>of Central Asia",
+        "ru": "Путешествие по<br>жемчужинам Центральной Азии",
+        "ky": "Орто Азия<br>Берметтерин саякаттоо",
+        "tr": "Orta Asya<br>İncilerini Keşfedin"
+    },
+    "Орто Азия берметтерин<br>саякаттоо!": {
+        "en": "Explore the Pearls<br>of Central Asia!",
+        "ru": "Путешествие по<br>жемчужинам Центральной Азии!",
+        "ky": "Орто Азия берметтерин<br>саякаттоо!",
+        "tr": "Orta Asya<br>İncilerini Keşfedin!"
+    },
+    "Орто Азия берметтерин<br>саякаттоо": {
+        "en": "Explore the Pearls<br>of Central Asia",
+        "ru": "Путешествие по<br>жемчужинам Центральной Азии",
+        "ky": "Орто Азия берметтерин<br>саякаттоо",
+        "tr": "Orta Asya<br>İncilerini Keşfedin"
+    },
     "Discover central Asia<br>with Locals": {
         "en": "Discover central Asia<br>with Locals",
         "ru": "Откройте Центральную Азию<br>с местными жителями",
@@ -6567,17 +6729,23 @@
   }
 
   const NORM_PHRASES = new Map();
+  const NORM_PHRASES_LOWER = new Map();
   for (const [k, v] of Object.entries(ELAMAN_TRANSLATIONS.PHRASES)) {
     if (v && typeof v === "object" && !v.en) {
       v.en = k;
     }
-    NORM_PHRASES.set(normText(k), v);
+    const nk = normText(k);
+    if (nk) {
+      NORM_PHRASES.set(nk, v);
+      NORM_PHRASES_LOWER.set(nk.toLowerCase(), v);
+    }
     if (v && typeof v === "object") {
       for (const langVal of Object.values(v)) {
         if (langVal && typeof langVal === "string") {
-          const nk = normText(langVal);
-          if (nk && !NORM_PHRASES.has(nk)) {
-            NORM_PHRASES.set(nk, v);
+          const nkv = normText(langVal);
+          if (nkv) {
+            if (!NORM_PHRASES.has(nkv)) NORM_PHRASES.set(nkv, v);
+            if (!NORM_PHRASES_LOWER.has(nkv.toLowerCase())) NORM_PHRASES_LOWER.set(nkv.toLowerCase(), v);
           }
         }
       }
@@ -6597,11 +6765,17 @@
       };
       ELAMAN_TRANSLATIONS.PHRASES[origKey] = entry;
       const nk = normText(origKey);
-      if (nk) NORM_PHRASES.set(nk, entry);
+      if (nk) {
+        NORM_PHRASES.set(nk, entry);
+        NORM_PHRASES_LOWER.set(nk.toLowerCase(), entry);
+      }
       for (const v of Object.values(entry)) {
         if (v && typeof v === "string") {
           const nkv = normText(v);
-          if (nkv) NORM_PHRASES.set(nkv, entry);
+          if (nkv) {
+            NORM_PHRASES.set(nkv, entry);
+            NORM_PHRASES_LOWER.set(nkv.toLowerCase(), entry);
+          }
         }
       }
       count++;
@@ -6628,6 +6802,7 @@
       : 'https:';
     const endpoints = [
       window.ELAMAN_API_URL,
+      (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '',
       ...(isLocalDev ? ['http://localhost:8000', 'http://127.0.0.1:8000'] : ['https://api.elamantravel.com'])
     ].filter(Boolean).map(base => `${String(base).replace(/\/$/, '')}/settings/`);
     for (const url of endpoints) {
@@ -7206,7 +7381,22 @@
     const key = normText(raw);
     if (!key) return null;
 
-    const entry = NORM_PHRASES.get(key) || NORM_PLACEHOLDERS.get(key);
+    let entry = NORM_PHRASES.get(key) || NORM_PLACEHOLDERS.get(key);
+    if (!entry) {
+      entry = NORM_PHRASES_LOWER.get(key.toLowerCase());
+    }
+    if (!entry) {
+      // Punctuation stripping fallback: e.g. "Орто Азия Берметтерин саякаттоо!" -> "Орто Азия Берметтерин саякаттоо"
+      const strippedKey = key.replace(/[!.,?:;]+$/g, "").trim();
+      if (strippedKey && strippedKey !== key) {
+        entry = NORM_PHRASES.get(strippedKey) || NORM_PHRASES_LOWER.get(strippedKey.toLowerCase());
+        if (entry) {
+          const punct = key.slice(strippedKey.length);
+          const tr = lang === "en" ? (entry.en !== undefined ? entry.en : strippedKey) : (entry[lang] || strippedKey);
+          return tr ? (tr + punct) : null;
+        }
+      }
+    }
     if (entry) {
       if (lang === "en") return entry.en !== undefined ? entry.en : raw;
       return entry[lang] || null;
@@ -7264,7 +7454,23 @@
         }
 
         const normOrig = normHtml(el._origHtml);
-        const blockEntry = NORM_HTML_BLOCKS.get(normOrig);
+        let blockEntry = NORM_HTML_BLOCKS.get(normOrig);
+
+        // Fallback: If not in HTML_BLOCKS, replace <br> with spaces and check phrases table
+        if (!blockEntry && /<br\s*\/?>/i.test(el._origHtml)) {
+          const plainKey = normText(el._origHtml.replace(/<br\s*\/?>/gi, " "));
+          let phraseEntry = NORM_PHRASES.get(plainKey) || NORM_PHRASES_LOWER.get(plainKey.toLowerCase());
+          if (!phraseEntry) {
+            const strippedKey = plainKey.replace(/[!.,?:;]+$/g, "").trim();
+            if (strippedKey && strippedKey !== plainKey) {
+              phraseEntry = NORM_PHRASES.get(strippedKey) || NORM_PHRASES_LOWER.get(strippedKey.toLowerCase());
+            }
+          }
+          if (phraseEntry) {
+            blockEntry = phraseEntry;
+          }
+        }
+
         if (blockEntry) {
           if (el.getAttribute("data-i18n-html-block") !== "1") {
             el.setAttribute("data-i18n-html-block", "1");
@@ -7289,10 +7495,10 @@
               const parent = node.parentElement;
               if (!parent) return NodeFilter.FILTER_REJECT;
               const tag = parent.tagName;
-              if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "CODE" || tag === "PRE" || tag === "TEXTAREA") {
+              if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "CODE" || tag === "PRE" || tag === "TEXTAREA" || tag === "FONT") {
                 return NodeFilter.FILTER_REJECT;
               }
-              if (parent.closest("[data-no-i18n]") || parent.closest("[data-i18n-html-block]") || parent.closest(".lang-dropdown") || parent.closest(".navbar__lang")) {
+              if (parent.closest("[data-no-i18n]") || parent.closest("[data-i18n-html-block]") || parent.closest(".lang-dropdown") || parent.closest(".navbar__lang") || parent.closest("font")) {
                 return NodeFilter.FILTER_REJECT;
               }
               if (!node.nodeValue || !node.nodeValue.trim()) {
@@ -7543,12 +7749,25 @@
   window.addEventListener("hashchange", syncNavbarActiveState);
 
   let mutationTimer = null;
+  let refreshCount = 0;
+  let refreshCooldownTimer = null;
+
   function scheduleRefresh() {
     if (isApplyingTranslation) return;
+    refreshCount++;
+    if (refreshCount > 6) {
+      // Loop protection: break runaway mutation loops
+      return;
+    }
+    if (refreshCooldownTimer) clearTimeout(refreshCooldownTimer);
+    refreshCooldownTimer = setTimeout(() => {
+      refreshCount = 0;
+    }, 2000);
+
     if (mutationTimer) clearTimeout(mutationTimer);
     mutationTimer = setTimeout(() => {
       applyLanguage(currentActiveLang);
-    }, 80);
+    }, 150);
   }
 
   function initI18n() {
@@ -7560,11 +7779,22 @@
     if (window.MutationObserver && document.body) {
       domObserver = new MutationObserver(mutations => {
         if (isApplyingTranslation) return;
+        let shouldRefresh = false;
         for (const m of mutations) {
+          const target = m.target;
+          if (target && target.nodeType === 1) {
+            const el = target;
+            if (el.tagName === 'FONT' || (el.closest && (el.closest('font') || el.closest('.site-custom-logo') || el.closest('.lang-dropdown') || el.closest('#langDropdown')))) {
+              continue;
+            }
+          }
           if ((m.type === "childList" && (m.addedNodes.length > 0 || m.removedNodes.length > 0)) || m.type === "characterData") {
-            scheduleRefresh();
+            shouldRefresh = true;
             break;
           }
+        }
+        if (shouldRefresh) {
+          scheduleRefresh();
         }
       });
 
@@ -7574,23 +7804,30 @@
         characterData: true
       });
     }
-
-    // Proactively revalidate cached HTML pages in browser HTTP cache so navigating to tour.html etc. never uses stale HTML
-    if (typeof window.fetch === "function" && !window.__elamanCacheRevalidated) {
-      window.__elamanCacheRevalidated = true;
-      setTimeout(() => {
-        const urlsToFresh = [
-          "index.html", "tours.html", "group-tours.html", "private-tours.html",
-          "destinations.html", "attractions.html", "dream-tour.html", "tour.html",
-          "tour.html?id=1", "tour.html?id=2", "tour.html?id=3",
-          "tour.html?id=4", "tour.html?id=5", "tour.html?id=6"
-        ];
-        urlsToFresh.forEach(u => {
-          fetch(u, { cache: "reload" }).catch(() => {});
-        });
-      }, 300);
-    }
   }
+
+  // Universal variable & helper functions for global translation
+  window.t = function (str, lang) {
+    if (!str) return str;
+    const l = lang || currentActiveLang || "en";
+    return lookupPhrase(str, l) || str;
+  };
+  window.elamanT = window.t;
+  window.I18N_VARS = {
+    get lang() { return currentActiveLang || "en"; },
+    t: (str, lang) => window.t(str, lang),
+    translate: (str, lang) => window.t(str, lang),
+    format: (template, vars, lang) => {
+      const activeLang = lang || currentActiveLang || "en";
+      let tr = window.t(template, activeLang);
+      if (vars && typeof vars === "object") {
+        for (const [k, v] of Object.entries(vars)) {
+          tr = tr.replace(new RegExp(`\\{${k}\\}`, "g"), v);
+        }
+      }
+      return tr;
+    }
+  };
 
   // Expose public API
   window.elamanI18n = {
@@ -7601,10 +7838,11 @@
     refresh: () => applyLanguage(currentActiveLang),
     registerCustomTranslations,
     fetchDynamicCustomTranslations,
-    t: (str, lang) => lookupPhrase(str, lang || currentActiveLang) || str,
+    t: (str, lang) => window.t(str, lang),
     rawLookup: (str, lang) => lookupPhrase(str, lang || currentActiveLang),
     supportedLanguages: SUPPORTED_LANGS,
-    phrases: ELAMAN_TRANSLATIONS.PHRASES
+    phrases: ELAMAN_TRANSLATIONS.PHRASES,
+    vars: window.I18N_VARS
   };
 
   if (document.readyState === "loading") {
@@ -7990,15 +8228,45 @@
 
   const syncWhatsAppFromBackend = syncSettingsFromBackend;
 
-  // Observe DOM additions for dynamically rendered tour cards, modals, or reviews
+  // Observe DOM additions for dynamically rendered tour cards, modals, or reviews safely
   if (typeof MutationObserver !== 'undefined') {
-    const observer = new MutationObserver(() => {
-      updateAllWhatsAppLinks();
-      updateAllLogosOnPage();
-      if (cachedSiteSettings) {
-        updateAllSocialLinksOnPage(cachedSiteSettings);
-        updateFooterContactsOnPage(cachedSiteSettings);
+    let settingsObserverTimer = null;
+    let isUpdatingSettings = false;
+    const observer = new MutationObserver((mutations) => {
+      if (isUpdatingSettings) return;
+      let hasNewElements = false;
+      for (const m of mutations) {
+        if (m.addedNodes && m.addedNodes.length) {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === 1) {
+              const el = node;
+              if (el.classList && el.classList.contains('site-custom-logo')) continue;
+              if (el.tagName === 'A' || (el.querySelector && el.querySelector('a[href*="wa.me/"], a[href*="instagram.com"], .navbar__logo'))) {
+                hasNewElements = true;
+                break;
+              }
+            }
+          }
+        }
+        if (hasNewElements) break;
       }
+      if (!hasNewElements) return;
+
+      if (settingsObserverTimer) clearTimeout(settingsObserverTimer);
+      settingsObserverTimer = setTimeout(() => {
+        if (isUpdatingSettings) return;
+        isUpdatingSettings = true;
+        try {
+          updateAllWhatsAppLinks();
+          updateAllLogosOnPage();
+          if (cachedSiteSettings) {
+            updateAllSocialLinksOnPage(cachedSiteSettings);
+            updateFooterContactsOnPage(cachedSiteSettings);
+          }
+        } finally {
+          isUpdatingSettings = false;
+        }
+      }, 150);
     });
     if (document.body) {
       observer.observe(document.body, { childList: true, subtree: true });

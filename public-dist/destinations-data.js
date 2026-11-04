@@ -269,6 +269,13 @@
       const imageUrl = resolveDestinationImage(dest.image_url, defaultDestFallback);
       const ctaLink = dest.cta_link || ('group-tours.html?country=' + encodeURIComponent(name));
 
+      if ((!tags || tags.length === 0) && topHighlights && typeof topHighlights === 'string') {
+        const parts = topHighlights.split(/[,&]/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (parts.length > 0) {
+          tags = parts;
+        }
+      }
+
       const tagsHtml = tags
         .filter(function (t) { return t && String(t).trim(); })
         .map(function (t) {
