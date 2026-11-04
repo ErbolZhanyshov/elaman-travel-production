@@ -151,10 +151,10 @@ def auto_translate_faq(
     src = (payload.source_lang or "ky").strip().lower()
 
     if not q or not a:
-        raise HTTPException(status_code=400, detail="Кыргызча суроо жана жоопту жазыңыз.")
+        raise HTTPException(status_code=400, detail="Суроо жана жоопту жазыңыз.")
 
     out: dict[str, FAQTranslationInput] = {
-        "ky": FAQTranslationInput(question=q, answer=a)
+        src: FAQTranslationInput(question=q, answer=a)
     }
 
     target_langs = ["en", "ru", "tr"] if src == "ky" else [l for l in ["ky", "en", "ru", "tr"] if l != src]

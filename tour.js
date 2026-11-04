@@ -161,7 +161,10 @@ function renderFaqForLanguage(targetLang) {
   const rawList = window.ELAMAN_RAW_FAQS;
   if (Array.isArray(rawList) && rawList.length) {
     const localized = rawList.map((item) => {
-      const trans = item?.translations || {};
+      let trans = item?.translations || {};
+      if (typeof trans === 'string') {
+        try { trans = JSON.parse(trans); } catch (_) { trans = {}; }
+      }
       const t = trans[lang] || trans[lang.toUpperCase()] || {};
       let q = (t?.question || '').trim();
       let a = (t?.answer || '').trim();
@@ -173,9 +176,12 @@ function renderFaqForLanguage(targetLang) {
         } else if (lang === 'en') {
           q = q || (trans.en?.question || item.question || '');
           a = a || (trans.en?.answer || item.answer || '');
+        } else if (lang === 'tr') {
+          q = q || (trans.tr?.question || item.question || '');
+          a = a || (trans.tr?.answer || item.answer || '');
         } else {
-          q = q || (trans.en?.question || trans.ky?.question || item.question || '');
-          a = a || (trans.en?.answer || trans.ky?.answer || item.answer || '');
+          q = q || (trans.ru?.question || trans.en?.question || item.question || '');
+          a = a || (trans.ru?.answer || trans.en?.answer || item.answer || '');
         }
       }
 

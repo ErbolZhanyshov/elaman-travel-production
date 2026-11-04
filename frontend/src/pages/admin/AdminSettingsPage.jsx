@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
 import { API_BASE_URL, PUBLIC_SITE_URL, apiUrl } from '../../config/api'
+import { autoTranslateBatch } from '../../utils/i18nAutoTranslate'
 import {
   Settings,
   Phone,
@@ -650,6 +651,40 @@ export default function AdminSettingsPage() {
   }
 
   // ── Tab 8: FAQ Management ──
+  function detectFaqSourceLang(question, answer) {
+    const sample = `${question || ''} ${answer || ''}`.trim()
+    if (!sample) return 'tr'
+
+    // 1. Cyrillic check: Kyrgyz vs Russian
+    if (/[а-яё]/i.test(sample)) {
+      if (
+        /[өүң]/i.test(sample) ||
+        /(кыргызстан|бишкек|ысык|нарын|талас|баткен|жалал-абад|чуй|ош|жана|менен|үчүн|шаары|көлү|тоолору|капчыгайы|туру|боюнча|кооз|күн|саякат|кантип|кайда|эмне|болобу|керек|баасы|канча)/i.test(sample)
+      ) {
+        return 'ky'
+      }
+      return 'ru'
+    }
+
+    // 2. Turkish specific characters: ğ, ş, ı, ç
+    if (/[ğşıç]/i.test(sample)) {
+      return 'tr'
+    }
+
+    // 3. Clear English check (keywords that do not exist in Turkish)
+    if (/\b(how|what|where|when|why|who|can|is|are|do|does|will|the|and|in|of|for|with|tour|tours|trip|booking|payment|included|cancel|price)\b/i.test(sample)) {
+      return 'en'
+    }
+
+    // 4. Common Turkish keywords
+    if (/\b(nasil|nasıl|nedir|nerede|ne|zaman|neler|dahil|mi|mu|mü|mı|icin|için|ve|veya|tur|turlar|ucret|ücret|iptal|rezervasyon|odeme|ödeme|rehber|otel|konaklama|gunluk|günlük)\b/i.test(sample)) {
+      return 'tr'
+    }
+
+    // Default for Latin in this Turkish admin panel is 'tr'
+    return 'tr'
+  }
+
   function makeEmptyFaqDraft() {
     return {
       id: null,
@@ -678,66 +713,65 @@ export default function AdminSettingsPage() {
       }
     }
     const defaultTrans = {
-      ky: { question: item.question || '', answer: item.answer || '' },
+      ky: { question: '', answer: '' },
       tr: { question: '', answer: '' },
       en: { question: '', answer: '' },
       ru: { question: '', answer: '' },
     }
     setFaqDraft({
-      ...item,
+      id: item.id,
+      question: item.question || '',
+      answer: item.answer || '',
+      section: item.section || 'general',
+      target_sections: Array.isArray(item.target_sections) && item.target_sections.length ? item.target_sections : ['home'],
       translations: {
         ...defaultTrans,
         ...trans,
       },
+      is_active: item.is_active !== false,
+      sort_order: item.sort_order ?? 0,
     })
+    setError('')
   }
 
   async function handleAutoTranslateFaq() {
     const q = (faqDraft?.question || '').trim()
     const a = (faqDraft?.answer || '').trim()
     if (!q || !a) {
-      setError('Алгач кыргызча суроо жана жоопту жазыңыз.')
-      return
+      setError('Суроо жана жоопту жазыңыз (Soru ve cevap zorunludur).')
+      return null
     }
 
     setTranslatingFaq(true)
     setError('')
     try {
-      const response = await fetch(`${API_URL}/faqs/auto-translate`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: q,
-          answer: a,
-          source_lang: 'ky',
-        }),
-      })
-
-      if (response.status === 401) {
-        navigate('/admin/login', { replace: true })
-        return
+      const srcLang = detectFaqSourceLang(q, a)
+      const batchRes = await autoTranslateBatch([q, a], srcLang, API_URL)
+      if (!batchRes || !batchRes[q] || !batchRes[a]) {
+        throw new Error('Котормо серверинен толук жооп келген жок. Сураныч, кайра аракет кылыңыз.')
       }
 
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}))
-        throw new Error(data.detail || 'Авто-которуу ишке ашкан жок.')
+      const langs = ['ky', 'tr', 'en', 'ru']
+      const newTranslations = {}
+      for (const l of langs) {
+        const transQ = (batchRes[q]?.[l] || (l === srcLang ? q : '')).trim()
+        const transA = (batchRes[a]?.[l] || (l === srcLang ? a : '')).trim()
+        if (!transQ || !transA) {
+          throw new Error(`FAQ ${l.toUpperCase()} тилине толук которулбай калды. Сактоо токтотулду.`)
+        }
+        newTranslations[l] = { question: transQ, answer: transA }
       }
 
-      const data = await response.json()
-      if (data?.translations) {
-        setFaqDraft((prev) => ({
-          ...prev,
-          translations: {
-            ...(prev?.translations || {}),
-            ...data.translations,
-          },
-        }))
-        setNotice('✨ Суроо жана жооп 4 тилге (KY, TR, EN, RU) ийгиликтүү которулду! Төмөндөн текшерип, зарыл болсо түзөтүп, сактасаңыз болот.')
-        setTimeout(() => setNotice(''), 5000)
-      }
+      setFaqDraft((prev) => ({
+        ...prev,
+        translations: newTranslations,
+      }))
+      setNotice('✨ Суроо жана жооп 4 тилге (KY, TR, EN, RU) ийгиликтүү которулду!')
+      setTimeout(() => setNotice(''), 4000)
+      return newTranslations
     } catch (err) {
-      setError(err.message || 'Которуу катасы.')
+      setError(err.message || 'Которуу катасы кетти.')
+      return null
     } finally {
       setTranslatingFaq(false)
     }
@@ -764,30 +798,68 @@ export default function AdminSettingsPage() {
   }
 
   async function saveFaq() {
-    if (!faqDraft?.question?.trim() || !faqDraft?.answer?.trim()) {
-      setError('FAQ sorusu ve cevabı zorunludur.')
+    const q = (faqDraft?.question || '').trim()
+    const a = (faqDraft?.answer || '').trim()
+    if (!q || !a) {
+      setError('FAQ суроосу жана жообу талап кылынат (Soru ve cevap zorunludur).')
       return
     }
 
-    const body = {
-      question: faqDraft.question.trim(),
-      answer: faqDraft.answer.trim(),
-      section: faqDraft.section || 'general',
-      target_sections: faqDraft.target_sections || ['home'],
-      translations: Object.fromEntries(
-        Object.entries(faqDraft.translations || {}).map(([lang, value]) => [
-          lang,
-          {
-            question: value?.question?.trim() || (lang === 'ky' ? faqDraft.question.trim() : null),
-            answer: value?.answer?.trim() || (lang === 'ky' ? faqDraft.answer.trim() : null),
-          },
-        ])
-      ),
-      is_active: faqDraft.is_active !== false,
-      sort_order: faqDraft.sort_order ?? faqItems.length,
-    }
+    setSaving(true)
+    setError('')
 
     try {
+      const srcLang = detectFaqSourceLang(q, a)
+
+      // Determine if existing translations are already complete and match current q and a
+      let translationsToSave = faqDraft.translations || {}
+      const hasAllLangs = ['ky', 'tr', 'en', 'ru'].every((l) => {
+        const entry = translationsToSave[l]
+        return Boolean(entry?.question?.trim() && entry?.answer?.trim())
+      })
+      const matchesSource = (translationsToSave[srcLang]?.question?.trim() === q &&
+                             translationsToSave[srcLang]?.answer?.trim() === a)
+
+      // If translations are missing or out of sync with current text, auto-translate now
+      if (!hasAllLangs || !matchesSource) {
+        setTranslatingFaq(true)
+        const batchRes = await autoTranslateBatch([q, a], srcLang, API_URL)
+        setTranslatingFaq(false)
+
+        if (!batchRes || !batchRes[q] || !batchRes[a]) {
+          throw new Error('Котормо серверинен толук жооп келген жок. Толук эмес маалыматты сактабоо үчүн токтотулду.')
+        }
+
+        const newTranslations = {}
+        for (const l of ['ky', 'tr', 'en', 'ru']) {
+          const transQ = (batchRes[q]?.[l] || (l === srcLang ? q : '')).trim()
+          const transA = (batchRes[a]?.[l] || (l === srcLang ? a : '')).trim()
+          if (!transQ || !transA) {
+            throw new Error(`FAQ ${l.toUpperCase()} тилине толук которулбай калды. Толук эмес маалыматты сактабоо үчүн токтотулду.`)
+          }
+          newTranslations[l] = { question: transQ, answer: transA }
+        }
+        translationsToSave = newTranslations
+      }
+
+      // Final strict verification: verify all 4 languages exist with non-empty content
+      for (const l of ['ky', 'tr', 'en', 'ru']) {
+        const entry = translationsToSave[l]
+        if (!entry || !entry.question?.trim() || !entry.answer?.trim()) {
+          throw new Error(`Котормо катасы: ${l.toUpperCase()} тилиндеги маалымат толук эмес. Сактоо токтотулду.`)
+        }
+      }
+
+      const body = {
+        question: q,
+        answer: a,
+        section: faqDraft.section || 'general',
+        target_sections: faqDraft.target_sections || ['home'],
+        translations: translationsToSave,
+        is_active: faqDraft.is_active !== false,
+        sort_order: faqDraft.sort_order ?? faqItems.length,
+      }
+
       const method = faqDraft.id ? 'PUT' : 'POST'
       const url = faqDraft.id ? `${API_URL}/faqs/${faqDraft.id}` : `${API_URL}/faqs/`
       const response = await fetch(url, {
@@ -797,22 +869,25 @@ export default function AdminSettingsPage() {
         body: JSON.stringify(body),
       })
 
-      if (response.status === 401) {
-        navigate('/admin/login', { replace: true })
-        return
+      if (response.status === 401 || response.status === 403) {
+        throw new Error('Сессия бүтүп калды (401/403). Кайра кириңиз.')
       }
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}))
-        throw new Error(data.detail || 'FAQ kaydı kaydedilemedi.')
+        throw new Error(data.detail || 'FAQ сакталган жок.')
       }
 
-      setNotice(faqDraft.id ? 'FAQ kaydı güncellendi.' : 'FAQ kaydı eklendi.')
+      setNotice(faqDraft.id ? '✓ FAQ ийгиликтүү жаңыланды (4 тилде сакталды).' : '✓ Жаңы FAQ ийгиликтүү кошулду (4 тилде сакталды).')
       setError('')
-      setFaqDraft(null)
+      setFaqDraft(makeEmptyFaqDraft())
       await fetchFaqs()
+      setTimeout(() => setNotice(''), 4000)
     } catch (err) {
-      setError(err.message || 'FAQ kaydı işlenemedi.')
+      setError(err.message || 'FAQ сактоодо ката кетти.')
+    } finally {
+      setSaving(false)
+      setTranslatingFaq(false)
     }
   }
 
@@ -3121,176 +3196,140 @@ export default function AdminSettingsPage() {
 
             {/* FAQ Draft Form */}
             <div className="space-y-4 pt-4 border-t border-gray-100">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-gray-500">
-                {faqDraft?.id ? 'FAQ Kaydını Düzenle' : 'Yeni FAQ Ekle'}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-gray-500">
+                  {faqDraft?.id ? 'FAQ Kaydını Düzenle' : 'Yeni FAQ Ekle'}
+                </div>
+                {faqDraft?.id && (
+                  <button
+                    type="button"
+                    onClick={() => setFaqDraft(makeEmptyFaqDraft())}
+                    className="text-[11px] font-bold text-gray-500 hover:text-gray-800 underline cursor-pointer"
+                  >
+                    + Жаңы кошууга өтүү (Yeni Soru Ekle)
+                  </button>
+                )}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block space-y-1">
-                  <span className="text-xs font-bold text-gray-700">Soru (Varsayılan / Kırgızca) *</span>
-                  <input
-                    value={faqDraft?.question || ''}
-                    onChange={(e) => setFaqDraft((prev) => ({ ...prev, question: e.target.value }))}
-                    placeholder="Мисалы: Турга эмне алып келүү керек?"
-                    className={inputClass}
-                  />
-                </label>
-
-                <label className="block space-y-1">
-                  <span className="text-xs font-bold text-gray-700">Bölüm (Section)</span>
-                  <input
-                    value={faqDraft?.section || 'general'}
-                    onChange={(e) => setFaqDraft((prev) => ({ ...prev, section: e.target.value }))}
-                    placeholder="general / tour_detail"
-                    className={inputClass}
-                  />
-                </label>
-              </div>
-
+              {/* Exactly ONE Question Input */}
               <label className="block space-y-1">
-                <span className="text-xs font-bold text-gray-700">Cevap (Varsayılan / Kırgızca) *</span>
+                <span className="text-xs font-bold text-gray-700">
+                  Soru (Суроо / Question) *
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={faqDraft?.question || ''}
+                  onChange={(e) => setFaqDraft((prev) => ({ ...prev, question: e.target.value }))}
+                  placeholder="Мисалы: Турга эмне алып келүү керек? же Tura nasıl katılabilirim?"
+                  className={inputClass}
+                />
+              </label>
+
+              {/* Exactly ONE Answer Input */}
+              <label className="block space-y-1">
+                <span className="text-xs font-bold text-gray-700">
+                  Cevap (Жооп / Answer) *
+                </span>
                 <textarea
-                  rows={3}
+                  rows={4}
+                  required
                   value={faqDraft?.answer || ''}
                   onChange={(e) => setFaqDraft((prev) => ({ ...prev, answer: e.target.value }))}
-                  placeholder="Толук жооп жазыңыз..."
+                  placeholder="Толук жоопту жазыңыз. Сактаганда автоматтык түрдө 4 тилге (KG, TR, EN, RU) которулат..."
                   className={textareaClass}
                 />
               </label>
 
-              <div className="flex items-center gap-3">
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={faqDraft?.is_active ?? true}
-                    onChange={(e) => setFaqDraft((prev) => ({ ...prev, is_active: e.target.checked }))}
-                    className="rounded border-gray-300"
-                  />
-                  Aktif (Sitede göster)
-                </label>
-              </div>
-
-              <div className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-700">Gösterileceği alanlar</div>
-                <div className="flex flex-wrap gap-2">
-                  {['home', 'tour_detail', 'general'].map((section) => (
-                    <label key={section} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-2.5 py-1.5 text-[10px] font-bold text-gray-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={(faqDraft?.target_sections || []).includes(section)}
-                        onChange={(e) => {
-                          const checked = e.target.checked
-                          setFaqDraft((prev) => {
-                            const next = prev?.target_sections || []
-                            return {
-                              ...prev,
-                              target_sections: checked ? [...new Set([...next, section])] : next.filter((item) => item !== section),
-                            }
-                          })
-                        }}
-                      />
-                      {section === 'home' ? 'Home (Башкы бет)' : section === 'tour_detail' ? 'Tour Detail (Тур барагы)' : section}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
+              {/* 4-Language Status & Auto-translate info */}
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2">
+                  <Sparkles size={16} className="text-emerald-600 flex-shrink-0" />
                   <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
-                      <Globe size={14} className="text-gray-500" />
-                      4 Тилдеги котормолор (KY, TR, EN, RU)
+                    <div className="text-xs font-bold text-emerald-950">
+                      Автоматтык 4-тилдик котормо
                     </div>
-                    <p className="text-[11px] text-gray-400 mt-0.5">
-                      Кыргызча суроо-жоопту жазгандан кийин авто-которуу баскычын басып, текшерип чыгыңыз
-                    </p>
+                    <div className="text-[11px] text-emerald-800 mt-0.5">
+                      Суроо жана жооп сакталганда автоматтык түрдө 4 тилге (🇰🇬 KG, 🇹🇷 TR, 🇬🇧 EN, 🇷🇺 RU) которулат.
+                    </div>
                   </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAutoTranslateFaq}
+                  disabled={translatingFaq || !faqDraft?.question?.trim() || !faqDraft?.answer?.trim()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-50 cursor-pointer shadow-sm"
+                >
+                  {translatingFaq ? (
+                    <>
+                      <Loader2 size={13} className="animate-spin" />
+                      <span>Которулууда...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={13} />
+                      <span>✨ 4 тилге алдын ала которуу</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
-                  <button
-                    type="button"
-                    onClick={handleAutoTranslateFaq}
-                    disabled={translatingFaq || !faqDraft?.question?.trim() || !faqDraft?.answer?.trim()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 border border-amber-500/30 transition-all disabled:opacity-50 cursor-pointer"
-                    title="Кыргызча суроо жана жоопту 4 тилге автоматтык түрдө которот"
-                  >
-                    {translatingFaq ? (
-                      <>
-                        <Loader2 size={13} className="animate-spin" />
-                        <span>Которулууда...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={13} />
-                        <span>✨ 4 Тилге Авто-Которуу (Кыргызчадан)</span>
-                      </>
-                    )}
-                  </button>
+              {/* Section, Target Sections, Active Checkbox */}
+              <div className="grid gap-4 sm:grid-cols-2 pt-1">
+                <div className="space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-gray-700">Gösterileceği alanlar</div>
+                  <div className="flex flex-wrap gap-2">
+                    {['home', 'tour_detail', 'general'].map((section) => (
+                      <label key={section} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-2.5 py-1.5 text-[10px] font-bold text-gray-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={(faqDraft?.target_sections || []).includes(section)}
+                          onChange={(e) => {
+                            const checked = e.target.checked
+                            setFaqDraft((prev) => {
+                              const next = prev?.target_sections || []
+                              return {
+                                ...prev,
+                                target_sections: checked ? [...new Set([...next, section])] : next.filter((item) => item !== section),
+                              }
+                            })
+                          }}
+                        />
+                        {section === 'home' ? 'Home (Башкы бет)' : section === 'tour_detail' ? 'Tour Detail (Тур барагы)' : section}
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="grid gap-3 md:grid-cols-2">
-                  {[
-                    { code: 'ky', label: 'Кыргызча', flag: '🇰🇬' },
-                    { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
-                    { code: 'en', label: 'English', flag: '🇬🇧' },
-                    { code: 'ru', label: 'Русский', flag: '🇷🇺' },
-                  ].map((langObj) => {
-                    const lang = langObj.code
-                    return (
-                      <div key={lang} className="rounded-xl border border-gray-200 bg-white p-3 space-y-2">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-gray-700">
-                          <span className="flex items-center gap-1.5">
-                            <span>{langObj.flag}</span>
-                            <span>{langObj.label}</span>
-                          </span>
-                          <span className="uppercase text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">{lang}</span>
-                        </div>
-                        <div className="space-y-2">
-                          <input
-                            value={faqDraft?.translations?.[lang]?.question || ''}
-                            onChange={(e) => setFaqDraft((prev) => ({
-                              ...prev,
-                              translations: {
-                                ...(prev?.translations || {}),
-                                [lang]: {
-                                  ...(prev?.translations?.[lang] || {}),
-                                  question: e.target.value,
-                                },
-                              },
-                            }))}
-                            placeholder={`Суроо (${langObj.label})`}
-                            className={inputClass}
-                          />
-                          <textarea
-                            rows={3}
-                            value={faqDraft?.translations?.[lang]?.answer || ''}
-                            onChange={(e) => setFaqDraft((prev) => ({
-                              ...prev,
-                              translations: {
-                                ...(prev?.translations || {}),
-                                [lang]: {
-                                  ...(prev?.translations?.[lang] || {}),
-                                  answer: e.target.value,
-                                },
-                              },
-                            }))}
-                            placeholder={`Жооп (${langObj.label})`}
-                            className={textareaClass}
-                          />
-                        </div>
-                      </div>
-                    )
-                  })}
+                <div className="flex items-center justify-start sm:justify-end gap-3 pt-2 sm:pt-0">
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={faqDraft?.is_active ?? true}
+                      onChange={(e) => setFaqDraft((prev) => ({ ...prev, is_active: e.target.checked }))}
+                      className="rounded border-gray-300 w-4 h-4 text-emerald-600"
+                    />
+                    <span>{faqDraft?.is_active ?? true ? '🟢 Aktif (Sitede көрсөтүлөт)' : '🟡 Pasif (Жашыруун)'}</span>
+                  </label>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-200">
+              {/* Save Button */}
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={saveFaq}
-                  className="inline-flex items-center gap-2 rounded-xl bg-black hover:bg-gray-800 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition cursor-pointer"
+                  disabled={saving || translatingFaq}
+                  className="inline-flex items-center gap-2 rounded-xl bg-black hover:bg-gray-800 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition cursor-pointer disabled:opacity-50"
                 >
-                  <Save size={14} /> {faqDraft?.id ? 'Kaydı Güncelle (Сактоо)' : 'Kaydet (Сактоо)'}
+                  <Save size={14} />
+                  <span>
+                    {saving || translatingFaq
+                      ? 'Сакталууда...'
+                      : faqDraft?.id
+                        ? 'Kaydı Güncelle (4 тилде сактоо)'
+                        : 'Kaydet (4 тилде сактоо)'}
+                  </span>
                 </button>
               </div>
             </div>
