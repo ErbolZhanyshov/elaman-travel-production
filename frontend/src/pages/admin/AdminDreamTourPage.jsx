@@ -680,12 +680,17 @@ export default function AdminDreamTourPage() {
         },
       }
 
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 35000)
+
       const response = await fetch(`${API_URL}/settings/admin/dream-tour/auto-translate`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify(payload),
       })
+      clearTimeout(timeoutId)
 
       if (response.status === 401) {
         navigate('/admin/login', { replace: true })
@@ -724,9 +729,57 @@ export default function AdminDreamTourPage() {
           : '✨ Конструктордун бардык кадамдары жана маалыматтары 4 тилге (Кыргызча, Түркчө, Англисче, Орусча) ийгиликтүү которулду жана сакталды!'
       )
     } catch (err) {
-      setBuilderError(err.message || 'Авто-которууда ката чыкты.')
+      if (err.name === 'AbortError') {
+        setBuilderError('Которуу убактысы ашып кетти (таймаут). Кайра басып көрүңүз.')
+      } else {
+        setBuilderError(err.message || 'Авто-которууда ката чыкты.')
+      }
     } finally {
       setBuilderTranslating(false)
+    }
+  }
+
+  // Reset all builder translations and steps to pristine factory defaults
+  async function handleResetDefaults() {
+    const confirmMsg =
+      adminLang === 'ru'
+        ? 'Внимание! Это восстановит заводские оригинальные тексты и профессиональный перевод на все 4 языка (KG, RU, EN, TR). Продолжить?'
+        : 'Көңүл буруңуз! Бул баракчанын бардык 4 тилдеги (Кыргызча, Орусча, Түркчө, Англисче) түпнуска заводдук котормолорун калыбына келтирет. Улантасызбы?'
+    if (!window.confirm(confirmMsg)) return
+
+    setBuilderLoading(true)
+    setBuilderError('')
+    setBuilderNotice('')
+
+    try {
+      const response = await fetch(`${API_URL}/settings/admin/dream-tour/reset-defaults`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+
+      if (response.status === 401) {
+        navigate('/admin/login', { replace: true })
+        return
+      }
+
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.detail || 'Калыбына келтирилбей калды.')
+
+      if (data.config) {
+        setBuilderConfig(data.config)
+      } else {
+        await loadBuilderConfig()
+      }
+
+      setBuilderNotice(
+        adminLang === 'ru'
+          ? '✓ Заводские тексты и переводы на все 4 языка (KG, RU, EN, TR) успешно восстановлены!'
+          : '✓ Баштапкы 4 тилдеги түпнуска котормолор толук калыбына келтирилди!'
+      )
+    } catch (err) {
+      setBuilderError(err.message || 'Калыбына келтирүүдө ката чыкты.')
+    } finally {
+      setBuilderLoading(false)
     }
   }
 
@@ -1230,18 +1283,29 @@ export default function AdminDreamTourPage() {
                       ))}
                     </div>
 
-                    {/* Prominent Auto-Translate Button in Header */}
-                    <button
-                      type="button"
-                      onClick={handleAutoTranslateAll}
-                      disabled={builderTranslating || builderLoading}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:from-amber-600 hover:to-amber-700 disabled:opacity-60 transition cursor-pointer"
-                    >
-                      <Sparkles size={14} className={builderTranslating ? 'animate-spin' : ''} />
-                      {builderTranslating
-                        ? (adminLang === 'ru' ? 'Которулууда...' : 'Которулууда...')
-                        : '✨ 4 Тилге Авто-Которуу'}
-                    </button>
+                    {/* Action Buttons in Language Header */}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleResetDefaults}
+                        disabled={builderTranslating || builderLoading}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-gray-900 disabled:opacity-60 transition cursor-pointer"
+                        title={adminLang === 'ru' ? 'Восстановить заводские 4 языка' : 'Баштапкы 4 тилди калыбына келтирүү'}
+                      >
+                        <RefreshCw size={13} className={builderLoading ? 'animate-spin text-gray-500' : 'text-gray-500'} />
+                        <span>{adminLang === 'ru' ? 'Сброс на 4 языка' : 'Баштапкы 4 тил'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleAutoTranslateAll}
+                        disabled={builderTranslating || builderLoading}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:from-amber-600 hover:to-amber-700 disabled:opacity-60 transition cursor-pointer"
+                      >
+                        <Sparkles size={14} className={builderTranslating ? 'animate-spin' : ''} />
+                        {builderTranslating ? 'Которулууда...' : '✨ 4 Тилге Авто-Которуу'}
+                      </button>
+                    </div>
                   </div>
                 </div>
 

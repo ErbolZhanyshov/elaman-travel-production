@@ -2,6 +2,7 @@ import json
 import logging
 import re
 from typing import Any, Optional
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 logger = logging.getLogger(__name__)
 from pydantic import BaseModel
@@ -1868,6 +1869,7 @@ def get_public_dream_tour(
     """
     Public endpoint: Returns localized settings for the Dream Tour builder page
     (dream-tour.html) with steps, options, hero, navigation, and why-us section.
+    Includes smart fallback to prevent untranslated Kyrgyz text from leaking into RU/EN/TR.
     """
     current_lang = (lang or "en").strip().lower()
     if current_lang not in ["ky", "tr", "en", "ru"]:
@@ -1887,11 +1889,34 @@ def get_public_dream_tour(
     translations = cfg.get("translations") or {}
     trans = translations.get(current_lang) or translations.get("en") or translations.get("ky") or {}
 
+    def_tgt = DEFAULT_DREAM_TOUR_CONFIG.get("translations", {}).get(current_lang, {})
+    def_ky = DEFAULT_DREAM_TOUR_CONFIG.get("translations", {}).get("ky", {})
+
+    def _sanitize(val: Optional[str], default_val: str, ky_val: Optional[str] = None) -> str:
+        if not val or not isinstance(val, str) or not val.strip():
+            return default_val
+        val_clean = val.strip()
+        if current_lang != "ky":
+            # If text matches kyrgyz default, or contains distinct kyrgyz letters for RU/EN
+            if ky_val and val_clean == ky_val.strip():
+                return default_val
+            if current_lang in ("ru", "en") and any(ch in val_clean for ch in ["ң", "ү", "ө", "Ң", "Ү", "Ө"]):
+                return default_val
+        return val_clean
+
     t_hero = trans.get("hero") or cfg.get("hero") or {}
+    hero_badge = _sanitize(t_hero.get("badge"), def_tgt.get("hero", {}).get("badge", ""), def_ky.get("hero", {}).get("badge"))
+    hero_title = _sanitize(t_hero.get("title"), def_tgt.get("hero", {}).get("title", ""), def_ky.get("hero", {}).get("title"))
+    hero_sub = _sanitize(t_hero.get("subtitle"), def_tgt.get("hero", {}).get("subtitle", ""), def_ky.get("hero", {}).get("subtitle"))
+
     t_nav = trans.get("nav") or cfg.get("nav") or {}
+    nav_prev = _sanitize(t_nav.get("prev_text"), def_tgt.get("nav", {}).get("prev_text", "Previous"), def_ky.get("nav", {}).get("prev_text"))
+    nav_next = _sanitize(t_nav.get("next_text"), def_tgt.get("nav", {}).get("next_text", "Next Step"), def_ky.get("nav", {}).get("next_text"))
+    nav_step = _sanitize(t_nav.get("step_label"), def_tgt.get("nav", {}).get("step_label", "Step"), def_ky.get("nav", {}).get("step_label"))
+    nav_of = _sanitize(t_nav.get("of_label"), def_tgt.get("nav", {}).get("of_label", "of"), def_ky.get("nav", {}).get("of_label"))
+    nav_comp = _sanitize(t_nav.get("completed_label"), def_tgt.get("nav", {}).get("completed_label", "Completed"), def_ky.get("nav", {}).get("completed_label"))
+
     t_steps = trans.get("steps") or {}
-    t_why_us = trans.get("why_us") or cfg.get("why_us") or {}
-    t_why_cards = t_why_us.get("cards") or {}
 
     # Localize steps
     raw_steps = cfg.get("steps") or []
@@ -1900,67 +1925,89 @@ def get_public_dream_tour(
         s_num = str(s.get("step_num"))
         s_trans = t_steps.get(s_num) or {}
         s_opt_trans = s_trans.get("options") or {}
+        def_s_tgt = def_tgt.get("steps", {}).get(s_num, {})
+        def_s_ky = def_ky.get("steps", {}).get(s_num, {})
 
-        # Localize options inside step
         localized_options = []
         for opt in s.get("options") or []:
             if not opt.get("is_active", True):
                 continue
             oid = str(opt.get("id"))
             ot = s_opt_trans.get(oid) or {}
+            def_opt_tgt = def_s_tgt.get("options", {}).get(oid, {})
+            def_opt_ky = def_s_ky.get("options", {}).get(oid, {})
+
+            opt_title = _sanitize(ot.get("title") or opt.get("title"), def_opt_tgt.get("title", opt.get("title") or ""), def_opt_ky.get("title"))
+            opt_sub = _sanitize(ot.get("subtitle") or opt.get("subtitle"), def_opt_tgt.get("subtitle", opt.get("subtitle") or ""), def_opt_ky.get("subtitle"))
+
             localized_options.append({
                 "id": oid,
                 "icon": opt.get("icon") or "",
-                "title": ot.get("title") or opt.get("title") or "",
-                "subtitle": ot.get("subtitle") or opt.get("subtitle") or "",
+                "title": opt_title,
+                "subtitle": opt_sub,
                 "value": opt.get("value") or opt.get("title") or "",
                 "sort_order": int(opt.get("sort_order") or 0),
                 "is_active": True,
             })
         localized_options.sort(key=lambda x: x["sort_order"])
 
-        localized_steps.append({
+        step_tag = _sanitize(s_trans.get("tag") or s.get("tag"), def_s_tgt.get("tag", s.get("tag") or ""), def_s_ky.get("tag"))
+        step_title = _sanitize(s_trans.get("title") or s.get("title"), def_s_tgt.get("title", s.get("title") or ""), def_s_ky.get("title"))
+
+        step_dict = {
             "step_num": int(s.get("step_num")),
-            "tag": s_trans.get("tag") or s.get("tag") or "",
-            "title": s_trans.get("title") or s.get("title") or "",
+            "tag": step_tag,
+            "title": step_title,
             "is_multi": bool(s.get("is_multi", False)),
             "grid_class": s.get("grid_class") or "",
             "options": localized_options,
-            # Step 8 extra fields
-            "summary_title": s_trans.get("summary_title") or s.get("summary_title"),
-            "name_label": s_trans.get("name_label") or s.get("name_label"),
-            "name_placeholder": s_trans.get("name_placeholder") or s.get("name_placeholder"),
-            "phone_label": s_trans.get("phone_label") or s.get("phone_label"),
-            "phone_placeholder": s_trans.get("phone_placeholder") or s.get("phone_placeholder"),
-            "email_label": s_trans.get("email_label") or s.get("email_label"),
-            "email_placeholder": s_trans.get("email_placeholder") or s.get("email_placeholder"),
-            "country_label": s_trans.get("country_label") or s.get("country_label"),
-            "country_placeholder": s_trans.get("country_placeholder") or s.get("country_placeholder"),
-            "notes_label": s_trans.get("notes_label") or s.get("notes_label"),
-            "notes_placeholder": s_trans.get("notes_placeholder") or s.get("notes_placeholder"),
-            "whatsapp_btn_text": s_trans.get("whatsapp_btn_text") or s.get("whatsapp_btn_text"),
-            "email_btn_text": s_trans.get("email_btn_text") or s.get("email_btn_text"),
-            "success_icon": s.get("success_icon") or "🎉",
-            "success_title": s_trans.get("success_title") or s.get("success_title"),
-            "success_desc": s_trans.get("success_desc") or s.get("success_desc"),
-        })
+        }
+
+        # Step 8 extra fields
+        for k in [
+            "summary_title", "name_label", "name_placeholder", "phone_label",
+            "phone_placeholder", "email_label", "email_placeholder", "country_label",
+            "country_placeholder", "notes_label", "notes_placeholder",
+            "whatsapp_btn_text", "email_btn_text", "success_title", "success_desc"
+        ]:
+            if k in s or k in s_trans or k in def_s_tgt:
+                v = s_trans.get(k) or s.get(k)
+                step_dict[k] = _sanitize(v, def_s_tgt.get(k, v or ""), def_s_ky.get(k))
+
+        step_dict["success_icon"] = s.get("success_icon") or "🎉"
+        localized_steps.append(step_dict)
 
     localized_steps.sort(key=lambda x: x["step_num"])
 
     # Localize why-us cards
     raw_why = cfg.get("why_us") or {}
     raw_why_cards = raw_why.get("cards") or []
+    t_why_us = trans.get("why_us") or cfg.get("why_us") or {}
+    t_why_cards = t_why_us.get("cards") or {}
+    def_why_tgt = def_tgt.get("why_us", {})
+    def_why_ky = def_ky.get("why_us", {})
+
+    why_badge = _sanitize(t_why_us.get("badge") or raw_why.get("badge"), def_why_tgt.get("badge", ""), def_why_ky.get("badge"))
+    why_title = _sanitize(t_why_us.get("title") or raw_why.get("title"), def_why_tgt.get("title", ""), def_why_ky.get("title"))
+    why_sub = _sanitize(t_why_us.get("subtitle") or raw_why.get("subtitle"), def_why_tgt.get("subtitle", ""), def_why_ky.get("subtitle"))
+
     localized_why_cards = []
     for c in raw_why_cards:
         if not c.get("is_active", True):
             continue
         cid = str(c.get("id"))
         ct = t_why_cards.get(cid) or {}
+        def_card_tgt = def_why_tgt.get("cards", {}).get(cid, {})
+        def_card_ky = def_why_ky.get("cards", {}).get(cid, {})
+
+        c_title = _sanitize(ct.get("title") or c.get("title"), def_card_tgt.get("title", c.get("title") or ""), def_card_ky.get("title"))
+        c_desc = _sanitize(ct.get("desc") or c.get("desc"), def_card_tgt.get("desc", c.get("desc") or ""), def_card_ky.get("desc"))
+
         localized_why_cards.append({
             "id": cid,
             "icon": c.get("icon") or "✨",
-            "title": ct.get("title") or c.get("title") or "",
-            "desc": ct.get("desc") or c.get("desc") or "",
+            "title": c_title,
+            "desc": c_desc,
             "sort_order": int(c.get("sort_order") or 0),
             "is_active": True,
         })
@@ -1969,22 +2016,22 @@ def get_public_dream_tour(
     return {
         "lang": current_lang,
         "hero": {
-            "badge": t_hero.get("badge") or "",
-            "title": t_hero.get("title") or "",
-            "subtitle": t_hero.get("subtitle") or "",
+            "badge": hero_badge,
+            "title": hero_title,
+            "subtitle": hero_sub,
         },
         "nav": {
-            "prev_text": t_nav.get("prev_text") or "Previous",
-            "next_text": t_nav.get("next_text") or "Next Step",
-            "step_label": t_nav.get("step_label") or "Step",
-            "of_label": t_nav.get("of_label") or "of",
-            "completed_label": t_nav.get("completed_label") or "Completed",
+            "prev_text": nav_prev,
+            "next_text": nav_next,
+            "step_label": nav_step,
+            "of_label": nav_of,
+            "completed_label": nav_comp,
         },
         "steps": localized_steps,
         "why_us": {
-            "badge": t_why_us.get("badge") or "",
-            "title": t_why_us.get("title") or "",
-            "subtitle": t_why_us.get("subtitle") or "",
+            "badge": why_badge,
+            "title": why_title,
+            "subtitle": why_sub,
             "cards": localized_why_cards,
         },
     }
@@ -2063,6 +2110,29 @@ def save_admin_dream_tour(
     return {"message": "Ийгиликтүү сакталды", "config": cfg}
 
 
+@router.post("/admin/dream-tour/reset-defaults")
+def reset_admin_dream_tour_defaults(
+    db: Session = Depends(get_db),
+    admin: str = Depends(require_admin),
+):
+    """
+    Admin endpoint: Resets the dream tour configuration back to pristine 4-language defaults (KY, RU, EN, TR).
+    """
+    cfg = json.loads(json.dumps(DEFAULT_DREAM_TOUR_CONFIG))
+    serialized = json.dumps(cfg, ensure_ascii=False)
+    existing = db.scalar(select(SiteSetting).where(SiteSetting.key == DREAM_TOUR_SETTING_KEY))
+    if existing:
+        existing.value = serialized
+    else:
+        db.add(SiteSetting(
+            key=DREAM_TOUR_SETTING_KEY,
+            value=serialized,
+            description="Кыялдагы тур конструктору жана баракчасы (Dream Tour config)",
+        ))
+    db.commit()
+    return {"message": "Баштапкы 4 тилдеги жөндөөлөр калыбына келтирилди", "config": cfg}
+
+
 @router.post("/admin/dream-tour/auto-translate")
 def auto_translate_dream_tour(
     body: DreamTourAutoTranslateRequest,
@@ -2071,22 +2141,178 @@ def auto_translate_dream_tour(
     """
     Translates all text elements of Dream Tour from source_lang (default 'ky')
     into the other 3 languages (TR, EN, RU).
+    Uses curated human translations from DEFAULT_DREAM_TOUR_CONFIG as primary source,
+    and fast concurrent translation with ThreadPoolExecutor for any customized texts.
     """
     src = (body.source_lang or "ky").lower()
+    if src not in ["ky", "tr", "en", "ru"]:
+        src = "ky"
     all_target_langs = [l for l in ["ky", "tr", "en", "ru"] if l != src]
 
-    def _t(text: Optional[str], target: str) -> str:
+    defaults_by_lang = DEFAULT_DREAM_TOUR_CONFIG.get("translations", {})
+
+    # Build known translation mappings for each target language from curated defaults
+    known_maps: dict[str, dict[str, str]] = {tl: {} for tl in all_target_langs}
+
+    def _register_pair(s_val: Any, t_val: Any, tl: str):
+        if s_val and t_val and isinstance(s_val, str) and isinstance(t_val, str):
+            s_clean = s_val.strip()
+            t_clean = t_val.strip()
+            if s_clean and t_clean:
+                known_maps[tl][s_clean] = t_clean
+
+    for tl in all_target_langs:
+        src_defs = defaults_by_lang.get(src, {})
+        tgt_defs = defaults_by_lang.get(tl, {})
+
+        # 1. Hero
+        for k in ["badge", "title", "subtitle"]:
+            _register_pair(src_defs.get("hero", {}).get(k), tgt_defs.get("hero", {}).get(k), tl)
+
+        # 2. Nav
+        for k in ["prev_text", "next_text", "step_label", "of_label", "completed_label"]:
+            _register_pair(src_defs.get("nav", {}).get(k), tgt_defs.get("nav", {}).get(k), tl)
+
+        # 3. Steps
+        for s_num, s_data in src_defs.get("steps", {}).items():
+            t_s_data = tgt_defs.get("steps", {}).get(s_num, {})
+            _register_pair(s_data.get("tag"), t_s_data.get("tag"), tl)
+            _register_pair(s_data.get("title"), t_s_data.get("title"), tl)
+            for opt_id, opt_data in s_data.get("options", {}).items():
+                t_opt = t_s_data.get("options", {}).get(opt_id, {})
+                _register_pair(opt_data.get("title"), t_opt.get("title"), tl)
+                _register_pair(opt_data.get("subtitle"), t_opt.get("subtitle"), tl)
+            for k in [
+                "summary_title", "name_label", "name_placeholder", "phone_label",
+                "phone_placeholder", "email_label", "email_placeholder", "country_label",
+                "country_placeholder", "notes_label", "notes_placeholder",
+                "whatsapp_btn_text", "email_btn_text", "success_title", "success_desc"
+            ]:
+                _register_pair(s_data.get(k), t_s_data.get(k), tl)
+
+        # 4. Why Us
+        for k in ["badge", "title", "subtitle"]:
+            _register_pair(src_defs.get("why_us", {}).get(k), tgt_defs.get("why_us", {}).get(k), tl)
+        src_cards = src_defs.get("why_us", {}).get("cards", {})
+        tgt_cards = tgt_defs.get("why_us", {}).get("cards", {})
+        src_cards_dict = src_cards if isinstance(src_cards, dict) else {c.get("id"): c for c in src_cards if isinstance(c, dict)}
+        tgt_cards_dict = tgt_cards if isinstance(tgt_cards, dict) else {c.get("id"): c for c in tgt_cards if isinstance(c, dict)}
+        for cid, cdata in src_cards_dict.items():
+            t_cdata = tgt_cards_dict.get(cid, {})
+            if isinstance(cdata, dict) and isinstance(t_cdata, dict):
+                _register_pair(cdata.get("title"), t_cdata.get("title"), tl)
+                _register_pair(cdata.get("desc"), t_cdata.get("desc"), tl)
+
+    # Collect all strings that need translation
+    all_needed_strings: set[str] = set()
+
+    for k in ["badge", "title", "subtitle"]:
+        val = body.hero.get(k)
+        if val and isinstance(val, str) and val.strip():
+            all_needed_strings.add(val.strip())
+
+    for k in ["prev_text", "next_text", "step_label", "of_label", "completed_label"]:
+        val = body.nav.get(k)
+        if val and isinstance(val, str) and val.strip():
+            all_needed_strings.add(val.strip())
+
+    for s in body.steps or []:
+        for k in ["tag", "title"]:
+            val = s.get(k)
+            if val and isinstance(val, str) and val.strip():
+                all_needed_strings.add(val.strip())
+        for opt in s.get("options") or []:
+            for k in ["title", "subtitle"]:
+                val = opt.get(k)
+                if val and isinstance(val, str) and val.strip():
+                    all_needed_strings.add(val.strip())
+        for k in [
+            "summary_title", "name_label", "name_placeholder", "phone_label",
+            "phone_placeholder", "email_label", "email_placeholder", "country_label",
+            "country_placeholder", "notes_label", "notes_placeholder",
+            "whatsapp_btn_text", "email_btn_text", "success_title", "success_desc"
+        ]:
+            val = s.get(k)
+            if val and isinstance(val, str) and val.strip():
+                all_needed_strings.add(val.strip())
+
+    for k in ["badge", "title", "subtitle"]:
+        val = body.why_us.get(k)
+        if val and isinstance(val, str) and val.strip():
+            all_needed_strings.add(val.strip())
+
+    raw_cards = body.why_us.get("cards") or []
+    if isinstance(raw_cards, dict):
+        cards_list = [{"id": k, **v} if isinstance(v, dict) else {"id": k} for k, v in raw_cards.items()]
+    elif isinstance(raw_cards, list):
+        cards_list = [c for c in raw_cards if isinstance(c, dict)]
+    else:
+        cards_list = []
+    for c in cards_list:
+        for k in ["title", "desc"]:
+            val = c.get(k)
+            if val and isinstance(val, str) and val.strip():
+                all_needed_strings.add(val.strip())
+
+    # Find unique texts not covered by known mappings
+    translation_tasks: list[tuple[str, str]] = []
+    for text in all_needed_strings:
+        if text.startswith("@") or text.startswith("+") or "http" in text:
+            continue
+        for tl in all_target_langs:
+            if text not in known_maps[tl]:
+                translation_tasks.append((text, tl))
+
+    translation_results: dict[tuple[str, str], str] = {}
+
+    def _translate_worker(item: tuple[str, str]) -> tuple[tuple[str, str], str]:
+        t_text, t_target = item
+        try:
+            res = google_translate_single(t_text, target_lang=t_target, source_lang=src)
+            if not res:
+                res = offline_glossary_translate(t_text, target_lang=t_target, source_lang=src)
+            if res:
+                res = apply_glossary_fixes(res, t_target, t_text)
+            return (item, res or "")
+        except Exception:
+            return (item, "")
+
+    if translation_tasks:
+        max_w = min(12, max(2, len(translation_tasks)))
+        with ThreadPoolExecutor(max_workers=max_w) as executor:
+            future_to_task = {executor.submit(_translate_worker, task): task for task in translation_tasks}
+            for fut in as_completed(future_to_task):
+                try:
+                    task_key, translated_str = fut.result()
+                    if translated_str:
+                        translation_results[task_key] = translated_str
+                except Exception:
+                    pass
+
+    def _resolve(text: Optional[str], target: str, slot_fallback: Optional[str] = None) -> str:
         if not text or not isinstance(text, str):
-            return text or ""
+            return slot_fallback or text or ""
         clean = text.strip()
         if not clean or clean.startswith("@") or clean.startswith("+") or "http" in clean:
             return clean
-        translated = google_translate_single(clean, target_lang=target, source_lang=src)
-        if not translated:
-            translated = offline_glossary_translate(clean, target_lang=target, source_lang=src)
-        return apply_glossary_fixes(translated or clean, target, clean)
 
-    # Base dictionary for source language
+        if clean in known_maps[target]:
+            return known_maps[target][clean]
+
+        dyn = translation_results.get((clean, target))
+        if dyn and dyn.strip():
+            return dyn.strip()
+
+        if slot_fallback and slot_fallback.strip():
+            return slot_fallback.strip()
+
+        gloss = offline_glossary_translate(clean, target_lang=target, source_lang=src)
+        if gloss and gloss.strip():
+            return apply_glossary_fixes(gloss.strip(), target, clean)
+
+        return clean
+
+    # Source dictionary
     src_steps: dict[str, Any] = {}
     for s in body.steps or []:
         s_num = str(s.get("step_num"))
@@ -2113,8 +2339,9 @@ def auto_translate_dream_tour(
         src_steps[s_num] = step_dict
 
     src_why_cards: dict[str, Any] = {}
-    for c in body.why_us.get("cards") or []:
-        src_why_cards[str(c.get("id"))] = {
+    for c in cards_list:
+        cid = str(c.get("id"))
+        src_why_cards[cid] = {
             "title": c.get("title") or "",
             "desc": c.get("desc") or "",
         }
@@ -2133,38 +2360,52 @@ def auto_translate_dream_tour(
         }
     }
 
-    # Translate into each target language
+    # Generate translations for each target language
     for tl in all_target_langs:
+        tgt_defs = defaults_by_lang.get(tl, {})
+        tgt_hero = tgt_defs.get("hero", {})
+        tgt_nav = tgt_defs.get("nav", {})
+        tgt_steps_def = tgt_defs.get("steps", {})
+        tgt_why = tgt_defs.get("why_us", {})
+
         # Hero
         t_hero = {
-            "badge": _t(body.hero.get("badge"), tl),
-            "title": _t(body.hero.get("title"), tl),
-            "subtitle": _t(body.hero.get("subtitle"), tl),
+            "badge": _resolve(body.hero.get("badge"), tl, tgt_hero.get("badge")),
+            "title": _resolve(body.hero.get("title"), tl, tgt_hero.get("title")),
+            "subtitle": _resolve(body.hero.get("subtitle"), tl, tgt_hero.get("subtitle")),
         }
+
         # Nav
         t_nav = {
-            "prev_text": _t(body.nav.get("prev_text"), tl),
-            "next_text": _t(body.nav.get("next_text"), tl),
-            "step_label": _t(body.nav.get("step_label"), tl),
-            "of_label": _t(body.nav.get("of_label"), tl),
-            "completed_label": _t(body.nav.get("completed_label"), tl),
+            "prev_text": _resolve(body.nav.get("prev_text"), tl, tgt_nav.get("prev_text")),
+            "next_text": _resolve(body.nav.get("next_text"), tl, tgt_nav.get("next_text")),
+            "step_label": _resolve(body.nav.get("step_label"), tl, tgt_nav.get("step_label")),
+            "of_label": _resolve(body.nav.get("of_label"), tl, tgt_nav.get("of_label")),
+            "completed_label": _resolve(body.nav.get("completed_label"), tl, tgt_nav.get("completed_label")),
         }
+
         # Steps
         t_steps_dict: dict[str, Any] = {}
         for s in body.steps or []:
             s_num = str(s.get("step_num"))
+            tgt_s = tgt_steps_def.get(s_num, {})
+            tgt_opts_def = tgt_s.get("options", {})
+
             t_opts: dict[str, Any] = {}
             for opt in s.get("options") or []:
                 oid = str(opt.get("id"))
+                tgt_opt = tgt_opts_def.get(oid, {})
                 t_opts[oid] = {
-                    "title": _t(opt.get("title"), tl),
-                    "subtitle": _t(opt.get("subtitle"), tl),
+                    "title": _resolve(opt.get("title"), tl, tgt_opt.get("title")),
+                    "subtitle": _resolve(opt.get("subtitle"), tl, tgt_opt.get("subtitle")),
                 }
+
             s_data = {
-                "tag": _t(s.get("tag"), tl),
-                "title": _t(s.get("title"), tl),
+                "tag": _resolve(s.get("tag"), tl, tgt_s.get("tag")),
+                "title": _resolve(s.get("title"), tl, tgt_s.get("title")),
                 "options": t_opts,
             }
+
             if s.get("step_num") == 8 or "summary_title" in s:
                 for k in [
                     "summary_title", "name_label", "name_placeholder", "phone_label",
@@ -2173,22 +2414,26 @@ def auto_translate_dream_tour(
                     "whatsapp_btn_text", "email_btn_text", "success_title", "success_desc"
                 ]:
                     if k in s:
-                        s_data[k] = _t(s.get(k), tl)
+                        s_data[k] = _resolve(s.get(k), tl, tgt_s.get(k))
+
             t_steps_dict[s_num] = s_data
 
         # Why Us
         t_why_cards_dict: dict[str, Any] = {}
-        for c in body.why_us.get("cards") or []:
+        tgt_cards_def = tgt_why.get("cards", {})
+        tgt_cards_map = tgt_cards_def if isinstance(tgt_cards_def, dict) else {c.get("id"): c for c in tgt_cards_def if isinstance(c, dict)}
+        for c in cards_list:
             cid = str(c.get("id"))
+            tgt_card = tgt_cards_map.get(cid, {}) if isinstance(tgt_cards_map, dict) else {}
             t_why_cards_dict[cid] = {
-                "title": _t(c.get("title"), tl),
-                "desc": _t(c.get("desc"), tl),
+                "title": _resolve(c.get("title"), tl, tgt_card.get("title")),
+                "desc": _resolve(c.get("desc"), tl, tgt_card.get("desc")),
             }
 
         t_why_us_data = {
-            "badge": _t(body.why_us.get("badge"), tl),
-            "title": _t(body.why_us.get("title"), tl),
-            "subtitle": _t(body.why_us.get("subtitle"), tl),
+            "badge": _resolve(body.why_us.get("badge"), tl, tgt_why.get("badge")),
+            "title": _resolve(body.why_us.get("title"), tl, tgt_why.get("title")),
+            "subtitle": _resolve(body.why_us.get("subtitle"), tl, tgt_why.get("subtitle")),
             "cards": t_why_cards_dict,
         }
 
