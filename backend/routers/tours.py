@@ -9,7 +9,14 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models.booking import Booking
 from models.tour import Tour
-from models.tour_details import TourDetail, TourLocation
+from models.tour_details import (
+    TourDetail,
+    TourLocation,
+    TourDay,
+    TourInclusion,
+    TourExclusion,
+    TourExtraService,
+)
 from models.tour_departure import TourDeparture
 from schemas.tour import TourCreate, TourResponse, TourDiscountUpdate
 from security import require_admin, is_admin_session
@@ -383,9 +390,7 @@ def update_tour_discount(
     return enrich_tours(db, [tour])[0]
 
 
-# Yalnızca admin turu pasife alabilir.
-# Rezervasyonların foreign key bağlantısını bozmamak için
-# veritabanından fiziksel olarak silmiyoruz.
+# Yalnızca admin turu kalıcı катары өчүрө алат (fiziksel olarak silebilir).
 @router.delete("/{tour_id}")
 def delete_tour(
     tour_id: int,
@@ -400,7 +405,46 @@ def delete_tour(
             detail="Tour not found",
         )
 
-    tour.is_active = False
-    db.commit()
+    try:
+        # Delete related dependent records explicitly
+        db.query(TourDeparture).filter(TourDeparture.tour_id == tour_id).delete(synchronize_session=False)
+        db.query(TourDay).filter(TourDay.tour_id == tour_id).delete(synchronize_session=False)
+        db.query(TourLocation).filter(TourLocation.tour_id == tour_id).delete(synchronize_session=False)
+        db.query(TourInclusion).filter(TourInclusion.tour_id == tour_id).delete(synchronize_session=False)
+        db.query(TourExclusion).filter(TourExclusion.tour_id == tour_id).delete(synchronize_session=False)
+        db.query(TourExtraService).filter(TourExtraService.tour_id == tour_id).delete(synchronize_session=False)
+        db.query(TourDetail).filter(TourDetail.tour_id == tour_id).delete(synchronize_session=False)
+        db.query(Booking).filter(Booking.tour_id == tour_id).delete(synchronize_session=False)
 
-    return {"message": "Tour deactivated successfully"}
+        db.delete(tour)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Турду өчүрүүдө ката чыкты: {str(e)}",
+        )
+
+    return {"message": "Tour deleted successfully", "id": tour_id}
+
+
+# Yalnızca admin turun активдүүлүк абалын тез алмаштыра алат (активдүү / жигерсиз)
+@router.patch("/{tour_id}/toggle-status", response_model=TourResponse)
+def toggle_tour_status(
+    tour_id: int,
+    db: Session = Depends(get_db),
+    admin: str = Depends(require_admin),
+):
+    tour = db.get(Tour, tour_id)
+
+    if tour is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Tour not found",
+        )
+
+    tour.is_active = not tour.is_active
+    db.commit()
+    db.refresh(tour)
+
+    return enrich_tours(db, [tour])[0]

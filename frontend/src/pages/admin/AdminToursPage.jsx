@@ -21,6 +21,7 @@ import {
   Check,
   Sparkles,
   Globe,
+  Loader2,
 } from 'lucide-react'
 import { exportToursToExcel } from '../../utils/excelExport'
 import {
@@ -549,9 +550,14 @@ export default function AdminToursPage({ defaultViewMode }) {
   }
 
   async function handleDelete(tour) {
-    const confirmed = window.confirm(
-      `"${tour.title}" turunu silmek istediğine emin misin? Bu işlem geri alınamaz.`,
-    )
+    const confirmMsg =
+      adminLang === 'ru'
+        ? `Вы действительно хотите навсегда удалить тур "${tour.title}"? Все даты, маршруты и данные этого тура будут удалены безвозвратно.`
+        : adminLang === 'tr'
+        ? `"${tour.title}" turunu kalıcı olarak silmek istediğinizden emin misiniz? Tüm tarihler ve detaylar geri alınamaz şekilde silinecektir.`
+        : `"${tour.title}" турун биротоло өчүргүңүз келеби? Бул турдун бардык даталары жана деталдары кайтарылгыс болуп өчүрүлөт.`
+
+    const confirmed = window.confirm(confirmMsg)
 
     if (!confirmed) return
 
@@ -574,16 +580,79 @@ export default function AdminToursPage({ defaultViewMode }) {
 
       if (!response.ok) {
         throw new Error(
-          data.detail || 'Tur silinemedi. İlişkili rezervasyonlar olabilir.',
+          data.detail ||
+            (adminLang === 'ru'
+              ? 'Не удалось удалить тур.'
+              : adminLang === 'tr'
+              ? 'Tur silinemedi.'
+              : 'Турду өчүрүү мүмкүн болбоду.'),
         )
       }
 
-      setNotice('Tur silindi.')
+      // Remove immediately from UI state so it disappears right away
+      setTours((prev) => prev.filter((item) => item.id !== tour.id))
+      setNotice(
+        adminLang === 'ru'
+          ? 'Тур успешно удален навсегда.'
+          : adminLang === 'tr'
+          ? 'Tur başarıyla kalıcı olarak silindi.'
+          : 'Тур ийгиликтүү биротоло өчүрүлдү.',
+      )
       await loadTours()
     } catch (err) {
-      setError(err.message || 'Silme işlemi başarısız oldu.')
+      setError(
+        err.message ||
+          (adminLang === 'ru'
+            ? 'Ошибка при удалении тура.'
+            : adminLang === 'tr'
+            ? 'Silme işlemi sırasında hata oluştu.'
+            : 'Турду өчүрүүдө ката кетти.'),
+      )
     } finally {
       setDeletingId(null)
+    }
+  }
+
+  async function handleToggleStatus(tour) {
+    setError('')
+    try {
+      const response = await fetch(`${API_URL}/tours/${tour.id}/toggle-status`, {
+        method: 'PATCH',
+        credentials: 'include',
+      })
+
+      if (response.status === 401) {
+        navigate('/admin/login', { replace: true })
+        return
+      }
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Статус өзгөртүлгөн жок.')
+      }
+
+      setTours((prev) =>
+        prev.map((item) =>
+          item.id === tour.id ? { ...item, is_active: data.is_active } : item,
+        ),
+      )
+
+      setNotice(
+        data.is_active
+          ? (adminLang === 'ru'
+              ? `Тур "${tour.title}" активирован и опубликован на сайте.`
+              : adminLang === 'tr'
+              ? `"${tour.title}" turu aktifleştirildi ve sitede yayında.`
+              : `"${tour.title}" туру активдештирилди жана сайтта жарыяланды.`)
+          : (adminLang === 'ru'
+              ? `Тур "${tour.title}" деактивирован (скрыт с сайта).`
+              : adminLang === 'tr'
+              ? `"${tour.title}" turu pasife alındı (siteden gizlendi).`
+              : `"${tour.title}" туру жигерсиз кылынды (сайттан жашырылды).`),
+      )
+    } catch (err) {
+      setError(err.message || 'Статус өзгөртүүдө ката чыкты.')
     }
   }
 
@@ -1125,12 +1194,23 @@ export default function AdminToursPage({ defaultViewMode }) {
                                 {t('tag_hit_top1', '🏆 Топ #1 Хит сатуу')}
                               </span>
                             )}
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              tour.is_active ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600'
-                            }`}>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(tour)}
+                              title={
+                                tour.is_active
+                                  ? (adminLang === 'ru' ? 'Нажмите, чтобы сделать тур неактивным (скрыть с сайта)' : 'Басып өчүрүү (Жигерсиз кылуу)')
+                                  : (adminLang === 'ru' ? 'Нажмите, чтобы активировать тур (опубликовать)' : 'Басып активдештирүү (сайтта чыгаруу)')
+                              }
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition cursor-pointer select-none ${
+                                tour.is_active
+                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                                  : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
+                              }`}
+                            >
                               <span className={`w-1.5 h-1.5 rounded-full ${tour.is_active ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
-                              {tour.is_active ? t('status_active', 'Активдүү') : t('status_inactive', 'Өчүк')}
-                            </span>
+                              {tour.is_active ? t('status_active', 'Активдүү') : (adminLang === 'ru' ? 'Неактивен' : adminLang === 'tr' ? 'Pasif' : 'Жигерсиз')}
+                            </button>
                           </div>
                           <h4 className="font-bold text-slate-900 text-sm leading-snug break-words">
                             {tour.title}
@@ -1222,7 +1302,11 @@ export default function AdminToursPage({ defaultViewMode }) {
                             className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
                             title={t('btn_delete', 'Өчүрүү')}
                           >
-                            <Trash2 size={14} />
+                            {deletingId === tour.id ? (
+                              <Loader2 size={14} className="animate-spin text-rose-600" />
+                            ) : (
+                              <Trash2 size={14} />
+                            )}
                           </button>
                         </div>
                       </div>
@@ -1339,16 +1423,23 @@ export default function AdminToursPage({ defaultViewMode }) {
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(tour)}
+                              title={
                                 tour.is_active
-                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                  : 'bg-slate-100 text-slate-600'
+                                  ? (adminLang === 'ru' ? 'Нажмите, чтобы сделать тур неактивным (скрыть с сайта)' : 'Басып өчүрүү (Жигерсиз кылуу)')
+                                  : (adminLang === 'ru' ? 'Нажмите, чтобы активировать тур (опубликовать)' : 'Басып активдештирүү (сайтта чыгаруу)')
+                              }
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer select-none hover:shadow-xs ${
+                                tour.is_active
+                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                                  : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
                               }`}
                             >
-                              <span className={`w-1.5 h-1.5 rounded-full ${tour.is_active ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
-                              {tour.is_active ? t('status_active', 'Активдүү') : t('status_inactive', 'Өчүк')}
-                            </span>
+                              <span className={`w-2 h-2 rounded-full ${tour.is_active ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
+                              {tour.is_active ? t('status_active', 'Активдүү') : (adminLang === 'ru' ? 'Неактивен' : adminLang === 'tr' ? 'Pasif' : 'Жигерсиз')}
+                            </button>
                           </td>
 
                           <td className="px-6 py-4">
@@ -1392,7 +1483,11 @@ export default function AdminToursPage({ defaultViewMode }) {
                                 title={t('btn_delete', 'Өчүрүү')}
                                 className="p-2 rounded-xl border border-slate-200 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition shadow-2xs disabled:opacity-50"
                               >
-                                <Trash2 size={15} />
+                                {deletingId === tour.id ? (
+                                  <Loader2 size={15} className="animate-spin text-rose-600" />
+                                ) : (
+                                  <Trash2 size={15} />
+                                )}
                               </button>
                             </div>
                           </td>
