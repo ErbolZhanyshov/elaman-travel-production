@@ -650,7 +650,10 @@ export default function AdminRouteMapBuilder({
 
   // 9. Worldwide Search Nominatim handler
   async function handleSearchSubmit(e) {
-    if (e) e.preventDefault()
+    if (e) {
+      if (typeof e.preventDefault === 'function') e.preventDefault()
+      if (typeof e.stopPropagation === 'function') e.stopPropagation()
+    }
     const query = searchQuery.trim()
     if (!query) return
     setSearching(true)
@@ -846,7 +849,7 @@ export default function AdminRouteMapBuilder({
 
         {/* Global Search Bar */}
         <div className="p-3 bg-slate-100 border-b border-gray-200 relative">
-          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <Search
                 size={16}
@@ -856,6 +859,13 @@ export default function AdminRouteMapBuilder({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    handleSearchSubmit(e)
+                  }
+                }}
                 placeholder="🔍 Дүйнө жүзү боюнча шаар, тоо же жер издеңиз (мис: Бишкек, Ala-Archa, Karakol, Cappadocia, Almaty...)"
                 className="w-full pl-10 pr-24 py-2.5 bg-white border border-gray-300 rounded-xl text-xs outline-none focus:border-black focus:ring-1 focus:ring-black transition shadow-2xs"
               />
@@ -874,13 +884,18 @@ export default function AdminRouteMapBuilder({
               )}
             </div>
             <button
-              type="submit"
+              type="button"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                handleSearchSubmit(e)
+              }}
               disabled={searching || !searchQuery.trim()}
-              className="px-4 py-2.5 bg-black hover:bg-gray-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-50 flex-shrink-0"
+              className="px-4 py-2.5 bg-black hover:bg-gray-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-50 flex-shrink-0 cursor-pointer"
             >
               {searching ? 'Издөөдө...' : 'Издөө'}
             </button>
-          </form>
+          </div>
 
           {/* Search Dropdown */}
           {searchOpen && (

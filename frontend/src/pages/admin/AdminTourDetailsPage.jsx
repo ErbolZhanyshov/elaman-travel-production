@@ -2107,23 +2107,35 @@ export default function AdminTourDetailsPage() {
               </div>
 
               {/* Add new country form */}
-              <form onSubmit={handleAddCountry} className="pt-3 border-t border-gray-100 flex gap-2">
+              <div className="pt-3 border-t border-gray-100 flex gap-2">
                 <input
                   type="text"
                   value={newCountryInput}
                   onChange={(e) => setNewCountryInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      handleAddCountry(e)
+                    }
+                  }}
                   placeholder="Жаңы өлкө (мис: Tajikistan)"
                   className="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-xs outline-none focus:border-amber-600"
                   autoFocus
                 />
                 <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black transition flex items-center gap-1 shadow-sm shrink-0"
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    handleAddCountry(e)
+                  }}
+                  className="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black transition flex items-center gap-1 shadow-sm shrink-0 cursor-pointer"
                 >
                   <Plus size={14} />
                   {t('btn_add', 'Кошуу')}
                 </button>
-              </form>
+              </div>
 
               <div className="pt-2 flex justify-end">
                 <button
