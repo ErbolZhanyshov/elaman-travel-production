@@ -1897,11 +1897,32 @@ def get_public_dream_tour(
             return default_val
         val_clean = val.strip()
         if current_lang != "ky":
-            # If text matches kyrgyz default, or contains distinct kyrgyz letters for RU/EN
-            if ky_val and val_clean == ky_val.strip():
+            # 1. English and Turkish use the Latin alphabet; any Cyrillic text is a leak from KY/RU
+            if current_lang in ("en", "tr") and any("\u0400" <= ch <= "\u04ff" for ch in val_clean):
                 return default_val
-            if current_lang in ("ru", "en") and any(ch in val_clean for ch in ["ң", "ү", "ө", "Ң", "Ү", "Ө"]):
-                return default_val
+
+            # 2. Check exact or prefix match against Kyrgyz text
+            if ky_val:
+                k_clean = ky_val.strip().lower()
+                v_lower = val_clean.lower()
+                if v_lower == k_clean:
+                    return default_val
+                if len(k_clean) >= 10 and (v_lower.startswith(k_clean[:14]) or k_clean.startswith(v_lower[:14])):
+                    return default_val
+
+            # 3. Russian should not contain Kyrgyz-specific letters or marker words
+            if current_lang == "ru":
+                if any(ch in val_clean for ch in ["ң", "ү", "ө", "Ң", "Ү", "Ө"]):
+                    return default_val
+                v_words = set(re.findall(r"[\w]+", val_clean.lower()))
+                ky_markers = {
+                    "кадам", "ичинен", "артка", "кийинки", "аяктады", "суроо",
+                    "саякаттоо", "саякаттоону", "каалайсыз", "жөнөкөй", "тууралуу",
+                    "чогуу", "кыялыңыздагы", "өзүңүзгө", "ылайыкталган", "жеке", "саякатыңызды"
+                }
+                if v_words & ky_markers:
+                    return default_val
+
         return val_clean
 
     t_hero = trans.get("hero") or cfg.get("hero") or {}

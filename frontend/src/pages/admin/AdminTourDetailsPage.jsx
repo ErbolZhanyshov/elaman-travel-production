@@ -1647,15 +1647,23 @@ export default function AdminTourDetailsPage() {
                           </div>
                           <div className="text-left">
                             <p className="text-xs font-bold text-gray-900 group-hover:text-black">
-                              Бул күнгө сүрөт кошуу үчүн бул жерди басыңыз
+                              {adminLang === 'ru'
+                                ? 'Нажмите сюда, чтобы добавить фото для этого дня'
+                                : adminLang === 'tr'
+                                ? 'Bu güne fotoğraf eklemek için buraya tıklayın'
+                                : 'Бул күнгө сүрөт кошуу үчүн бул жерди басыңыз'}
                             </p>
                             <p className="text-[11px] text-gray-400">
-                              Бир эле учурда бир нече сүрөт тандасаңыз болот (Компьютерден тандоо)
+                              {adminLang === 'ru'
+                                ? 'Можно выбрать сразу несколько фото (с компьютера)'
+                                : adminLang === 'tr'
+                                ? 'Aynı anda birden fazla fotoğraf seçebilirsiniz (Bilgisayardan)'
+                                : 'Бир эле учурда бир нече сүрөт тандасаңыз болот (Компьютерден тандоо)'}
                             </p>
                           </div>
                         </div>
                         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-gray-800 transition">
-                          <Upload size={13} /> 📁 Сүрөттөрдү тандоо
+                          <Upload size={13} /> {adminLang === 'ru' ? '📁 Выбрать фото' : adminLang === 'tr' ? '📁 Fotoğraf seç' : '📁 Сүрөттөрдү тандоо'}
                         </span>
                         <input
                           type="file"
@@ -1692,10 +1700,16 @@ export default function AdminTourDetailsPage() {
                         <div className="space-y-2 rounded-xl bg-blue-50/50 p-3 border border-blue-200">
                           <div className="flex items-center justify-between">
                             <p className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
-                              <span>Жүктөө алдын ала көрүнүшү</span>
+                              <span>
+                                {adminLang === 'ru'
+                                  ? 'Предпросмотр перед загрузкой'
+                                  : adminLang === 'tr'
+                                  ? 'Yükleme önizlemesi'
+                                  : 'Жүктөө алдын ала көрүнүшү'}
+                              </span>
                               {uploadingDay === Number(day.day_number) && (
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 animate-pulse">
-                                  <Upload size={10} className="animate-bounce" /> Серверге жүктөлүүдө...
+                                  <Upload size={10} className="animate-bounce" /> {adminLang === 'ru' ? 'Загрузка на сервер...' : adminLang === 'tr' ? 'Sunucuya yükleniyor...' : 'Серверге жүктөлүүдө...'}
                                 </span>
                               )}
                             </p>
@@ -1717,8 +1731,8 @@ export default function AdminTourDetailsPage() {
                             >
                               <Upload size={14} className={uploadingDay === Number(day.day_number) ? 'animate-bounce' : ''} />
                               {uploadingDay === Number(day.day_number)
-                                ? (adminLang === 'ru' ? 'Загрузка...' : 'Жүктөлүүдө...')
-                                : (adminLang === 'ru' ? 'Загрузить фото сейчас' : 'Сүрөттөрдү азыр жүктөө')}
+                                ? (adminLang === 'ru' ? 'Загрузка...' : adminLang === 'tr' ? 'Yükleniyor...' : 'Жүктөлүүдө...')
+                                : (adminLang === 'ru' ? 'Загрузить фото сейчас' : adminLang === 'tr' ? 'Fotoğrafları şimdi yükle' : 'Сүрөттөрдү азыр жүктөө')}
                             </button>
                             <button
                               type="button"
@@ -1729,13 +1743,15 @@ export default function AdminTourDetailsPage() {
                               }}
                               className="btn-pill-outline text-xs py-2 px-3.5"
                             >
-                              {adminLang === 'ru' ? 'Очистить' : 'Тазалоо'}
+                              {adminLang === 'ru' ? 'Очистить' : adminLang === 'tr' ? 'Temizle' : 'Тазалоо'}
                             </button>
                           </div>
                           {!savedDayNumbers.includes(Number(day.day_number)) && (
                             <p className="text-xs text-amber-700">
                               {adminLang === 'ru'
                                 ? '💡 Этот день еще не сохранен. Фотографии загрузятся автоматически при нажатии «Сохранить детали» ниже.'
+                                : adminLang === 'tr'
+                                ? '💡 Bu gün henüz kaydedilmedi. Aşağıdaki «Detayları Kaydet» butonuna bastığınızda fotoğraflar otomatik olarak sunucuya yüklenecektir.'
                                 : '💡 Бул күн жаңы. Төмөнкү «Деталдарды сактоо» баскычын басканда бул сүрөттөр автоматтык түрдө серверге жүктөлүп сакталат.'}
                             </p>
                           )}

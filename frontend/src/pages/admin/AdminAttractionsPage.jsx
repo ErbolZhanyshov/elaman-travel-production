@@ -101,10 +101,24 @@ export default function AdminAttractionsPage() {
   const [activeLangTab, setActiveLangTab] = useState('ky')
   const [newImageUrl, setNewImageUrl] = useState('')
   const [deletingId, setDeletingId] = useState(null)
+  const [availableTours, setAvailableTours] = useState([])
 
   useEffect(() => {
     fetchAttractions()
+    fetchTours()
   }, [])
+
+  async function fetchTours() {
+    try {
+      const res = await fetch(`${API_URL}/tours/?active_only=true`, { credentials: 'include' })
+      if (res.ok) {
+        const data = await res.json()
+        setAvailableTours(Array.isArray(data) ? data : [])
+      }
+    } catch (_) {
+      // non-blocking
+    }
+  }
 
   async function fetchAttractions() {
     setLoading(true)
@@ -210,14 +224,27 @@ export default function AdminAttractionsPage() {
     }
   }
 
-  // Auto translate button
+  // Auto translate button - translates from currently active language tab
   async function handleAutoTranslate() {
-    const curKyTitle = formData.translations?.ky?.title || formData.title
-    const curKyShortDesc = formData.translations?.ky?.short_desc || formData.short_desc
-    const curKyFullDesc = formData.translations?.ky?.full_desc || formData.full_desc
+    const srcLang = activeLangTab || 'ky'
+    const curTabTrans = formData.translations?.[srcLang] || {}
+    const curTitle = curTabTrans.title || formData.title || ''
+    const curCategory = curTabTrans.category || formData.category || ''
+    const curLocation = curTabTrans.location || formData.location || ''
+    const curElevation = curTabTrans.elevation || formData.elevation || ''
+    const curDistance = curTabTrans.distance || formData.distance || ''
+    const curBestSeason = curTabTrans.best_season || formData.best_season || ''
+    const curShortDesc = curTabTrans.short_desc || formData.short_desc || ''
+    const curFullDesc = curTabTrans.full_desc || formData.full_desc || ''
+    const curHighlights = curTabTrans.highlights?.length ? curTabTrans.highlights : formData.highlights || []
 
-    if (!curKyTitle.trim()) {
-      setError('Сураныч, адегенде Кыргызча аталышын (Title) жазыңыз!')
+    if (!curTitle.trim()) {
+      const langName = LANG_TABS.find((t) => t.code === srcLang)?.label || srcLang.toUpperCase()
+      setError(
+        adminLang === 'ru'
+          ? `Сначала заполните поле Название (Title) для языка ${langName}!`
+          : `Сураныч, адегенде ${langName} тилиндеги аталышын (Title) жазыңыз!`
+      )
       return
     }
 
@@ -231,16 +258,16 @@ export default function AdminAttractionsPage() {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: curKyTitle.trim(),
-          category: formData.translations?.ky?.category || formData.category || '',
-          location: formData.translations?.ky?.location || formData.location || '',
-          elevation: formData.elevation || '',
-          distance: formData.translations?.ky?.distance || formData.distance || '',
-          best_season: formData.translations?.ky?.best_season || formData.best_season || '',
-          short_desc: curKyShortDesc.trim(),
-          full_desc: curKyFullDesc.trim(),
-          highlights: formData.highlights.filter((h) => h && h.trim()),
-          source_lang: 'ky',
+          source_lang: srcLang,
+          title: curTitle.trim(),
+          category: curCategory.trim(),
+          location: curLocation.trim(),
+          elevation: curElevation.trim(),
+          distance: curDistance.trim(),
+          best_season: curBestSeason.trim(),
+          short_desc: curShortDesc.trim(),
+          full_desc: curFullDesc.trim(),
+          highlights: curHighlights.filter((h) => h && h.trim()),
         }),
       })
 
@@ -260,63 +287,68 @@ export default function AdminAttractionsPage() {
       setFormData((prev) => {
         const updatedTrans = {
           ky: {
-            title: curKyTitle.trim(),
-            category: prev.category,
-            location: prev.location,
-            elevation: prev.elevation,
-            distance: prev.distance,
-            best_season: prev.best_season,
-            short_desc: curKyShortDesc.trim(),
-            full_desc: curKyFullDesc.trim(),
-            highlights: prev.highlights.filter(Boolean),
+            title: t.ky?.title || prev.translations?.ky?.title || (srcLang === 'ky' ? curTitle : prev.title),
+            category: t.ky?.category || prev.translations?.ky?.category || prev.category,
+            location: t.ky?.location || prev.translations?.ky?.location || prev.location,
+            elevation: t.ky?.elevation || prev.translations?.ky?.elevation || prev.elevation,
+            distance: t.ky?.distance || prev.translations?.ky?.distance || prev.distance,
+            best_season: t.ky?.best_season || prev.translations?.ky?.best_season || prev.best_season,
+            short_desc: t.ky?.short_desc || prev.translations?.ky?.short_desc || '',
+            full_desc: t.ky?.full_desc || prev.translations?.ky?.full_desc || '',
+            highlights: t.ky?.highlights?.length ? t.ky.highlights : prev.translations?.ky?.highlights || prev.highlights.filter(Boolean),
           },
           en: {
-            title: t.en?.title || prev.translations?.en?.title || prev.title,
+            title: t.en?.title || prev.translations?.en?.title || (srcLang === 'en' ? curTitle : prev.title),
             category: t.en?.category || prev.translations?.en?.category || prev.category,
             location: t.en?.location || prev.translations?.en?.location || prev.location,
-            elevation: prev.elevation,
+            elevation: t.en?.elevation || prev.translations?.en?.elevation || prev.elevation,
             distance: t.en?.distance || prev.translations?.en?.distance || prev.distance,
             best_season: t.en?.best_season || prev.translations?.en?.best_season || prev.best_season,
             short_desc: t.en?.short_desc || prev.translations?.en?.short_desc || '',
             full_desc: t.en?.full_desc || prev.translations?.en?.full_desc || '',
-            highlights: t.en?.highlights || prev.translations?.en?.highlights || [],
+            highlights: t.en?.highlights?.length ? t.en.highlights : prev.translations?.en?.highlights || [],
           },
           ru: {
-            title: t.ru?.title || prev.translations?.ru?.title || prev.title,
+            title: t.ru?.title || prev.translations?.ru?.title || (srcLang === 'ru' ? curTitle : prev.title),
             category: t.ru?.category || prev.translations?.ru?.category || prev.category,
             location: t.ru?.location || prev.translations?.ru?.location || prev.location,
-            elevation: prev.elevation,
+            elevation: t.ru?.elevation || prev.translations?.ru?.elevation || prev.elevation,
             distance: t.ru?.distance || prev.translations?.ru?.distance || prev.distance,
             best_season: t.ru?.best_season || prev.translations?.ru?.best_season || prev.best_season,
             short_desc: t.ru?.short_desc || prev.translations?.ru?.short_desc || '',
             full_desc: t.ru?.full_desc || prev.translations?.ru?.full_desc || '',
-            highlights: t.ru?.highlights || prev.translations?.ru?.highlights || [],
+            highlights: t.ru?.highlights?.length ? t.ru.highlights : prev.translations?.ru?.highlights || [],
           },
           tr: {
-            title: t.tr?.title || prev.translations?.tr?.title || prev.title,
+            title: t.tr?.title || prev.translations?.tr?.title || (srcLang === 'tr' ? curTitle : prev.title),
             category: t.tr?.category || prev.translations?.tr?.category || prev.category,
             location: t.tr?.location || prev.translations?.tr?.location || prev.location,
-            elevation: prev.elevation,
+            elevation: t.tr?.elevation || prev.translations?.tr?.elevation || prev.elevation,
             distance: t.tr?.distance || prev.translations?.tr?.distance || prev.distance,
             best_season: t.tr?.best_season || prev.translations?.tr?.best_season || prev.best_season,
             short_desc: t.tr?.short_desc || prev.translations?.tr?.short_desc || '',
             full_desc: t.tr?.full_desc || prev.translations?.tr?.full_desc || '',
-            highlights: t.tr?.highlights || prev.translations?.tr?.highlights || [],
+            highlights: t.tr?.highlights?.length ? t.tr.highlights : prev.translations?.tr?.highlights || [],
           },
         }
 
         return {
           ...prev,
-          title: t.en?.title || curKyTitle,
+          title: updatedTrans.en.title || updatedTrans.ky.title || curTitle,
+          category: updatedTrans.ky.category || prev.category,
+          short_desc: updatedTrans.ky.short_desc || prev.short_desc,
+          full_desc: updatedTrans.ky.full_desc || prev.full_desc,
           translations: updatedTrans,
         }
       })
 
-      setNotice('✓ 4 тилге автоматтык которуу аткарылды! Төмөндөгү тил баракчаларынан текшерип, түзөтсөңүз болот.')
-      setActiveLangTab('en') // switch to EN to let admin review
+      setNotice(
+        adminLang === 'ru'
+          ? '✓ Успешно переведено на 4 языка (KG, RU, EN, TR)! Проверьте вкладки языков ниже.'
+          : '✓ Бардык 4 тилге автоматтык түрдө ийгиликтүү которулду! Төмөнкү тил баракчаларынан текшерип чыгыңыз.'
+      )
     } catch (err) {
-      console.error(err)
-      setError('Которууда ката кетти: ' + err.message)
+      setError(err.message || 'Автоматтык которууда ката чыкты')
     } finally {
       setTranslating(false)
     }
@@ -1395,24 +1427,93 @@ export default function AdminAttractionsPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="мис. 05 Tour Plans"
+                    placeholder="мис. 04 Tour Plans же 4 күн"
                     value={formData.tour_badge}
                     onChange={(e) => setFormData((prev) => ({ ...prev, tour_badge: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Тур шилтемеси (Tour Link)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="мис. group-tours.html"
-                    value={formData.tour_link}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, tour_link: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
-                  />
+                <div className="md:col-span-3 bg-gradient-to-br from-amber-50/70 to-orange-50/50 border border-amber-200/90 rounded-2xl p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="block text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                      <Compass size={15} className="text-amber-600" />
+                      <span>{adminLang === 'ru' ? 'Тур шилтемеси (Tour Link) — оңой тандоо:' : 'Тур шилтемеси (Tour Link) — оңой тандоо:'}</span>
+                    </label>
+                    {formData.tour_link && (
+                      <a
+                        href={formData.tour_link.startsWith('http') ? formData.tour_link : `${PUBLIC_SITE_URL}/${formData.tour_link.replace(/^\/+/, '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 hover:text-amber-900 bg-white/90 border border-amber-300 px-2.5 py-1 rounded-lg transition shadow-2xs"
+                      >
+                        <ExternalLink size={12} />
+                        <span>{adminLang === 'ru' ? 'Шилтемени ачып көрүү ↗' : 'Шилтемени ачып көрүү ↗'}</span>
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Dropdown for one-click selection */}
+                  <div>
+                    <select
+                      value={
+                        ['group-tours.html', 'private-tours.html', 'dream-tour.html', 'destinations.html', '#contact'].includes(formData.tour_link)
+                          ? formData.tour_link
+                          : availableTours.some((t) => `tour.html?id=${t.id}` === formData.tour_link || `/tour?id=${t.id}` === formData.tour_link)
+                          ? formData.tour_link
+                          : 'custom'
+                      }
+                      onChange={(e) => {
+                        const val = e.target.value
+                        if (val !== 'custom') {
+                          const tourMatch = availableTours.find((t) => `tour.html?id=${t.id}` === val)
+                          setFormData((prev) => ({
+                            ...prev,
+                            tour_link: val,
+                            tour_badge:
+                              prev.tour_badge && prev.tour_badge !== '04 Tour Plans'
+                                ? prev.tour_badge
+                                : tourMatch?.duration_days
+                                ? `${tourMatch.duration_days} күндүк тур`
+                                : prev.tour_badge || '01 Tour Plan',
+                          }))
+                        }
+                      }}
+                      className="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold text-slate-800 shadow-2xs focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                    >
+                      <optgroup label="🌟 Сайттын негизги баракчалары">
+                        <option value="group-tours.html">🎯 Бардык топтук турлар (group-tours.html)</option>
+                        <option value="private-tours.html">🌟 Жеке турлар (private-tours.html)</option>
+                        <option value="dream-tour.html">✨ Тур конструктору (dream-tour.html)</option>
+                        <option value="destinations.html">🗺️ Бардык багыттар (destinations.html)</option>
+                        <option value="#contact">📞 Байланыш формасы (#contact)</option>
+                      </optgroup>
+
+                      {availableTours.length > 0 && (
+                        <optgroup label="🏔️ Базадагы конкреттүү турлар (Бир чыкылдатуу менен байлоо)">
+                          {availableTours.map((tour) => (
+                            <option key={tour.id} value={`tour.html?id=${tour.id}`}>
+                              🏔️ {tour.title} {tour.duration_days ? `(${tour.duration_days} күн)` : ''} • ID: {tour.id}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+
+                      <option value="custom">✍️ Башка шилтемени кол менен киргизүү (Ручной ввод)...</option>
+                    </select>
+                  </div>
+
+                  {/* Manual input for custom or fine-tuning */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <span className="text-[11px] text-slate-600 shrink-0 font-medium">Шилтеме дареги:</span>
+                    <input
+                      type="text"
+                      placeholder="мис. tour.html?id=4 же group-tours.html"
+                      value={formData.tour_link}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, tour_link: e.target.value }))}
+                      className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-700"
+                    />
+                  </div>
                 </div>
               </div>
 

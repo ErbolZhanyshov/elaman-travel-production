@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -118,13 +119,15 @@ def auto_translate_attraction(
     admin: str = Depends(require_admin),
 ):
     """
-    Translates attraction details from source_lang (default 'ky')
-    to English (en), Russian (ru), and Turkish (tr).
+    Translates attraction details from source_lang (default 'ky', or 'ru', 'en', 'tr')
+    to all other 3 languages fast and concurrently with ThreadPoolExecutor.
     """
     src = (payload.source_lang or "ky").strip().lower()
+    if src not in ["ky", "en", "ru", "tr"]:
+        src = "ky"
 
     # Base dictionary for source language
-    ky_trans = {
+    src_trans = {
         "title": payload.title.strip(),
         "category": (payload.category or "").strip(),
         "location": (payload.location or "").strip(),
@@ -136,31 +139,63 @@ def auto_translate_attraction(
         "highlights": [str(h).strip() for h in (payload.highlights or []) if str(h).strip()],
     }
 
-    out: dict[str, Any] = {src: ky_trans}
+    out: dict[str, Any] = {src: src_trans}
+    all_target_langs = [l for l in ["ky", "en", "ru", "tr"] if l != src]
 
-    all_target_langs = ["en", "ru", "tr"] if src == "ky" else [l for l in ["ky", "en", "ru", "tr"] if l != src]
+    # Collect unique strings to translate
+    unique_texts: set[str] = set()
+    for field in ["title", "category", "location", "elevation", "distance", "best_season", "short_desc", "full_desc"]:
+        val = src_trans.get(field, "")
+        if val and not (val.startswith("@") or val.startswith("+") or "http" in val):
+            unique_texts.add(val)
+    for h in src_trans["highlights"]:
+        if h and not (h.startswith("@") or h.startswith("+") or "http" in h):
+            unique_texts.add(h)
+
+    # Concurrently execute translations
+    tasks: list[tuple[str, str]] = []
+    for text in unique_texts:
+        for tl in all_target_langs:
+            tasks.append((text, tl))
+
+    cache: dict[tuple[str, str], str] = {}
+
+    def _worker(task: tuple[str, str]) -> tuple[tuple[str, str], str]:
+        t_text, t_target = task
+        try:
+            translated = google_translate_single(t_text, target_lang=t_target, source_lang=src)
+            if not translated:
+                translated = offline_glossary_translate(t_text, target_lang=t_target, source_lang=src)
+            if translated:
+                translated = apply_glossary_fixes(translated, t_target, t_text)
+            return (task, translated or t_text)
+        except Exception:
+            return (task, t_text)
+
+    if tasks:
+        with ThreadPoolExecutor(max_workers=min(10, len(tasks))) as executor:
+            futs = {executor.submit(_worker, t): t for t in tasks}
+            for fut in as_completed(futs):
+                try:
+                    k, v = fut.result()
+                    cache[k] = v
+                except Exception:
+                    pass
 
     for tl in all_target_langs:
         trans_dict: dict[str, Any] = {}
         for field in ["title", "category", "location", "elevation", "distance", "best_season", "short_desc", "full_desc"]:
-            text_val = ky_trans.get(field, "")
+            text_val = src_trans.get(field, "")
             if not text_val:
                 trans_dict[field] = ""
-                continue
-            translated = google_translate_single(text_val, target_lang=tl, source_lang=src)
-            if not translated:
-                translated = offline_glossary_translate(text_val, target_lang=tl, source_lang=src)
-            trans_dict[field] = apply_glossary_fixes(translated or text_val, tl, text_val)
+            else:
+                trans_dict[field] = cache.get((text_val, tl), text_val)
 
-        # Translate highlights list
         translated_highlights = []
-        for h in ky_trans["highlights"]:
+        for h in src_trans["highlights"]:
             if not h:
                 continue
-            tr_h = google_translate_single(h, target_lang=tl, source_lang=src)
-            if not tr_h:
-                tr_h = offline_glossary_translate(h, target_lang=tl, source_lang=src)
-            translated_highlights.append(apply_glossary_fixes(tr_h or h, tl, h))
+            translated_highlights.append(cache.get((h, tl), h))
 
         trans_dict["highlights"] = translated_highlights
         out[tl] = trans_dict

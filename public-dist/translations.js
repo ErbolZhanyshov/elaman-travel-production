@@ -2292,6 +2292,12 @@
         "ky": "Көп берилүүчү суроолор",
         "tr": "Sıkça sorulan sorular"
     },
+    "Common travel questions with clear answers": {
+        "en": "Common travel questions with clear answers",
+        "ru": "Частые вопросы о турах с понятными ответами",
+        "ky": "Көп берилүүчү суроолор жана так жооптор",
+        "tr": "Sıkça sorulan sorular ve net yanıtlar"
+    },
     "with clear answers": {
         "ru": "с понятными ответами",
         "ky": "жана так жооптор",
@@ -6509,6 +6515,12 @@
         "ky": "Көп берилүүчү суроолор<br>жана так жооптор",
         "tr": "Sıkça sorulan sorular<br>ve net yanıtlar"
     },
+    "Common travel questions with clear answers": {
+        "en": "Common travel questions with clear answers",
+        "ru": "Частые вопросы о турах с понятными ответами",
+        "ky": "Көп берилүүчү суроолор жана так жооптор",
+        "tr": "Sıkça sorulan sorular ve net yanıtlar"
+    },
     "Есть вопросы?<br />Давайте спланируем<br />ваше<br />путешествие вместе.": {
             "en": "Have questions?<br />Let's plan<br />your<br />journey together.",
             "ru": "Есть вопросы?<br />Давайте спланируем<br />ваше<br />путешествие вместе.",
@@ -6798,7 +6810,7 @@
       .replace(/&#0*39;|&#x27;|&apos;/gi, "'")
       .replace(/&quot;|&#0*34;|&ldquo;|&#8220;|&rdquo;|&#8221;/gi, '"')
       .replace(/&mdash;|&#8212;/gi, "—")
-      .replace(/<br\s*\/?>/gi, "<br>")
+      .replace(/\s*<br\s*\/?>\s*/gi, "<br>")
       .replace(/[\u2018\u2019`]/g, "'")
       .replace(/[\u201C\u201D]/g, '"')
       .replace(/\u00A0/g, " ")
@@ -7414,8 +7426,14 @@
   function getCurrentLanguage() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && SUPPORTED_LANGS.includes(stored)) {
-        return stored;
+      if (stored && SUPPORTED_LANGS.includes(stored.toLowerCase())) {
+        return stored.toLowerCase();
+      }
+      if (typeof navigator !== "undefined" && navigator.language) {
+        const bl = navigator.language.slice(0, 2).toLowerCase();
+        if (bl === "ru") return "ru";
+        if (bl === "ky" || bl === "kg") return "ky";
+        if (bl === "tr") return "tr";
       }
     } catch (e) {}
     return "en";
@@ -7562,6 +7580,15 @@
           }
           if (phraseEntry) {
             blockEntry = phraseEntry;
+          }
+        }
+
+        // Fallback 2: Check phrase lookup for leaf headings/paragraphs without <br> (e.g. "About us)))", "Our Story", etc.)
+        if (!blockEntry && !/<br\s*\/?>/i.test(el._origHtml)) {
+          const rawClean = normText(el._origHtml);
+          const directTranslation = lookupPhrase(rawClean, lang);
+          if (directTranslation && directTranslation !== rawClean) {
+            blockEntry = { [lang]: directTranslation, en: rawClean };
           }
         }
 
