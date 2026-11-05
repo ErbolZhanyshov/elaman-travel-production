@@ -235,7 +235,7 @@ export default function AdminToursPage({ defaultViewMode }) {
     })
     setI18nTitle({ en: '', ru: '', ky: '', tr: '' })
     setI18nDesc({ en: '', ru: '', ky: '', tr: '' })
-    setActiveLangTab('ky')
+    setActiveLangTab(adminLang === 'ru' || adminLang === 'tr' ? adminLang : 'ky')
     setDepartures([{ start_date: '', end_date: '', is_active: true }])
     setError('')
     setNotice('')
@@ -243,26 +243,55 @@ export default function AdminToursPage({ defaultViewMode }) {
   }
 
   async function handleAutoTranslateForm() {
-    const rawTitle = (form.title || '').trim()
-    const rawDesc = (form.description || '').trim()
+    const currentTabTitle = (i18nTitle[activeLangTab] || '').trim()
+    const currentTabDesc = (i18nDesc[activeLangTab] || '').trim()
+    const rawTitle = currentTabTitle || (form.title || '').trim()
+    const rawDesc = currentTabDesc || (form.description || '').trim()
+
     if (!rawTitle && !rawDesc) {
-      setError('Адегенде турдун аталышын же сүрөттөлүшүн бир тилде жазыңыз.')
+      setError(
+        adminLang === 'ru'
+          ? 'Сначала введите название или описание тура на любом языке.'
+          : adminLang === 'tr'
+          ? 'Lütfen önce herhangi bir dilde tur başlığını veya açıklamasını girin.'
+          : 'Адегенде турдун аталышын же сүрөттөлүшүн бир тилде жазыңыз.'
+      )
       return
     }
+
     setTranslating(true)
     setError('')
     try {
       const texts = [rawTitle, rawDesc].filter(Boolean)
       const batchResult = await autoTranslateBatch(texts, activeLangTab, API_URL)
+
       if (rawTitle && batchResult[rawTitle]) {
-        setI18nTitle(batchResult[rawTitle])
+        const transTitle = batchResult[rawTitle]
+        setI18nTitle(transTitle)
+        setForm((prev) => ({
+          ...prev,
+          title: transTitle[activeLangTab] || transTitle.ky || transTitle.ru || rawTitle,
+        }))
       }
+
       if (rawDesc && batchResult[rawDesc]) {
-        setI18nDesc(batchResult[rawDesc])
+        const transDesc = batchResult[rawDesc]
+        setI18nDesc(transDesc)
+        setForm((prev) => ({
+          ...prev,
+          description: transDesc[activeLangTab] || transDesc.ky || transDesc.ru || rawDesc,
+        }))
       }
-      setNotice('✨ 4 тилге (KG, RU, EN, TR) ийгиликтүү авто-которулду! Төмөнкү табдардан текшерип же оңдой аласыз.')
+
+      setNotice(
+        adminLang === 'ru'
+          ? '✨ Успешно переведено на 4 языка (KG, RU, EN, TR)! Проверьте или отредактируйте во вкладках ниже.'
+          : adminLang === 'tr'
+          ? '✨ 4 dile (KG, RU, EN, TR) başarıyla çevrildi! Aşağıdaki sekmelerden kontrol edebilir veya düzenleyebilirsiniz.'
+          : '✨ 4 тилге (KG, RU, EN, TR) ийгиликтүү авто-которулду! Төмөнкү табдардан текшерип же оңдой аласыз.'
+      )
     } catch (err) {
-      setError(err.message || 'Авто-которууда ката кетти.')
+      setError(err.message || (adminLang === 'ru' ? 'Ошибка автоперевода.' : 'Авто-которууда ката кетти.'))
     } finally {
       setTranslating(false)
     }
@@ -285,6 +314,7 @@ export default function AdminToursPage({ defaultViewMode }) {
     })
     setI18nTitle({ en: '', ru: '', ky: '', tr: '' })
     setI18nDesc({ en: '', ru: '', ky: '', tr: '' })
+    setActiveLangTab(adminLang === 'ru' || adminLang === 'tr' ? adminLang : 'ky')
     setError('')
     setNotice('')
     setFormOpen(true)
@@ -358,10 +388,13 @@ export default function AdminToursPage({ defaultViewMode }) {
     setError('')
     setNotice('')
 
+    const resolvedTitle = (form.title || '').trim() || (i18nTitle[activeLangTab] || '').trim() || (i18nTitle.ky || '').trim() || (i18nTitle.ru || '').trim()
+    const resolvedDesc = (form.description || '').trim() || (i18nDesc[activeLangTab] || '').trim() || (i18nDesc.ky || '').trim() || (i18nDesc.ru || '').trim()
+
     const payload = {
-      title: form.title.trim(),
+      title: resolvedTitle,
       slug: form.slug.trim(),
-      description: form.description.trim(),
+      description: resolvedDesc,
       duration_days: Number(form.duration_days),
       price: form.price,
       currency: form.currency.trim().toUpperCase(),
@@ -621,13 +654,13 @@ export default function AdminToursPage({ defaultViewMode }) {
           <section className="mb-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-6 flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">
-                {editingId ? 'Turu düzenle' : 'Yeni tur oluştur'}
+                {editingId ? t('modal_edit_tour', '✏️ Турду түзөтүү') : t('modal_new_tour', '✨ Жаңы тур түзүү')}
               </h2>
 
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                aria-label="Formu kapat"
+                aria-label={t('btn_close', 'Жабуу')}
                 className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
               >
                 <X size={20} />
@@ -638,7 +671,7 @@ export default function AdminToursPage({ defaultViewMode }) {
               <div className="grid gap-5 md:grid-cols-2">
                 <div>
                   <label htmlFor="title" className="mb-2 block text-sm font-medium">
-                    Турдун аталышы
+                    {t('form_tour_title', 'Турдун аталышы')}
                   </label>
                   <input
                     id="title"
@@ -647,14 +680,14 @@ export default function AdminToursPage({ defaultViewMode }) {
                     maxLength={200}
                     value={form.title}
                     onChange={updateField}
-                    placeholder="Мисалы: Ысык-Көл жана Сон-Көл туру"
+                    placeholder={t('form_tour_title_ph', 'Мисалы: Ысык-Көл жана Сон-Көл туру')}
                     className="w-full rounded-lg border border-slate-300 px-3 py-3 outline-none focus:border-slate-900"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="slug" className="mb-2 block text-sm font-medium">
-                    Slug (URL дареги)
+                    {t('form_slug', 'Slug (URL дареги)')}
                   </label>
                   <input
                     id="slug"
@@ -673,7 +706,7 @@ export default function AdminToursPage({ defaultViewMode }) {
               <div className="grid gap-5 md:grid-cols-2">
                 <div>
                   <label htmlFor="category" className="mb-2 block text-sm font-bold text-slate-800">
-                    Турдун тиби / Категориясы
+                    {t('form_tour_category', 'Турдун тиби / Категориясы')}
                   </label>
                   <select
                     id="category"
@@ -682,18 +715,18 @@ export default function AdminToursPage({ defaultViewMode }) {
                     onChange={updateField}
                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 outline-none focus:border-slate-900 font-semibold text-slate-800"
                   >
-                    <option value="Group Tour">👥 Group Tour (Топтогу тур — туруктуу чыгуу даталары)</option>
-                    <option value="Private Tour">👤 Private Tour (Жеке тур — 100% индивидуалдуу)</option>
-                    <option value="Cultural">🏛️ Cultural (Маданий саякат)</option>
-                    <option value="Adventure">🧗 Adventure (Тоо / Укмуштуу окуялуу)</option>
-                    <option value="Nature">🌿 Nature (Жаратылыш / Көлдөр)</option>
-                    <option value="Historical">🏰 Historical (Тарыхый / Жибек Жолу)</option>
+                    <option value="Group Tour">{t('cat_group_tour', '👥 Group Tour (Топтогу тур — туруктуу чыгуу даталары)')}</option>
+                    <option value="Private Tour">{t('cat_private_tour', '👤 Private Tour (Жеке тур — 100% индивидуалдуу)')}</option>
+                    <option value="Cultural">{t('cat_cultural', '🏛️ Cultural (Маданий саякат)')}</option>
+                    <option value="Adventure">{t('cat_adventure', '🧗 Adventure (Тоо / Укмуштуу окуялуу)')}</option>
+                    <option value="Nature">{t('cat_nature', '🌿 Nature (Жаратылыш / Көлдөр)')}</option>
+                    <option value="Historical">{t('cat_historical', '🏰 Historical (Тарыхый / Жибек Жолу)')}</option>
                   </select>
                 </div>
 
                 <div>
                   <label htmlFor="country" className="mb-2 block text-sm font-bold text-slate-800">
-                    Өлкө / Багыты
+                    {t('form_tour_country', 'Өлкө / Багыты')}
                   </label>
                   <select
                     id="country"
@@ -702,19 +735,19 @@ export default function AdminToursPage({ defaultViewMode }) {
                     onChange={updateField}
                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 outline-none focus:border-slate-900 font-semibold text-slate-800"
                   >
-                    <option value="Kyrgyzstan">🇰🇬 Кыргызстан (Kyrgyzstan)</option>
-                    <option value="Uzbekistan">🇺🇿 Өзбекстан (Uzbekistan)</option>
-                    <option value="Kazakhstan">🇰🇿 Казакстан (Kazakhstan)</option>
-                    <option value="Tajikistan">🇹🇯 Тажикстан (Tajikistan)</option>
-                    <option value="Turkey">🇹🇷 Түркия (Turkey)</option>
-                    <option value="Central Asia">🌐 Борбордук Азия (Central Asia)</option>
+                    <option value="Kyrgyzstan">{t('country_kyrgyzstan', '🇰🇬 Кыргызстан (Kyrgyzstan)')}</option>
+                    <option value="Uzbekistan">{t('country_uzbekistan', '🇺🇿 Өзбекстан (Uzbekistan)')}</option>
+                    <option value="Kazakhstan">{t('country_kazakhstan', '🇰🇿 Казакстан (Kazakhstan)')}</option>
+                    <option value="Tajikistan">{t('country_tajikistan', '🇹🇯 Тажикстан (Tajikistan)')}</option>
+                    <option value="Turkey">{t('country_turkey', '🇹🇷 Түркия (Turkey)')}</option>
+                    <option value="Central Asia">{t('country_central_asia', '🌐 Борбордук Азия (Central Asia)')}</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label htmlFor="description" className="mb-2 block text-sm font-medium">
-                  Турдун сүрөттөлүшү (Маалыматы)
+                  {t('form_tour_desc', 'Турдун сүрөттөлүшү (Маалыматы)')}
                 </label>
                 <textarea
                   id="description"
@@ -734,11 +767,11 @@ export default function AdminToursPage({ defaultViewMode }) {
                     <div className="flex items-center gap-2">
                       <Globe size={17} className="text-emerald-700" />
                       <h3 className="font-bold text-slate-900 text-sm sm:text-base">
-                        4 тилдеги котормосу (KG · RU · EN · TR)
+                        {t('form_i18n_box_title', '4 тилдеги котормосу (KG · RU · EN · TR)')}
                       </h3>
                     </div>
                     <p className="mt-1 text-xs text-slate-600">
-                      Жогоруга бир эле тилде жазып, <strong>«✨ 4 тилге авто-которуу»</strong> баскычын басыңыз. Кааласаңыз ар бир тилдеги текстти табдардан текшерип, кол менен оңдоп сактай аласыз.
+                      {t('form_i18n_box_desc', 'Жогоруга бир эле тилде жазып, «✨ 4 тилге авто-которуу» баскычын басыңыз. Кааласаңыз ар бир тилдеги текстти табдардан текшерип, кол менен оңдоп сактай аласыз.')}
                     </p>
                   </div>
                   <button
@@ -748,7 +781,7 @@ export default function AdminToursPage({ defaultViewMode }) {
                     className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-xs font-bold shadow-sm transition disabled:opacity-60"
                   >
                     <Sparkles size={14} className={translating ? 'animate-spin' : ''} />
-                    {translating ? 'Которулууда...' : '✨ 4 тилге авто-которуу'}
+                    {translating ? t('form_i18n_translating', 'Которулууда...') : t('form_i18n_auto_btn', '✨ 4 тилге авто-которуу')}
                   </button>
                 </div>
 
@@ -784,7 +817,7 @@ export default function AdminToursPage({ defaultViewMode }) {
                 <div className="grid gap-4 bg-white rounded-xl p-4 border border-emerald-100">
                   <div>
                     <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                      Турдун аталышы — {LANG_TABS.find((t) => t.code === activeLangTab)?.flag}{' '}
+                      {t('form_i18n_title_prefix', 'Турдун аталышы —')} {LANG_TABS.find((t) => t.code === activeLangTab)?.flag}{' '}
                       {LANG_TABS.find((t) => t.code === activeLangTab)?.label} ({activeLangTab.toUpperCase()})
                     </label>
                     <input
@@ -793,13 +826,13 @@ export default function AdminToursPage({ defaultViewMode }) {
                       onChange={(e) =>
                         setI18nTitle((prev) => ({ ...prev, [activeLangTab]: e.target.value }))
                       }
-                      placeholder={`Авто-которулат же ${activeLangTab.toUpperCase()} тилинде өзүңүз жазыңыз...`}
+                      placeholder={t('form_i18n_input_ph_title', `Авто-которулат же ${activeLangTab.toUpperCase()} тилинде өзүңүз жазыңыз...`)}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-emerald-600"
                     />
                   </div>
                   <div>
                     <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                      Турдун сүрөттөлүшү — {LANG_TABS.find((t) => t.code === activeLangTab)?.flag}{' '}
+                      {t('form_i18n_desc_prefix', 'Турдун сүрөттөлүшү —')} {LANG_TABS.find((t) => t.code === activeLangTab)?.flag}{' '}
                       {LANG_TABS.find((t) => t.code === activeLangTab)?.label} ({activeLangTab.toUpperCase()})
                     </label>
                     <textarea
@@ -808,7 +841,7 @@ export default function AdminToursPage({ defaultViewMode }) {
                       onChange={(e) =>
                         setI18nDesc((prev) => ({ ...prev, [activeLangTab]: e.target.value }))
                       }
-                      placeholder={`Авто-которулат же ${activeLangTab.toUpperCase()} тилинде өзүңүз жазыңыз...`}
+                      placeholder={t('form_i18n_input_ph_desc', `Авто-которулат же ${activeLangTab.toUpperCase()} тилинде өзүңүз жазыңыз...`)}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-emerald-600"
                     />
                   </div>
@@ -818,7 +851,7 @@ export default function AdminToursPage({ defaultViewMode }) {
               <div className="grid gap-5 md:grid-cols-3">
                 <div>
                   <label htmlFor="duration_days" className="mb-2 block text-sm font-medium">
-                    Мөөнөтү (күн)
+                    {t('form_tour_duration', 'Мөөнөтү (күн)')}
                   </label>
                   <input
                     id="duration_days"
@@ -835,7 +868,7 @@ export default function AdminToursPage({ defaultViewMode }) {
 
                 <div>
                   <label htmlFor="price" className="mb-2 block text-sm font-medium">
-                    Баасы
+                    {t('form_tour_price', 'Баасы')}
                   </label>
                   <input
                     id="price"
@@ -852,7 +885,7 @@ export default function AdminToursPage({ defaultViewMode }) {
 
                 <div>
                   <label htmlFor="currency" className="mb-2 block text-sm font-medium">
-                    Валюта
+                    {t('form_tour_currency', 'Валюта')}
                   </label>
                   <select
                     id="currency"
@@ -870,39 +903,39 @@ export default function AdminToursPage({ defaultViewMode }) {
               <section className="space-y-4 rounded-xl border border-blue-200 bg-blue-50/50 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-semibold text-slate-900">Турдун чыгуу даталары</h3>
-                    <p className="mt-1 text-sm text-slate-600">Кардар брондоодо тандай ала турган чыгуу жана аяктоо даталарын кошуңуз.</p>
+                    <h3 className="font-semibold text-slate-900">{t('form_departures_title', 'Турдун чыгуу даталары')}</h3>
+                    <p className="mt-1 text-sm text-slate-600">{t('form_departures_sub', 'Кардар брондоодо тандай ала турган чыгуу жана аяктоо даталарын кошуңуз.')}</p>
                   </div>
                   <button type="button" onClick={addDeparture} className="inline-flex items-center gap-2 rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100">
-                    <Plus size={15} /> Дата кошуу
+                    <Plus size={15} /> {t('form_departures_add_btn', 'Дата кошуу')}
                   </button>
                 </div>
-                {loadingDepartures && <p className="text-sm text-slate-500">Даталар жүктөлүүдө...</p>}
+                {loadingDepartures && <p className="text-sm text-slate-500">{t('form_departures_loading', 'Даталар жүктөлүүдө...')}</p>}
                 {!loadingDepartures && departures.map((item, index) => (
                   <div key={item.id ?? `new-${index}`} className="grid gap-3 rounded-lg border border-slate-200 bg-white p-4 md:grid-cols-[1fr_1fr_auto_auto] md:items-end">
-                    <label className="block space-y-1.5 text-sm font-medium text-slate-700">Башталуу датасы
+                    <label className="block space-y-1.5 text-sm font-medium text-slate-700">{t('form_departures_start', 'Башталуу датасы')}
                       <input type="date" required={Boolean(item.start_date || item.end_date)} value={item.start_date || ''} onChange={(event) => updateDeparture(index, 'start_date', event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" />
                     </label>
-                    <label className="block space-y-1.5 text-sm font-medium text-slate-700">Аяктоо датасы
+                    <label className="block space-y-1.5 text-sm font-medium text-slate-700">{t('form_departures_end', 'Аяктоо датасы')}
                       <input type="date" required={Boolean(item.start_date || item.end_date)} min={item.start_date || undefined} value={item.end_date || ''} onChange={(event) => updateDeparture(index, 'end_date', event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" />
                     </label>
-                    <label className="flex items-center gap-2 pb-2 text-sm text-slate-600"><input type="checkbox" checked={item.is_active !== false} onChange={(event) => updateDeparture(index, 'is_active', event.target.checked)} /> Активдүү</label>
-                    <button type="button" onClick={() => removeDeparture(index)} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50">Өчүрүү</button>
+                    <label className="flex items-center gap-2 pb-2 text-sm text-slate-600"><input type="checkbox" checked={item.is_active !== false} onChange={(event) => updateDeparture(index, 'is_active', event.target.checked)} /> {t('form_departures_active', 'Активдүү')}</label>
+                    <button type="button" onClick={() => removeDeparture(index)} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50">{t('btn_delete', 'Өчүрүү')}</button>
                   </div>
                 ))}
-                {!loadingDepartures && departures.length === 0 && <p className="text-sm text-slate-500">Азырынча дата кошула элек.</p>}
+                {!loadingDepartures && departures.length === 0 && <p className="text-sm text-slate-500">{t('form_departures_empty', 'Азырынча дата кошула элек.')}</p>}
               </section>
 
               <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 space-y-3">
                 <label className="flex items-center gap-3 text-sm font-semibold text-slate-800 cursor-pointer">
                   <input name="is_discounted" type="checkbox" checked={form.is_discounted} onChange={updateField} className="h-4 w-4 accent-amber-500" />
-                  <span>Бул турду жеңилдетилген турлар (Discounted Group Tours) бөлүмүндө жарыялоо</span>
+                  <span>{t('form_discount_banner', 'Бул турду жеңилдетилген турлар (Discounted Group Tours) бөлүмүндө жарыялоо')}</span>
                 </label>
                 {form.is_discounted && (
                   <div className="max-w-xs">
-                    <label htmlFor="discount_percent" className="mb-2 block text-sm font-medium">Жеңилдик пайызы (%)</label>
+                    <label htmlFor="discount_percent" className="mb-2 block text-sm font-medium">{t('form_discount_percent', 'Жеңилдик пайызы (%)')}</label>
                     <input id="discount_percent" name="discount_percent" type="number" min="1" max="90" step="1" required value={form.discount_percent} onChange={updateField} className="w-full rounded-lg border border-slate-300 px-3 py-3" />
-                    <p className="mt-2 text-sm text-slate-600">Жеңилдетилген баасы: {form.price !== '' && Number.isFinite(Number(form.price)) ? (Number(form.price) * (1 - Number(form.discount_percent || 0) / 100)).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'} {form.currency}</p>
+                    <p className="mt-2 text-sm text-slate-600">{t('form_discounted_price_label', 'Жеңилдетилген баасы:')} {form.price !== '' && Number.isFinite(Number(form.price)) ? (Number(form.price) * (1 - Number(form.discount_percent || 0) / 100)).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—'} {form.currency}</p>
                   </div>
                 )}
               </section>
@@ -915,7 +948,7 @@ export default function AdminToursPage({ defaultViewMode }) {
                   onChange={updateField}
                   className="h-4 w-4"
                 />
-                Тур сайтта активдүү жарыялансын
+                {t('form_active_publish', 'Тур сайтта активдүү жарыялансын')}
               </label>
 
               <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-100">
@@ -924,7 +957,7 @@ export default function AdminToursPage({ defaultViewMode }) {
                   disabled={saving}
                   className="btn-pill-dark text-xs disabled:opacity-60"
                 >
-                  {saving ? 'Сакталууда...' : editingId ? 'Өзгөртүүлөрдү сактоо' : 'Турду кошуу'}
+                  {saving ? t('form_saving', 'Сакталууда...') : editingId ? t('form_save_changes', 'Өзгөртүүлөрдү сактоо') : t('form_add_tour', 'Турду кошуу')}
                 </button>
 
                 <button
@@ -932,7 +965,7 @@ export default function AdminToursPage({ defaultViewMode }) {
                   onClick={() => setFormOpen(false)}
                   className="px-6 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition"
                 >
-                  Жокко чыгаруу
+                  {t('form_cancel', 'Жокко чыгаруу')}
                 </button>
               </div>
             </form>

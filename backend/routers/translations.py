@@ -336,7 +336,38 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
     if source_lang != "auto":
         sources_to_try.append("auto")
 
+    ctx = ssl._create_unverified_context()
+
     for sl in sources_to_try:
+        # 1. Primary: HTTP POST with urlencoded form body
+        # POST completely avoids URL length limits, handling multi-paragraph tour descriptions cleanly.
+        try:
+            form_data = urllib.parse.urlencode({
+                "client": "gtx",
+                "sl": sl,
+                "tl": target_lang,
+                "dt": "t",
+                "q": text,
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                "https://translate.googleapis.com/translate_a/single",
+                data=form_data,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+                    "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
+                    "Accept": "*/*",
+                },
+            )
+            with urllib.request.urlopen(req, context=ctx, timeout=10.0) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+                if isinstance(payload, list) and payload and isinstance(payload[0], list):
+                    translated = "".join(part[0] for part in payload[0] if part and part[0])
+                    if translated and translated.strip():
+                        return apply_glossary_fixes(translated.strip(), target_lang, text)
+        except Exception:
+            pass
+
+        # 2. Secondary: HTTP GET query
         try:
             q = urllib.parse.quote(text)
             url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={sl}&tl={target_lang}&dt=t&q={q}"
@@ -346,7 +377,6 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
                 },
             )
-            ctx = ssl._create_unverified_context()
             with urllib.request.urlopen(req, context=ctx, timeout=6.0) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
                 if isinstance(payload, list) and payload and isinstance(payload[0], list):
@@ -354,7 +384,42 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
                     if translated and translated.strip():
                         return apply_glossary_fixes(translated.strip(), target_lang, text)
         except Exception:
-            continue
+            pass
+
+    # 3. Multiline fallback: split into paragraphs if entire block failed
+    if "\n" in text:
+        paragraphs = text.split("\n")
+        translated_parts = []
+        any_success = False
+        for p in paragraphs:
+            p_clean = p.strip()
+            if not p_clean:
+                translated_parts.append("")
+                continue
+            sub_tr = google_translate_single(p_clean, target_lang, source_lang)
+            if sub_tr:
+                translated_parts.append(sub_tr)
+                any_success = True
+            else:
+                translated_parts.append(p_clean)
+        if any_success:
+            return apply_glossary_fixes("\n".join(translated_parts), target_lang, text)
+
+    # 4. Secondary fallback: MyMemory public API
+    try:
+        sl_mm = "ru" if source_lang == "auto" else source_lang
+        if sl_mm != target_lang and target_lang in ("en", "ru", "tr"):
+            q_enc = urllib.parse.quote(text[:600])
+            mm_url = f"https://api.mymemory.translated.net/get?q={q_enc}&langpair={sl_mm}|{target_lang}"
+            mm_req = urllib.request.Request(mm_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(mm_req, context=ctx, timeout=5.0) as mm_resp:
+                mm_data = json.loads(mm_resp.read().decode("utf-8"))
+                mm_tr = mm_data.get("responseData", {}).get("translatedText")
+                if mm_tr and mm_tr.strip() and not mm_tr.startswith("MYMEMORY WARNING"):
+                    return apply_glossary_fixes(mm_tr.strip(), target_lang, text)
+    except Exception:
+        pass
+
     return None
 
 
@@ -411,6 +476,34 @@ def offline_glossary_translate(text: str, target_lang: str, source_lang: str) ->
     return res
 
 
+def is_valid_translation_entry(entry: dict, source_text: str) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    for k in ("en", "ru", "ky", "tr"):
+        val = (entry.get(k) or "").strip()
+        if not val:
+            return False
+
+    src_has_cyrillic = bool(re.search(r"[а-яёөүң]", source_text, re.IGNORECASE))
+    en_val = (entry.get("en") or "").strip()
+    tr_val = (entry.get("tr") or "").strip()
+
+    # English must NEVER contain Cyrillic characters
+    if re.search(r"[а-яёөүң]", en_val, re.IGNORECASE):
+        return False
+
+    # If source is Cyrillic, Turkish must NEVER contain Cyrillic characters
+    if src_has_cyrillic and re.search(r"[а-яёөүң]", tr_val, re.IGNORECASE):
+        return False
+
+    # If source has more than 3 words and has Cyrillic, English or Turkish must not be verbatim Russian/Kyrgyz
+    if src_has_cyrillic and len(source_text.split()) > 3:
+        if en_val.lower() == source_text.strip().lower() or tr_val.lower() == source_text.strip().lower():
+            return False
+
+    return True
+
+
 def translate_text_to_all_langs(
     text: str,
     existing_custom: Dict[str, Dict[str, str]],
@@ -442,7 +535,7 @@ def translate_text_to_all_langs(
 
     if clean in existing_custom:
         entry = existing_custom[clean]
-        if all(entry.get(k) for k in ("en", "ru", "ky", "tr")):
+        if is_valid_translation_entry(entry, clean):
             res = {
                 "en": entry["en"],
                 "ru": entry["ru"],
