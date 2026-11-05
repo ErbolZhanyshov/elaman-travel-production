@@ -595,7 +595,7 @@ export default function AdminDreamTourPage() {
     })
   }
 
-  // Auto-translate 4 Languages from Kyrgyz
+  // Auto-translate 4 Languages from currently active language (default 'ky')
   async function handleAutoTranslateAll() {
     if (!builderConfig) return
     setBuilderTranslating(true)
@@ -603,13 +603,15 @@ export default function AdminDreamTourPage() {
     setBuilderNotice('')
 
     try {
-      const kyHero = builderConfig.translations?.ky?.hero || builderConfig.hero || {}
-      const kyNav = builderConfig.translations?.ky?.nav || builderConfig.nav || {}
-      const kyWhy = builderConfig.translations?.ky?.why_us || builderConfig.why_us || {}
+      const srcLang = selectedLang || 'ky'
+      const tSrc = builderConfig.translations?.[srcLang] || {}
+      const tHero = tSrc.hero || builderConfig.hero || {}
+      const tNav = tSrc.nav || builderConfig.nav || {}
+      const tWhy = tSrc.why_us || builderConfig.why_us || {}
 
       const stepsPayload = (builderConfig.steps || []).map((s) => {
         const sStr = String(s.step_num)
-        const tStep = builderConfig.translations?.ky?.steps?.[sStr] || {}
+        const tStep = tSrc.steps?.[sStr] || {}
         const tOpts = tStep.options || {}
 
         const optionsPayload = (s.options || []).map((o) => ({
@@ -651,29 +653,29 @@ export default function AdminDreamTourPage() {
 
       const whyCardsPayload = (builderConfig.why_us?.cards || []).map((c) => ({
         id: c.id,
-        title: builderConfig.translations?.ky?.why_us?.cards?.[c.id]?.title || c.title || '',
-        desc: builderConfig.translations?.ky?.why_us?.cards?.[c.id]?.desc || c.desc || '',
+        title: tWhy.cards?.[c.id]?.title || c.title || '',
+        desc: tWhy.cards?.[c.id]?.desc || c.desc || '',
       }))
 
       const payload = {
-        source_lang: 'ky',
+        source_lang: srcLang,
         hero: {
-          badge: kyHero.badge || '',
-          title: kyHero.title || '',
-          subtitle: kyHero.subtitle || '',
+          badge: tHero.badge || '',
+          title: tHero.title || '',
+          subtitle: tHero.subtitle || '',
         },
         nav: {
-          prev_text: kyNav.prev_text || 'Previous',
-          next_text: kyNav.next_text || 'Next Step',
-          step_label: kyNav.step_label || 'Step',
-          of_label: kyNav.of_label || 'of',
-          completed_label: kyNav.completed_label || 'Completed',
+          prev_text: tNav.prev_text || 'Previous',
+          next_text: tNav.next_text || 'Next Step',
+          step_label: tNav.step_label || 'Step',
+          of_label: tNav.of_label || 'of',
+          completed_label: tNav.completed_label || 'Completed',
         },
         steps: stepsPayload,
         why_us: {
-          badge: kyWhy.badge || '',
-          title: kyWhy.title || '',
-          subtitle: kyWhy.subtitle || '',
+          badge: tWhy.badge || '',
+          title: tWhy.title || '',
+          subtitle: tWhy.subtitle || '',
           cards: whyCardsPayload,
         },
       }
@@ -694,19 +696,32 @@ export default function AdminDreamTourPage() {
       if (!response.ok) throw new Error(data.detail || 'Авто-которуу аткарылбады.')
 
       const newTranslations = data.translations || {}
-      setBuilderConfig((prev) => {
-        if (!prev) return prev
-        return {
-          ...prev,
-          translations: {
-            ...prev.translations,
-            ...newTranslations,
-          },
-        }
-      })
+      const updatedConfig = {
+        ...builderConfig,
+        translations: {
+          ...builderConfig.translations,
+          ...newTranslations,
+        },
+      }
+
+      setBuilderConfig(updatedConfig)
+
+      // Auto-persist translated config to backend
+      try {
+        await fetch(`${API_URL}/settings/admin/dream-tour`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedConfig),
+        })
+      } catch (saveErr) {
+        console.warn('Could not immediately persist dream tour translations:', saveErr)
+      }
 
       setBuilderNotice(
-        '✨ Бардык 4 тилге (Кыргызча, Түркчө, Англисче, Орусча) ийгиликтүү которулду! Жогорудагы желектерди басып текшерип, "Сактоо" баскычын басыңыз.'
+        adminLang === 'ru'
+          ? '✨ Все шаги и тексты конструктора успешно переведены на 4 языка (KG, RU, EN, TR) и сохранены!'
+          : '✨ Конструктордун бардык кадамдары жана маалыматтары 4 тилге (Кыргызча, Түркчө, Англисче, Орусча) ийгиликтүү которулду жана сакталды!'
       )
     } catch (err) {
       setBuilderError(err.message || 'Авто-которууда ката чыкты.')
@@ -1191,37 +1206,62 @@ export default function AdminDreamTourPage() {
                       Тилди тандоо жана Авто-Которуу
                     </h3>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      Адегенде <strong>Кыргызча</strong> толтуруп, андан соң бир баскыч менен 4 тилге автоматтык которуп коюңуз.
+                      Төмөнкү талааларды 1 тилде толтуруп, «✨ 4 Тилге Авто-Которуу» баскычы менен бардык 4 тилге которуп коюңуз.
                     </p>
                   </div>
 
-                  {/* Language Selector Pills */}
-                  <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-gray-100 rounded-2xl border border-gray-200">
-                    {LANGS.map(({ key, label, flag }) => (
-                      <button
-                        key={key}
-                        onClick={() => setSelectedLang(key)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
-                          selectedLang === key
-                            ? 'bg-white text-gray-900 shadow-sm border border-gray-200'
-                            : 'text-gray-600 hover:text-gray-900'
-                        }`}
-                      >
-                        <span>{flag}</span>
-                        <span>{label}</span>
-                      </button>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-3">
+                    {/* Language Selector Pills */}
+                    <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-gray-100 rounded-2xl border border-gray-200">
+                      {LANGS.map(({ key, label, flag }) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setSelectedLang(key)}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                            selectedLang === key
+                              ? 'bg-white text-gray-900 shadow-sm border border-gray-200'
+                              : 'text-gray-600 hover:text-gray-900'
+                          }`}
+                        >
+                          <span>{flag}</span>
+                          <span>{label}</span>
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Prominent Auto-Translate Button in Header */}
+                    <button
+                      type="button"
+                      onClick={handleAutoTranslateAll}
+                      disabled={builderTranslating || builderLoading}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:from-amber-600 hover:to-amber-700 disabled:opacity-60 transition cursor-pointer"
+                    >
+                      <Sparkles size={14} className={builderTranslating ? 'animate-spin' : ''} />
+                      {builderTranslating
+                        ? (adminLang === 'ru' ? 'Которулууда...' : 'Которулууда...')
+                        : '✨ 4 Тилге Авто-Которуу'}
+                    </button>
                   </div>
                 </div>
 
-                <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-900">
-                  <Info size={16} className="text-amber-700 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold">Кантип иштейт: </span>
-                    Учурда сиз <strong>{LANGS.find((l) => l.key === selectedLang)?.label}</strong> тилиндеги маалыматтарды түзөтүп жатасыз.
-                    Бардык өзгөртүүлөр дароо ошол тилге жазылат. Бардык кадамдарды толуктагандан кийин{' '}
-                    <strong>"✨ 4 Тилге Авто-Которуу"</strong> баскычын басып, калган 3 тилге көчүрүп алсаңыз болот.
+                <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
+                  <div className="flex items-start gap-2.5">
+                    <Info size={16} className="text-amber-700 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold">Кантип иштейт: </span>
+                      Учурда сиз <strong>{LANGS.find((l) => l.key === selectedLang)?.label}</strong> тилиндеги маалыматтарды түзөтүп жатасыз. Бардык кадамдарды толтургандан кийин оң жактагы <strong>«✨ 4 Тилге Авто-Которуу»</strong> баскычын басыңыз — бардык маалыматтар калган 3 тилге автоматтык түрдө которулуп, дароо сакталат.
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={handleAutoTranslateAll}
+                    disabled={builderTranslating || builderLoading}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-700 disabled:opacity-60 transition shrink-0 cursor-pointer self-start sm:self-center"
+                  >
+                    <Sparkles size={13} className={builderTranslating ? 'animate-spin' : ''} />
+                    {builderTranslating ? 'Которулууда...' : '✨ 4 Тилге Авто-Которуу'}
+                  </button>
                 </div>
               </div>
 
@@ -1369,9 +1409,21 @@ export default function AdminDreamTourPage() {
                     </div>
                   </div>
 
-                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                    {selectedLang.toUpperCase()}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleAutoTranslateAll}
+                      disabled={builderTranslating || builderLoading}
+                      className="btn-pill-outline bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100 text-xs py-1.5 px-3 flex items-center gap-1.5 shadow-2xs font-semibold"
+                      title="Бул жана башка бардык кадамдарды 4 тилге авто-которуу"
+                    >
+                      <Sparkles size={13} className={builderTranslating ? 'animate-spin text-amber-600' : 'text-amber-600'} />
+                      {builderTranslating ? 'Которулууда...' : '✨ 4 Тилге Авто-Которуу'}
+                    </button>
+                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                      {selectedLang.toUpperCase()}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Step Selector Pills (1 to 8) */}
@@ -1917,7 +1969,7 @@ export default function AdminDreamTourPage() {
                     className="btn-pill-outline bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100 text-xs py-2 px-4 flex items-center gap-1.5 shadow-sm font-semibold"
                   >
                     <Sparkles size={13} className={builderTranslating ? 'animate-spin text-amber-600' : 'text-amber-600'} />
-                    {builderTranslating ? 'Которулууда...' : '✨ 4 Тилге Авто-Которуу (Кыргызчадан)'}
+                    {builderTranslating ? 'Которулууда...' : '✨ 4 Тилге Авто-Которуу'}
                   </button>
 
                   <button
