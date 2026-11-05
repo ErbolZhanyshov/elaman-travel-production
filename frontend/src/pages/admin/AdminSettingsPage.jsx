@@ -399,9 +399,10 @@ export default function AdminSettingsPage() {
   const { t, adminLang } = useAdminLang()
   const [activeTab, setActiveTab] = useState('logo')
   const [settings, setSettings] = useState({
-    // 0. Site Logo
+    // 0. Site Logo & Favicon
     site_logo: '',
     site_logo_hide_text: 'false',
+    site_favicon: '',
 
     // Contacts & Socials
     site_title: 'Elaman Travel',
@@ -1359,14 +1360,16 @@ export default function AdminSettingsPage() {
         } catch (_) {}
       }
 
-      // Sync logo in localStorage & notify admin layout and other windows
+      // Sync logo & favicon in localStorage & notify admin layout and other windows
       try {
         localStorage.setItem('elaman_site_logo', settings.site_logo || '')
+        localStorage.setItem('elaman_site_favicon', settings.site_favicon || '')
         localStorage.setItem('elaman_site_logo_hide_text', settings.site_logo_hide_text || 'false')
         window.dispatchEvent(
           new CustomEvent('site-logo-updated', {
             detail: {
               site_logo: settings.site_logo || '',
+              site_favicon: settings.site_favicon || '',
               site_logo_hide_text: settings.site_logo_hide_text || 'false',
             },
           })
@@ -1383,7 +1386,7 @@ export default function AdminSettingsPage() {
 
   async function handleImageUpload(fieldKey, file) {
     if (!file) return
-    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/ico']
     if (!allowed.includes(file.type)) {
       setError('JPEG, PNG, WebP же SVG форматындагы сүрөттү гана тандай аласыз.')
       return
@@ -1967,6 +1970,128 @@ export default function AdminSettingsPage() {
                 <span className="text-[11px] text-gray-400 block">
                   Сүрөт жүктөлгөндө автоматтык түрдө толтурулат. Зарыл болсо түз URL да жазсаңыз болот.
                 </span>
+              </div>
+            </div>
+
+            {/* ── BROWSER TAB FAVICON (ВКЛАДКАДАГЫ ЛОГОТИП) ── */}
+            <div className="rounded-2xl border border-gray-200 p-5 sm:p-6 bg-white space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                <div>
+                  <h4 className="text-sm font-bold text-gray-900">Сайттын Favicon белгиси (Браузер вкладкасындагы логотип)</h4>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Браузердин вкладкасында, кыстармаларда (закладка) жана мобилдик телефондо көрүнүүчү чарчы сөлөкөт.
+                  </p>
+                </div>
+                {settings.site_favicon && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm('Жеке faviconду тазалап, расмий Elaman Travel белгисине кайтууну каалайсызбы?')) {
+                        setSettings((prev) => ({
+                          ...prev,
+                          site_favicon: '',
+                        }))
+                        setNotice('Favicon тазаланды. Сактоо үчүн "Бардыгын сактоо" баскычын басыңыз.')
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition"
+                  >
+                    <Trash2 size={13} />
+                    Дефолт белгиге кайтуу
+                  </button>
+                )}
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                {/* Upload box */}
+                <div>
+                  <label
+                    htmlFor="site_favicon_input"
+                    className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white p-6 text-center transition-all hover:border-black hover:bg-gray-50/80 shadow-2xs min-h-[150px]"
+                  >
+                    <input
+                      id="site_favicon_input"
+                      type="file"
+                      accept="image/png,image/svg+xml,image/webp,image/x-icon,image/vnd.microsoft.icon"
+                      className="hidden"
+                      disabled={uploadingKey === 'site_favicon'}
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) {
+                          handleImageUpload('site_favicon', e.target.files[0])
+                        }
+                        e.target.value = ''
+                      }}
+                    />
+
+                    {uploadingKey === 'site_favicon' ? (
+                      <div className="flex flex-col items-center gap-2">
+                        <Loader2 className="w-8 h-8 animate-spin text-black" />
+                        <span className="text-xs font-bold text-gray-700">R2 булутуна жүктөлүүдө...</span>
+                        <span className="text-[11px] text-gray-400">Бир нече секунд күтө туруңуз</span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 group-hover:scale-105 group-hover:bg-gray-200 transition">
+                          <Upload size={18} />
+                        </div>
+                        <span className="text-xs font-bold text-gray-900">
+                          {settings.site_favicon ? 'Faviconду алмаштыруу' : 'Компьютерден Favicon тандоо'}
+                        </span>
+                        <span className="text-[11px] text-gray-500">
+                          Чарчы PNG же ICO форматы (1:1 катыш)
+                        </span>
+                      </div>
+                    )}
+                  </label>
+                </div>
+
+                {/* Browser Tab Live Simulation */}
+                <div className="rounded-2xl border border-gray-200 bg-slate-900 text-white p-5 flex flex-col justify-between shadow-sm">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                      Браузер вкладкасында кандай чыгат?
+                    </span>
+                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/70 border border-emerald-800 px-2 py-0.5 rounded-full">
+                      Активдүү
+                    </span>
+                  </div>
+
+                  <div className="bg-[#202124] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 border border-slate-700 max-w-[280px]">
+                    <img
+                      src={settings.site_favicon || '/favicon.png'}
+                      alt="Favicon"
+                      className="w-4 h-4 object-contain rounded-xs shrink-0"
+                      onError={(e) => { e.currentTarget.src = '/favicon.png' }}
+                    />
+                    <span className="text-xs font-medium text-slate-200 truncate">
+                      Destinations — Elaman Travel
+                    </span>
+                    <span className="text-slate-500 text-xs ml-auto">✕</span>
+                  </div>
+
+                  <p className="text-[11px] text-slate-400 mt-3">
+                    {settings.site_favicon ? 'Булуттагы (R2) жеке белги' : 'Расмий тоо-боз үй белгиси (/favicon.png)'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Direct Favicon URL */}
+              <div className="space-y-1.5 pt-1">
+                <span className="text-xs font-bold text-gray-700 uppercase tracking-wider block">
+                  Faviconдун түз шилтемеси (URL)
+                </span>
+                <input
+                  type="text"
+                  value={settings.site_favicon || ''}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      site_favicon: e.target.value,
+                    }))
+                  }
+                  placeholder="https://... же бош калтырыңыз (/favicon.png колдонулат)"
+                  className="w-full text-xs font-mono bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-black"
+                />
               </div>
             </div>
 

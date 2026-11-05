@@ -194,6 +194,13 @@ export default function AdminLayout({ children }) {
       return ''
     }
   })
+  const [siteFavicon, setSiteFavicon] = useState(() => {
+    try {
+      return localStorage.getItem('elaman_site_favicon') || ''
+    } catch (_) {
+      return ''
+    }
+  })
   const [hideLogoText, setHideLogoText] = useState(() => {
     try {
       return localStorage.getItem('elaman_site_logo_hide_text') === 'true'
@@ -207,8 +214,8 @@ export default function AdminLayout({ children }) {
   const location = useLocation()
 
   useEffect(() => {
-    updateFavicon(siteLogo || '/favicon.png')
-  }, [siteLogo])
+    updateFavicon(siteFavicon || '/favicon.png')
+  }, [siteFavicon])
 
   useEffect(() => {
     let active = true
@@ -218,19 +225,33 @@ export default function AdminLayout({ children }) {
         const res = await fetch(`${getApiUrl()}/settings/`)
         if (res.ok) {
           const data = await res.json()
-          if (active && data && data.site_logo !== undefined) {
-            let logoUrl = data.site_logo || ''
-            if (logoUrl && !logoUrl.startsWith('http') && !logoUrl.startsWith('data:')) {
-              const clean = logoUrl.replace(/^\/+/, '').replace(/^media\/images\//, '')
-              logoUrl = `${getApiUrl()}/media/images/${clean}`
+          if (active && data) {
+            if (data.site_logo !== undefined) {
+              let logoUrl = data.site_logo || ''
+              if (logoUrl && !logoUrl.startsWith('http') && !logoUrl.startsWith('data:')) {
+                const clean = logoUrl.replace(/^\/+/, '').replace(/^media\/images\//, '')
+                logoUrl = `${getApiUrl()}/media/images/${clean}`
+              }
+              const hide = String(data.site_logo_hide_text) === 'true'
+              setSiteLogo(logoUrl)
+              setHideLogoText(hide)
+              try {
+                localStorage.setItem('elaman_site_logo', logoUrl)
+                localStorage.setItem('elaman_site_logo_hide_text', hide ? 'true' : 'false')
+              } catch (_) {}
             }
-            const hide = String(data.site_logo_hide_text) === 'true'
-            setSiteLogo(logoUrl)
-            setHideLogoText(hide)
-            try {
-              localStorage.setItem('elaman_site_logo', logoUrl)
-              localStorage.setItem('elaman_site_logo_hide_text', hide ? 'true' : 'false')
-            } catch (_) {}
+            if (data.site_favicon !== undefined) {
+              let favUrl = data.site_favicon || ''
+              if (favUrl && !favUrl.startsWith('http') && !favUrl.startsWith('data:')) {
+                const clean = favUrl.replace(/^\/+/, '').replace(/^media\/images\//, '')
+                favUrl = `${getApiUrl()}/media/images/${clean}`
+              }
+              setSiteFavicon(favUrl)
+              try {
+                if (favUrl) localStorage.setItem('elaman_site_favicon', favUrl)
+                else localStorage.removeItem('elaman_site_favicon')
+              } catch (_) {}
+            }
           }
         }
       } catch (_) {}
@@ -240,8 +261,9 @@ export default function AdminLayout({ children }) {
 
     const onLogoUpdated = (e) => {
       if (e?.detail) {
-        setSiteLogo(e.detail.site_logo || '')
-        setHideLogoText(String(e.detail.site_logo_hide_text) === 'true')
+        if (e.detail.site_logo !== undefined) setSiteLogo(e.detail.site_logo || '')
+        if (e.detail.site_logo_hide_text !== undefined) setHideLogoText(String(e.detail.site_logo_hide_text) === 'true')
+        if (e.detail.site_favicon !== undefined) setSiteFavicon(e.detail.site_favicon || '')
       }
     }
     window.addEventListener('site-logo-updated', onLogoUpdated)
@@ -251,10 +273,6 @@ export default function AdminLayout({ children }) {
       window.removeEventListener('site-logo-updated', onLogoUpdated)
     }
   }, [])
-
-  useEffect(() => {
-    updateFavicon(siteLogo || '/favicon.png')
-  }, [siteLogo])
 
   useEffect(() => {
     let active = true

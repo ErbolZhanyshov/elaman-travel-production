@@ -2313,6 +2313,41 @@ const ADMIN_DOM_MAP = [
     tr: 'Bağlantı adresi:',
   },
   {
+    ky: 'Сайттын Favicon белгиси (Браузер вкладкасындагы логотип)',
+    ru: 'Favicon сайта (Логотип во вкладке браузера)',
+    tr: 'Site Favicon Simgesi (Tarayıcı Sekmesi Logosu)',
+  },
+  {
+    ky: 'Браузердин вкладкасында, кыстармаларда (закладка) жана мобилдик телефондо көрүнүүчү чарчы сөлөкөт.',
+    ru: 'Квадратный значок, отображаемый во вкладке браузера, закладках и на мобильных устройствах.',
+    tr: 'Tarayıcı sekmesinde, yer imlerinde ve mobilde görünen kare simge.',
+  },
+  {
+    ky: 'Браузер вкладкасында кандай чыгат?',
+    ru: 'Как отображается во вкладке браузера?',
+    tr: 'Tarayıcı sekmesinde nasıl görünür?',
+  },
+  {
+    ky: 'Faviconду алмаштыруу',
+    ru: 'Заменить Favicon',
+    tr: 'Favicon Değiştir',
+  },
+  {
+    ky: 'Компьютерден Favicon тандоо',
+    ru: 'Выбрать Favicon с компьютера',
+    tr: 'Bilgisayardan Favicon Seç',
+  },
+  {
+    ky: 'Чарчы PNG же ICO форматы (1:1 катыш)',
+    ru: 'Квадратный формат PNG или ICO (соотношение 1:1)',
+    tr: 'Kare PNG veya ICO formatı (1:1 oran)',
+  },
+  {
+    ky: 'Faviconдун түз шилтемеси (URL)',
+    ru: 'Прямая ссылка на Favicon (URL)',
+    tr: 'Favicon Doğrudan Bağlantısı (URL)',
+  },
+  {
     ky: 'Көрүнүктүү жердин сүрөттөрү',
     ru: 'Фотографии достопримечательности',
     tr: 'Gezilecek Yerin Fotoğrafları',

@@ -27,6 +27,9 @@ ALLOWED_TYPES = {
     "image/png": ".png",
     "image/webp": ".webp",
     "image/svg+xml": ".svg",
+    "image/x-icon": ".ico",
+    "image/vnd.microsoft.icon": ".ico",
+    "image/ico": ".ico",
 }
 
 IMAGE_SIGNATURES = {
@@ -41,6 +44,9 @@ IMAGE_SIGNATURES = {
         b"<svg" in content[:1024].lower()
         or b"<?xml" in content[:100].lower()
     ),
+    "image/x-icon": lambda content: content.startswith(b"\x00\x00\x01\x00"),
+    "image/vnd.microsoft.icon": lambda content: content.startswith(b"\x00\x00\x01\x00"),
+    "image/ico": lambda content: content.startswith(b"\x00\x00\x01\x00"),
 }
 
 

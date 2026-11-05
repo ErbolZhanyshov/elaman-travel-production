@@ -98,10 +98,12 @@
   }
 
   let activeLogo = '';
+  let activeFavicon = '';
   let activeHideText = false;
 
   try {
     activeLogo = localStorage.getItem('elaman_site_logo') || '';
+    activeFavicon = localStorage.getItem('elaman_site_favicon') || '';
     activeHideText = localStorage.getItem('elaman_site_logo_hide_text') === 'true';
   } catch (_) {}
 
@@ -109,9 +111,8 @@
     const url = (logoUrl !== undefined && logoUrl !== null) ? String(logoUrl).trim() : activeLogo;
     const shouldHide = (hideText !== undefined && hideText !== null) ? (hideText === true || String(hideText) === 'true') : activeHideText;
 
-    if (url) {
-      updateFavicon(url);
-    }
+    // Browser tab favicon should always be dedicated favicon (never wide banner logo)
+    updateFavicon(activeFavicon || 'favicon.png');
 
     const logos = document.querySelectorAll('.navbar__logo');
     if (!logos || !logos.length) return;
@@ -207,16 +208,20 @@
         const res = await fetch(`${base}/settings/`, { cache: 'no-cache' });
         if (res.ok) {
           const data = await res.json();
-          if (data && data.site_logo !== undefined) {
+          if (data && (data.site_logo !== undefined || data.site_favicon !== undefined)) {
             const resolved = data.site_logo ? resolveLogoUrl(data.site_logo, base) : '';
+            const resolvedFav = data.site_favicon ? resolveLogoUrl(data.site_favicon, base) : '';
             const hide = String(data.site_logo_hide_text) === 'true';
             activeLogo = resolved;
+            activeFavicon = resolvedFav;
             activeHideText = hide;
             try {
               localStorage.setItem('elaman_site_logo', resolved);
+              if (resolvedFav) localStorage.setItem('elaman_site_favicon', resolvedFav);
+              else localStorage.removeItem('elaman_site_favicon');
               localStorage.setItem('elaman_site_logo_hide_text', hide ? 'true' : 'false');
             } catch (_) {}
-            updateFavicon(resolved || 'favicon.png');
+            updateFavicon(resolvedFav || 'favicon.png');
             applySiteLogo(resolved, hide);
             return;
           }
@@ -232,7 +237,7 @@
   window.updateFavicon = updateFavicon;
 
   // Immediate execution for cached logo & tab favicon
-  updateFavicon(activeLogo || 'favicon.png');
+  updateFavicon(activeFavicon || 'favicon.png');
   applySiteLogo();
 
   // On DOM ready and window load
@@ -295,11 +300,12 @@
     });
 
     window.addEventListener('storage', (e) => {
-      if (e.key === 'elaman_site_logo' || e.key === 'elaman_site_logo_hide_text') {
+      if (e.key === 'elaman_site_logo' || e.key === 'elaman_site_logo_hide_text' || e.key === 'elaman_site_favicon') {
         try {
           activeLogo = localStorage.getItem('elaman_site_logo') || '';
+          activeFavicon = localStorage.getItem('elaman_site_favicon') || '';
           activeHideText = localStorage.getItem('elaman_site_logo_hide_text') === 'true';
-          updateFavicon(activeLogo || 'favicon.png');
+          updateFavicon(activeFavicon || 'favicon.png');
           applySiteLogo(activeLogo, activeHideText);
         } catch (_) {}
       }
@@ -308,8 +314,9 @@
     window.addEventListener('site-logo-updated', (e) => {
       if (e && e.detail) {
         activeLogo = e.detail.site_logo || '';
+        activeFavicon = e.detail.site_favicon || '';
         activeHideText = String(e.detail.site_logo_hide_text) === 'true';
-        updateFavicon(activeLogo || 'favicon.png');
+        updateFavicon(activeFavicon || 'favicon.png');
         applySiteLogo(activeLogo, activeHideText);
       }
     });

@@ -49,9 +49,10 @@ def normalize_whatsapp_digits(phone: str) -> str:
     return digits
 
 DEFAULT_SETTINGS = {
-    # ── Сайттын Логотиби (Site Logo) ──
+    # ── Сайттын Логотиби (Site Logo & Favicon) ──
     "site_logo": "",
     "site_logo_hide_text": "false",
+    "site_favicon": "",
 
     # ── Байланыш жана Соцтармактар ──
     "site_title": "Elaman Travel",
