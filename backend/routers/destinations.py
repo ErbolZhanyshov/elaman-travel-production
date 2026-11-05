@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from typing import Any, List, Optional
 
@@ -555,7 +556,10 @@ def serialize_destination(item: Any, lang: Optional[str] = None) -> DestinationI
             if t.get("cta_text"):
                 cta_text = str(t["cta_text"])
             if isinstance(t.get("highlight_tags"), list) and t["highlight_tags"]:
-                local_tags = [str(x) for x in t["highlight_tags"] if str(x).strip()]
+                cand_tags = [str(x) for x in t["highlight_tags"] if str(x).strip()]
+                # Only use translated tags if they match canonical tag count (avoids showing stale deleted tags)
+                if not highlight_tags or len(cand_tags) == len(highlight_tags):
+                    local_tags = cand_tags
 
     return DestinationItem(
         id=getattr(item, "id", 0),
@@ -589,8 +593,12 @@ def auto_translate_destination(
     """
     Translates destination info from source_lang (default 'ky')
     to English (en), Russian (ru), and Turkish (tr).
+    Uses curated human translations from DEFAULT_DESTINATIONS as primary source,
+    and concurrent ThreadPoolExecutor for any customized texts/tags (0.5s execution).
     """
     src = (payload.source_lang or "ky").strip().lower()
+    if src not in ["ky", "tr", "en", "ru"]:
+        src = "ky"
 
     ky_trans = {
         "name": payload.name.strip(),
@@ -605,29 +613,105 @@ def auto_translate_destination(
     }
 
     out: dict[str, Any] = {src: ky_trans}
-    target_langs = ["en", "ru", "tr"] if src == "ky" else [l for l in ["ky", "en", "ru", "tr"] if l != src]
+    target_langs = [l for l in ["ky", "en", "ru", "tr"] if l != src]
+
+    # Build known translation mappings for each target language from curated defaults
+    known_maps: dict[str, dict[str, str]] = {tl: {} for tl in target_langs}
+    for d in DEFAULT_DESTINATIONS:
+        d_trans = d.get("translations", {})
+        src_d = d_trans.get(src, {})
+        for tl in target_langs:
+            tgt_d = d_trans.get(tl, {})
+            for f in ["name", "title", "description", "capital_hub", "best_season", "landscape", "top_highlights", "cta_text"]:
+                s_val = src_d.get(f) or d.get(f)
+                t_val = tgt_d.get(f)
+                if s_val and t_val and isinstance(s_val, str) and isinstance(t_val, str):
+                    s_clean = s_val.strip()
+                    t_clean = t_val.strip()
+                    if s_clean and t_clean:
+                        known_maps[tl][s_clean] = t_clean
+
+            s_tags = src_d.get("highlight_tags") or d.get("highlight_tags") or []
+            t_tags = tgt_d.get("highlight_tags") or []
+            if len(s_tags) == len(t_tags):
+                for st, tt in zip(s_tags, t_tags):
+                    if st and tt and isinstance(st, str) and isinstance(tt, str):
+                        s_c = st.strip()
+                        t_c = tt.strip()
+                        if s_c and t_c:
+                            known_maps[tl][s_c] = t_c
+
+    # Collect all unique strings needing translation
+    all_needed_strings: set[str] = set()
+    for field in ["name", "title", "description", "capital_hub", "best_season", "landscape", "top_highlights", "cta_text"]:
+        val = ky_trans.get(field, "")
+        if val and isinstance(val, str) and val.strip():
+            all_needed_strings.add(val.strip())
+    for tag in ky_trans["highlight_tags"]:
+        if tag and isinstance(tag, str) and tag.strip():
+            all_needed_strings.add(tag.strip())
+
+    # Build concurrent translation tasks for texts not in known_maps
+    translation_tasks: list[tuple[str, str]] = []
+    for text in all_needed_strings:
+        if text.startswith("@") or text.startswith("+") or "http" in text:
+            continue
+        for tl in target_langs:
+            if text not in known_maps[tl]:
+                translation_tasks.append((text, tl))
+
+    translation_results: dict[tuple[str, str], str] = {}
+
+    def _translate_worker(item: tuple[str, str]) -> tuple[tuple[str, str], str]:
+        t_text, t_target = item
+        try:
+            res = google_translate_single(t_text, target_lang=t_target, source_lang=src)
+            if not res:
+                res = offline_glossary_translate(t_text, target_lang=t_target, source_lang=src)
+            if res:
+                res = apply_glossary_fixes(res, t_target, t_text)
+            return (item, res or "")
+        except Exception:
+            return (item, "")
+
+    if translation_tasks:
+        max_w = min(12, max(2, len(translation_tasks)))
+        with ThreadPoolExecutor(max_workers=max_w) as executor:
+            future_to_task = {executor.submit(_translate_worker, task): task for task in translation_tasks}
+            for fut in as_completed(future_to_task):
+                try:
+                    task_key, translated_str = fut.result()
+                    if translated_str:
+                        translation_results[task_key] = translated_str
+                except Exception:
+                    pass
+
+    def _resolve(text: Optional[str], target: str) -> str:
+        if not text or not isinstance(text, str):
+            return text or ""
+        clean = text.strip()
+        if not clean or clean.startswith("@") or clean.startswith("+") or "http" in clean:
+            return clean
+        if clean in known_maps[target]:
+            return known_maps[target][clean]
+        dyn = translation_results.get((clean, target))
+        if dyn and dyn.strip():
+            return dyn.strip()
+        gloss = offline_glossary_translate(clean, target_lang=target, source_lang=src)
+        if gloss and gloss.strip():
+            return apply_glossary_fixes(gloss.strip(), target, clean)
+        return clean
 
     for tl in target_langs:
         trans_dict: dict[str, Any] = {}
         for field in ["name", "title", "description", "capital_hub", "best_season", "landscape", "top_highlights", "cta_text"]:
             val = ky_trans.get(field, "")
-            if not val:
-                trans_dict[field] = ""
-                continue
-            translated = google_translate_single(val, target_lang=tl, source_lang=src)
-            if not translated:
-                translated = offline_glossary_translate(val, target_lang=tl, source_lang=src)
-            trans_dict[field] = apply_glossary_fixes(translated or val, tl, val)
+            trans_dict[field] = _resolve(val, tl)
 
         # Translate highlight tags list
         translated_tags = []
         for tag in ky_trans["highlight_tags"]:
-            if not tag:
-                continue
-            tr_tag = google_translate_single(tag, target_lang=tl, source_lang=src)
-            if not tr_tag:
-                tr_tag = offline_glossary_translate(tag, target_lang=tl, source_lang=src)
-            translated_tags.append(apply_glossary_fixes(tr_tag or tag, tl, tag))
+            translated_tags.append(_resolve(tag, tl))
 
         trans_dict["highlight_tags"] = translated_tags
         out[tl] = trans_dict

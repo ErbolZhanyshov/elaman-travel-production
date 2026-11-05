@@ -843,19 +843,47 @@ export default function AdminDestinationsPage() {
       const existing = prev.highlight_tags || []
       const existingLower = new Set(existing.map((t) => t.toLowerCase()))
       const toAdd = incoming.filter((t) => !existingLower.has(t.toLowerCase()))
+      if (toAdd.length === 0) return prev
+      const newTags = [...existing, ...toAdd]
+      const newTrans = { ...(prev.translations || emptyCountryTranslations()) }
+      // Sync newly added tags to each language translation
+      ;['ky', 'tr', 'en', 'ru'].forEach((lang) => {
+        if (newTrans[lang]) {
+          const langTags = Array.isArray(newTrans[lang].highlight_tags) ? [...newTrans[lang].highlight_tags] : []
+          newTrans[lang] = {
+            ...newTrans[lang],
+            highlight_tags: [...langTags, ...toAdd],
+          }
+        }
+      })
       return {
         ...prev,
-        highlight_tags: [...existing, ...toAdd],
+        highlight_tags: newTags,
+        translations: newTrans,
       }
     })
     setCountryNewTagInput('')
   }
 
   function handleRemoveHighlightTag(idxToRemove) {
-    setCountryFormData((prev) => ({
-      ...prev,
-      highlight_tags: (prev.highlight_tags || []).filter((_, i) => i !== idxToRemove),
-    }))
+    setCountryFormData((prev) => {
+      const newTags = (prev.highlight_tags || []).filter((_, i) => i !== idxToRemove)
+      const newTrans = { ...(prev.translations || emptyCountryTranslations()) }
+      // Remove corresponding tag from all language translations so deleted tags never linger
+      ;['ky', 'tr', 'en', 'ru'].forEach((lang) => {
+        if (newTrans[lang] && Array.isArray(newTrans[lang].highlight_tags)) {
+          newTrans[lang] = {
+            ...newTrans[lang],
+            highlight_tags: newTrans[lang].highlight_tags.filter((_, i) => i !== idxToRemove),
+          }
+        }
+      })
+      return {
+        ...prev,
+        highlight_tags: newTags,
+        translations: newTrans,
+      }
+    })
     if (editingTagIndex === idxToRemove) {
       setEditingTagIndex(null)
       setEditingTagValue('')
@@ -1040,15 +1068,16 @@ export default function AdminDestinationsPage() {
 
       const cleanTags = (countryFormData.highlight_tags || []).map((t) => String(t).trim()).filter(Boolean)
 
-      // Ensure translations highlight_tags are saved cleanly as string arrays
+      // Ensure translations highlight_tags are saved cleanly as string arrays and stay in sync with cleanTags
       const cleanTranslations = {}
       for (const [lang, tData] of Object.entries(countryFormData.translations || {})) {
         if (tData && typeof tData === 'object') {
+          const lTags = Array.isArray(tData.highlight_tags)
+            ? tData.highlight_tags.map((t) => String(t).trim()).filter(Boolean)
+            : []
           cleanTranslations[lang] = {
             ...tData,
-            highlight_tags: Array.isArray(tData.highlight_tags)
-              ? tData.highlight_tags.map((t) => String(t).trim()).filter(Boolean)
-              : [],
+            highlight_tags: lTags.length === cleanTags.length ? lTags : cleanTags,
           }
         }
       }
@@ -1734,18 +1763,24 @@ export default function AdminDestinationsPage() {
           MODAL: TRAVEL HUB (Seyahat Merkezi Ekle / Düzenle)
       ═════════════════════════════════════════════════════════════ */}
       {isHubModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
               <h3 className="text-base font-bold text-slate-900">
                 {editingHubId ? 'Seyahat Merkezini Düzenle' : 'Yeni Seyahat Merkezi Ekle'}
               </h3>
-              <button onClick={() => setIsHubModalOpen(false)} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setIsHubModalOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveHub} className="space-y-4">
+            {/* Scrollable Body */}
+            <form id="hubForm" onSubmit={handleSaveHub} className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               <div className="grid grid-cols-4 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">İkon (Emoji)</label>
@@ -1837,24 +1872,26 @@ export default function AdminDestinationsPage() {
                   </label>
                 </div>
               </div>
-
-              <div className="flex items-center justify-end gap-2 pt-4 border-t">
-                <button
-                  type="button"
-                  onClick={() => setIsHubModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-lg"
-                >
-                  İptal
-                </button>
-                <button
-                  type="submit"
-                  disabled={hubSaving}
-                  className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm"
-                >
-                  {hubSaving ? 'Kaydediliyor...' : 'Kaydet'}
-                </button>
-              </div>
             </form>
+
+            {/* Sticky Footer */}
+            <div className="flex items-center justify-end gap-2 px-6 py-3 border-t border-slate-100 bg-slate-50 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsHubModalOpen(false)}
+                className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 rounded-lg transition"
+              >
+                İptal
+              </button>
+              <button
+                type="submit"
+                form="hubForm"
+                disabled={hubSaving}
+                className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-sm transition"
+              >
+                {hubSaving ? 'Kaydediliyor...' : 'Kaydet'}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1863,25 +1900,31 @@ export default function AdminDestinationsPage() {
           MODAL: COUNTRY CARD (Destinasyon Kartı Ekle / Düzenle)
       ═════════════════════════════════════════════════════════════ */}
       {isCountryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            {/* Sticky Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
               <h3 className="text-base font-bold text-slate-900">
                 {editingCountryId ? 'Destinasyonu Düzenle' : 'Yeni Destinasyon Ekle'}
               </h3>
-              <button onClick={() => setIsCountryModalOpen(false)} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setIsCountryModalOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl flex items-center gap-2 text-xs">
+              <div className="mx-6 mt-4 bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl flex items-center gap-2 text-xs shrink-0">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleSaveCountry} className="space-y-4">
+            {/* Scrollable Body */}
+            <form id="countryForm" onSubmit={handleSaveCountry} className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Bayrak (Emoji)</label>
@@ -2388,37 +2431,40 @@ export default function AdminDestinationsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={countryFormData.is_active}
-                    onChange={(e) => setCountryFormData((p) => ({ ...p, is_active: e.target.checked }))}
-                    className="w-4 h-4 text-emerald-600 rounded"
-                  />
-                  <span className="text-xs font-bold text-slate-800">
-                    {countryFormData.is_active ? '🟢 Yayında (Sitede Görünür)' : '🟡 Gizli'}
-                  </span>
-                </label>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsCountryModalOpen(false)}
-                    className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-lg"
-                  >
-                    İptal
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={countrySaving}
-                    className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm"
-                  >
-                    {countrySaving ? 'Kaydediliyor...' : 'Kaydet'}
-                  </button>
-                </div>
-              </div>
             </form>
+
+            {/* Sticky Footer */}
+            <div className="px-6 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={countryFormData.is_active}
+                  onChange={(e) => setCountryFormData((p) => ({ ...p, is_active: e.target.checked }))}
+                  className="w-4 h-4 text-emerald-600 rounded"
+                />
+                <span className="text-xs font-bold text-slate-800">
+                  {countryFormData.is_active ? '🟢 Yayında (Sitede Görünür)' : '🟡 Gizli'}
+                </span>
+              </label>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCountryModalOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 rounded-lg transition"
+                >
+                  İptal
+                </button>
+                <button
+                  type="submit"
+                  form="countryForm"
+                  disabled={countrySaving}
+                  className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-sm transition"
+                >
+                  {countrySaving ? 'Kaydediliyor...' : 'Kaydet'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

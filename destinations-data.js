@@ -252,10 +252,18 @@
         if (t.landscape) landscape = t.landscape;
         if (t.top_highlights) topHighlights = t.top_highlights;
         if (t.cta_text) ctaText = t.cta_text;
+        let transTags = null;
         if (Array.isArray(t.highlight_tags) && t.highlight_tags.length > 0) {
-          tags = t.highlight_tags;
+          transTags = t.highlight_tags;
         } else if (typeof t.highlight_tags === 'string' && t.highlight_tags.trim()) {
-          try { tags = JSON.parse(t.highlight_tags); } catch (_) {}
+          try {
+            const parsed = JSON.parse(t.highlight_tags);
+            if (Array.isArray(parsed) && parsed.length > 0) transTags = parsed;
+          } catch (_) {}
+        }
+        // Only adopt translated tags if they match canonical tag count (avoids showing stale deleted tags)
+        if (transTags && (!tags.length || transTags.length === tags.length)) {
+          tags = transTags;
         }
       }
 
