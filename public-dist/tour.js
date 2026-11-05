@@ -1665,90 +1665,6 @@ toursFullData['snowy-peak'] = toursFullData['38'];
 
 toursFullData['alpine-trek'] = toursFullData['ala-kul'];
 
-// Database numeric IDs pre-mapped for instant zero-delay rendering:
-toursFullData['1'] = {
-  ...(toursFullData['sary-chelek'] || {}),
-  id: '1',
-  title: 'Sary-Chelek Alpine Lakes Expedition',
-  category: 'Kyrgyzstan',
-  tour_type: 'Group Tour',
-  rawPrice: 1000,
-  price: '1,000',
-  is_discounted: true,
-  discount_percent: 15,
-  discountedPrice: 850,
-  savingAmount: 150,
-  currency: 'USD'
-};
-toursFullData['2'] = {
-  ...(toursFullData['51'] || {}),
-  id: '2',
-  title: 'Oriental Bazaars of Uzbekistan',
-  category: 'Uzbekistan',
-  tour_type: 'Private Tour',
-  rawPrice: 690,
-  price: '690',
-  is_discounted: false,
-  discount_percent: 0,
-  currency: 'USD'
-};
-toursFullData['3'] = {
-  ...(toursFullData['50'] || {}),
-  id: '3',
-  title: 'Samarkand & Bukhara Express',
-  category: 'Uzbekistan',
-  tour_type: 'Group Tour',
-  rawPrice: 840,
-  price: '840',
-  is_discounted: true,
-  discount_percent: 20,
-  discountedPrice: 672,
-  savingAmount: 168,
-  currency: 'USD'
-};
-toursFullData['4'] = {
-  ...(toursFullData['issyk-kul'] || {}),
-  id: '4',
-  title: 'Issyk-Kul & Song-Kul Nomad Odyssey',
-  category: 'Kyrgyzstan',
-  tour_type: 'Private Tour',
-  rawPrice: 550,
-  price: '550',
-  is_discounted: false,
-  discount_percent: 0,
-  currency: 'USD'
-};
-toursFullData['5'] = {
-  ...(toursFullData['43'] || toursFullData['sary-chelek'] || {}),
-  id: '5',
-  title: 'Charyn Canyon & Almaty Lakes',
-  category: 'Kazakhstan',
-  tour_type: 'Group Tour',
-  rawPrice: 620,
-  price: '620',
-  is_discounted: true,
-  discount_percent: 20,
-  discountedPrice: 496,
-  savingAmount: 124,
-  currency: 'USD'
-};
-toursFullData['6'] = {
-  ...(toursFullData['ala-kul'] || {}),
-  id: '6',
-  title: 'Ala-Archa Peak & Bishkek Cultural Tour',
-  category: 'Kyrgyzstan',
-  tour_type: 'Private Tour',
-  heroImage: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=1200&auto=format&fit=crop&q=80',
-  duration: '2 days',
-  rawPrice: 290,
-  price: '290',
-  is_discounted: true,
-  discount_percent: 30,
-  discountedPrice: 203,
-  savingAmount: 87,
-  currency: 'USD'
-};
-
 // Get Tour ID from URL
 
 function getCurrentTour() {
@@ -1756,7 +1672,8 @@ function getCurrentTour() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
 
-  if (id && toursFullData[id]) return toursFullData[id];
+  // Slug fallback only (e.g. ?id=sary-chelek or ?id=ala-kul)
+  if (id && toursFullData[id] && !/^\d+$/.test(id)) return toursFullData[id];
   return null;
 }
 
@@ -2178,7 +2095,7 @@ function renderTourPage(tourOverride = null) {
   const discountedPrice = Number(tour.discountedPrice) || (isDiscounted ? Math.round(rawPrice * (1 - discountPercent / 100)) : rawPrice);
   const savingAmount = Number(tour.savingAmount) || Math.max(0, rawPrice - discountedPrice);
 
-  // 1. Hero Top Badges & Alert Strip (Always display promo/discount elements in hero card)
+  // 1. Hero Top Badges & Alert Strip
   const tourDiscountBadge = document.getElementById('tourDiscountBadge');
   const tourHeroDiscountAlert = document.getElementById('tourHeroDiscountAlert');
   const tourHeroDiscountSaveText = document.getElementById('tourHeroDiscountSaveText');
@@ -2189,35 +2106,44 @@ function renderTourPage(tourOverride = null) {
 
   if (heroCurrency) heroCurrency.textContent = currency;
 
-  const heroDisplayPercent = isDiscounted ? discountPercent : 15;
-  const heroDisplayNewPrice = isDiscounted ? discountedPrice : rawPrice;
-  const heroDisplayOldPrice = isDiscounted
-    ? rawPrice
-    : (rawPrice > 0 ? Math.round(rawPrice / (1 - heroDisplayPercent / 100)) : 1000);
-  const heroDisplaySaving = isDiscounted
-    ? savingAmount
-    : Math.max(0, heroDisplayOldPrice - heroDisplayNewPrice);
-
-  if (tourDiscountBadge) {
-    tourDiscountBadge.style.display = 'inline-flex';
-    tourDiscountBadge.textContent = `🔥 ${heroDisplayPercent}% OFF`;
-  }
-  if (tourHeroDiscountAlert) {
-    tourHeroDiscountAlert.style.display = 'inline-flex';
-    if (tourHeroDiscountSaveText) {
-      tourHeroDiscountSaveText.textContent = `${Number(heroDisplaySaving).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`;
+  if (isDiscounted) {
+    if (tourDiscountBadge) {
+      tourDiscountBadge.style.display = 'inline-flex';
+      tourDiscountBadge.textContent = `🔥 ${discountPercent}% OFF`;
     }
-  }
-  if (heroOldPrice) {
-    heroOldPrice.style.display = 'inline';
-    heroOldPrice.textContent = `${Number(heroDisplayOldPrice).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`;
-  }
-  if (heroNewPrice) {
-    heroNewPrice.textContent = Number(heroDisplayNewPrice).toLocaleString('en-US', { maximumFractionDigits: 2 });
-  }
-  if (heroDiscountTag) {
-    heroDiscountTag.style.display = 'inline-block';
-    heroDiscountTag.textContent = `🔥 ${heroDisplayPercent}% OFF`;
+    if (tourHeroDiscountAlert) {
+      tourHeroDiscountAlert.style.display = 'inline-flex';
+      if (tourHeroDiscountSaveText) {
+        tourHeroDiscountSaveText.textContent = `${Number(savingAmount).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`;
+      }
+    }
+    if (heroOldPrice) {
+      heroOldPrice.style.display = 'inline';
+      heroOldPrice.textContent = `${Number(rawPrice).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`;
+    }
+    if (heroNewPrice) {
+      heroNewPrice.textContent = Number(discountedPrice).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+    if (heroDiscountTag) {
+      heroDiscountTag.style.display = 'inline-block';
+      heroDiscountTag.textContent = `🔥 ${discountPercent}% OFF`;
+    }
+  } else {
+    if (tourDiscountBadge) {
+      tourDiscountBadge.style.display = 'none';
+    }
+    if (tourHeroDiscountAlert) {
+      tourHeroDiscountAlert.style.display = 'none';
+    }
+    if (heroOldPrice) {
+      heroOldPrice.style.display = 'none';
+    }
+    if (heroNewPrice) {
+      heroNewPrice.textContent = Number(rawPrice).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+    if (heroDiscountTag) {
+      heroDiscountTag.style.display = 'none';
+    }
   }
 
   // 2. Main Price Feature Card (Lower section)
@@ -2236,16 +2162,23 @@ function renderTourPage(tourOverride = null) {
 
   if (priceCurrencyEl) priceCurrencyEl.textContent = currency;
 
-  if (priceAmountEl) priceAmountEl.textContent = Number(heroDisplayNewPrice).toLocaleString('en-US', { maximumFractionDigits: 2 });
-  if (priceOldWrap) priceOldWrap.style.display = 'flex';
-  if (priceOldAmount) priceOldAmount.textContent = `${Number(heroDisplayOldPrice).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`;
-  if (priceDiscountBadge) {
-    priceDiscountBadge.style.display = 'inline-block';
-    priceDiscountBadge.textContent = `🔥 ${heroDisplayPercent}% OFF`;
-  }
-  if (priceSavingNote) {
-    priceSavingNote.style.display = 'inline-flex';
-    if (priceSavingAmount) priceSavingAmount.textContent = `${Number(heroDisplaySaving).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`;
+  if (isDiscounted) {
+    if (priceAmountEl) priceAmountEl.textContent = Number(discountedPrice).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    if (priceOldWrap) priceOldWrap.style.display = 'flex';
+    if (priceOldAmount) priceOldAmount.textContent = `${Number(rawPrice).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`;
+    if (priceDiscountBadge) {
+      priceDiscountBadge.style.display = 'inline-block';
+      priceDiscountBadge.textContent = `🔥 ${discountPercent}% OFF`;
+    }
+    if (priceSavingNote) {
+      priceSavingNote.style.display = 'inline-flex';
+      if (priceSavingAmount) priceSavingAmount.textContent = `${Number(savingAmount).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${currency}`;
+    }
+  } else {
+    if (priceAmountEl) priceAmountEl.textContent = Number(rawPrice).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    if (priceOldWrap) priceOldWrap.style.display = 'none';
+    if (priceDiscountBadge) priceDiscountBadge.style.display = 'none';
+    if (priceSavingNote) priceSavingNote.style.display = 'none';
   }
 
   if (isPrivate) {

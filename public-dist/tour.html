@@ -301,14 +301,14 @@
                 Group Tour
               </span>
               <span class="pill-badge pill-badge--yellow" id="tourCategoryBadge">Kyrgyzstan</span>
-              <span class="pill-badge pill-badge--discount" id="tourDiscountBadge">🔥 15% OFF</span>
+              <span class="pill-badge pill-badge--discount" id="tourDiscountBadge" style="display: none;">🔥 15% OFF</span>
             </div>
 
-            <!-- Hero Discount Banner (Instantly visible on first view) -->
-            <div class="tour-hero-discount-alert" id="tourHeroDiscountAlert">
+            <!-- Hero Discount Banner (Shown only when tour has active discount) -->
+            <div class="tour-hero-discount-alert" id="tourHeroDiscountAlert" style="display: none;">
               <span class="discount-alert-badge">🔥 Special offer</span>
               <span class="discount-alert-text" id="tourHeroDiscountAlertText">Active promotion! Save <strong
-                  id="tourHeroDiscountSaveText">150 USD</strong> per person.</span>
+                  id="tourHeroDiscountSaveText"></strong> per person.</span>
             </div>
 
             <div class="tour-hero-main">
@@ -320,10 +320,10 @@
                   <div class="hero-pricing-box">
                     <div class="hero-pricing-sub">Price per person</div>
                     <div class="hero-pricing-row">
-                      <del class="hero-old-price" id="heroOldPrice">1,000 USD</del>
-                      <strong class="hero-new-price" id="heroNewPrice">850</strong>
+                      <del class="hero-old-price" id="heroOldPrice" style="display: none;"></del>
+                      <strong class="hero-new-price" id="heroNewPrice"></strong>
                       <span class="hero-currency" id="heroCurrency">USD</span>
-                      <span class="hero-discount-tag" id="heroDiscountTag">🔥 15% OFF</span>
+                      <span class="hero-discount-tag" id="heroDiscountTag" style="display: none;">🔥 15% OFF</span>
                     </div>
                   </div>
                 </div>
@@ -1045,7 +1045,7 @@
 </script>
 <script src="shared-inquiry.js?v=4.0"></script>
 <script src="translations.js?v=43.0"></script>
-  <script src="tour.js?v=30.0"></script>
+  <script src="tour.js?v=31.0"></script>
 </body>
 
 </html>
