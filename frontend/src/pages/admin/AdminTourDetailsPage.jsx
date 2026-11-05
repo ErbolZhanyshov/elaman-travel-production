@@ -1,6 +1,6 @@
 
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
@@ -214,10 +214,12 @@ export default function AdminTourDetailsPage() {
   const [expandedCoords, setExpandedCoords] = useState({})
 
   // Hybrid 4-Language Auto-Translate + Manual Review State for Tour Details
-  const [activeLangTab, setActiveLangTab] = useState('ky')
+  const [activeLangTab, setActiveLangTab] = useState(adminLang === 'ru' || adminLang === 'tr' ? adminLang : 'ky')
   const [translatingDetails, setTranslatingDetails] = useState(false)
   const [detailsI18nMap, setDetailsI18nMap] = useState({})
   const [showTranslationsReview, setShowTranslationsReview] = useState(false)
+
+  const currentTour = tours.find((t) => String(t.id) === String(tourId)) || null
 
   useEffect(() => {
     loadCustomTranslationsMap(API_URL).then((map) => {
@@ -243,41 +245,83 @@ export default function AdminTourDetailsPage() {
     }))
   }
 
+  function collectCurrentTourTexts(tour, tourDetails) {
+    const set = new Set()
+    if (tour?.title?.trim()) set.add(tour.title.trim())
+    if (tour?.description?.trim()) set.add(tour.description.trim())
+    if (tourDetails?.overview_description?.trim()) set.add(tourDetails.overview_description.trim())
+    for (const d of tourDetails?.days || []) {
+      if (d.title?.trim()) set.add(d.title.trim())
+      if (d.description?.trim()) set.add(d.description.trim())
+      if (d.accommodation?.trim()) set.add(d.accommodation.trim())
+      if (Array.isArray(d.activities)) {
+        d.activities.forEach((act) => {
+          const cleanAct = String(act || '').trim()
+          if (cleanAct) set.add(cleanAct)
+        })
+      }
+    }
+    for (const loc of tourDetails?.locations || []) {
+      if (loc.name?.trim()) set.add(loc.name.trim())
+      if (loc.city?.trim()) set.add(loc.city.trim())
+      if (loc.description?.trim()) set.add(loc.description.trim())
+    }
+    for (const inc of tourDetails?.inclusions || []) {
+      const cleanInc = String(inc || '').trim()
+      if (cleanInc) set.add(cleanInc)
+    }
+    for (const exc of tourDetails?.exclusions || []) {
+      const cleanExc = String(exc || '').trim()
+      if (cleanExc) set.add(cleanExc)
+    }
+    for (const srv of tourDetails?.extra_services || []) {
+      if (srv.title?.trim()) set.add(srv.title.trim())
+      if (srv.description?.trim()) set.add(srv.description.trim())
+    }
+    return Array.from(set)
+  }
+
+  const relevantTourTexts = useMemo(() => {
+    return collectCurrentTourTexts(currentTour, details)
+  }, [currentTour, details])
+
+  useEffect(() => {
+    if (currentTour?.description?.trim() && !details.overview_description?.trim()) {
+      setDetails((prev) => ({
+        ...prev,
+        overview_description: prev.overview_description?.trim() || currentTour.description.trim(),
+      }))
+    }
+  }, [currentTour, details.overview_description])
+
   async function handleAutoTranslateAllDetails() {
-    const texts = new Set()
-    if (details.overview_description?.trim()) texts.add(details.overview_description.trim())
-    for (const d of details.days || []) {
-      if (d.title?.trim()) texts.add(d.title.trim())
-      if (d.description?.trim()) texts.add(d.description.trim())
-      if (d.accommodation?.trim()) texts.add(d.accommodation.trim())
-    }
-    for (const loc of details.locations || []) {
-      if (loc.name?.trim()) texts.add(loc.name.trim())
-      if (loc.city?.trim()) texts.add(loc.city.trim())
-      if (loc.description?.trim()) texts.add(loc.description.trim())
-    }
-    for (const inc of details.inclusions || []) {
-      if (String(inc).trim()) texts.add(String(inc).trim())
-    }
-    for (const exc of details.exclusions || []) {
-      if (String(exc).trim()) texts.add(String(exc).trim())
-    }
-    for (const srv of details.extra_services || []) {
-      if (srv.title?.trim()) texts.add(srv.title.trim())
-      if (srv.description?.trim()) texts.add(srv.description.trim())
+    let effectiveOverview = (details.overview_description || '').trim()
+    if (!effectiveOverview && currentTour?.description?.trim()) {
+      effectiveOverview = currentTour.description.trim()
+      setDetails((prev) => ({ ...prev, overview_description: effectiveOverview }))
     }
 
-    if (texts.size === 0) {
-      setError('Которуу үчүн адегенде турдун сүрөттөлүшүн же күндөр программасын жазыңыз.')
+    const currentDetails = {
+      ...details,
+      overview_description: effectiveOverview,
+    }
+    const textList = collectCurrentTourTexts(currentTour, currentDetails)
+
+    if (textList.length === 0) {
+      setError(
+        adminLang === 'ru'
+          ? 'Для перевода сначала заполните описание тура, программу дней или локации.'
+          : 'Которуу үчүн адегенде турдун сүрөттөлүшүн же күндөр программасын жазыңыз.'
+      )
       return
     }
 
     setTranslatingDetails(true)
     setError('')
     try {
-      const textList = Array.from(texts)
       const translationsMap = await autoTranslateBatch(textList, activeLangTab, API_URL)
       const updated = { ...detailsI18nMap }
+      const toSave = {}
       let incompleteCount = 0
 
       for (const txt of textList) {
@@ -290,6 +334,7 @@ export default function AdminTourDetailsPage() {
           tr: existing.tr?.trim() || fetched.tr?.trim() || (activeLangTab === 'tr' ? txt : ''),
         }
         updated[txt] = mergedEntry
+        toSave[txt] = mergedEntry
         for (const lang of ['en', 'ru', 'ky', 'tr']) {
           if (!mergedEntry[lang]) {
             incompleteCount++
@@ -297,12 +342,28 @@ export default function AdminTourDetailsPage() {
         }
       }
       setDetailsI18nMap(updated)
+      setShowTranslationsReview(true)
+
+      try {
+        await saveCustomTranslationsMap(API_URL, toSave)
+      } catch (saveErr) {
+        console.warn('Could not immediately persist translations:', saveErr)
+      }
 
       if (incompleteCount > 0) {
-        setError(`Эскертүү: Авто-которуу аяктады, бирок ${incompleteCount} котормо бош калды. Төмөнкү тил табдарынан текшерип, кол менен толтуруңуз.`)
+        setError(
+          adminLang === 'ru'
+            ? `Внимание: перевод завершен, но ${incompleteCount} значений остались пустыми. Проверьте вкладки языков.`
+            : `Эскертүү: Авто-которуу аяктады, бирок ${incompleteCount} котормо бош калды. Төмөнкү тил табдарынан текшерип, кол менен толтуруңуз.`
+        )
         setNotice('')
       } else {
-        setNotice('✨ Турдун бардык программасы жана деталдары 4 тилге (KG, RU, EN, TR) авто-которулду! Төмөндөн текшерип же оңдоп сактай аласыз.')
+        const titleLabel = currentTour?.title ? `«${currentTour.title}»` : ''
+        setNotice(
+          adminLang === 'ru'
+            ? `✨ Все детали и программа тура ${titleLabel} успешно переведены на 4 языка (KG, RU, EN, TR)!`
+            : `✨ ${titleLabel} турунун бардык программасы жана деталдары 4 тилге (KG, RU, EN, TR) авто-которулду! Төмөндөн текшерип же оңдоп сактай аласыз.`
+        )
       }
     } catch (err) {
       setError(err.message || 'Авто-которууда ката кетти. Мурунку котормолор сакталды.')
@@ -595,6 +656,8 @@ export default function AdminTourDetailsPage() {
         const data = await response.json()
 
         if (active) {
+          const loadedTour = tours.find((t) => String(t.id) === String(tourId))
+          const initialOverview = (data.overview_description || '').trim() || (loadedTour?.description || '').trim()
 
           setDetails({
 
@@ -606,7 +669,7 @@ export default function AdminTourDetailsPage() {
 
             overview_image: data.overview_image ?? '',
 
-            overview_description: data.overview_description ?? '',
+            overview_description: initialOverview,
 
             days: (data.days ?? []).map((day) => ({
               ...day,
@@ -1071,30 +1134,7 @@ export default function AdminTourDetailsPage() {
       setSavedDayNumbers((data.days ?? []).map((day) => Number(day.day_number)))
 
       // Auto-translate any untranslated texts and save 4-language dictionary
-      const allTexts = new Set()
-      if (payload.overview_description?.trim()) allTexts.add(payload.overview_description.trim())
-      for (const d of payload.days || []) {
-        if (d.title?.trim()) allTexts.add(d.title.trim())
-        if (d.description?.trim()) allTexts.add(d.description.trim())
-        if (d.accommodation?.trim()) allTexts.add(d.accommodation.trim())
-      }
-      for (const loc of payload.locations || []) {
-        if (loc.name?.trim()) allTexts.add(loc.name.trim())
-        if (loc.city?.trim()) allTexts.add(loc.city.trim())
-        if (loc.description?.trim()) allTexts.add(loc.description.trim())
-      }
-      for (const inc of payload.inclusions || []) {
-        if (inc) allTexts.add(inc)
-      }
-      for (const exc of payload.exclusions || []) {
-        if (exc) allTexts.add(exc)
-      }
-      for (const srv of payload.extra_services || []) {
-        if (srv.title?.trim()) allTexts.add(srv.title.trim())
-        if (srv.description?.trim()) allTexts.add(srv.description.trim())
-      }
-
-      const textList = Array.from(allTexts)
+      const textList = collectCurrentTourTexts(currentTour, payload)
       const missingTexts = textList.filter((txt) => {
         const entry = detailsI18nMap[txt]
         return !entry || !['en', 'ru', 'ky', 'tr'].every((k) => (entry[k] || '').trim())
@@ -1201,11 +1241,11 @@ export default function AdminTourDetailsPage() {
 
         )}
 
-        <Section title="Турду тандоо">
+        <Section title={t('details_select_tour_label', 'Турду тандоо')}>
 
           <label className="block space-y-2">
 
-            <span className="text-sm font-medium text-gray-700">Тур</span>
+            <span className="text-sm font-medium text-gray-700">{t('field_tour', 'Тур')}</span>
 
             <select
 
@@ -1217,13 +1257,13 @@ export default function AdminTourDetailsPage() {
 
             >
 
-              <option value="">Турду тандаңыз...</option>
+              <option value="">{t('details_select_tour_ph', 'Турду тандаңыз...')}</option>
 
               {tours.map((tour) => (
 
                 <option key={tour.id} value={tour.id}>
 
-                  {tour.title} — {tour.duration_days} күн
+                  {tour.title} — {tour.duration_days} {t('unit_days', 'күн')}
 
                 </option>
 
@@ -1247,7 +1287,7 @@ export default function AdminTourDetailsPage() {
 
               <RefreshCw size={13} />
 
-              Маалыматтарды жаңылоо
+              {t('btn_refresh_data', 'Маалыматтарды жаңылоо')}
 
             </button>
 
@@ -1261,25 +1301,25 @@ export default function AdminTourDetailsPage() {
 
             <fieldset disabled={loading || saving} className="space-y-6 disabled:opacity-70">
 
-              <Section title="Тур чыгуу даталары">
-                <p className="text-xs text-gray-500">Бул даталарды кардарлар сайтта брондоо учурунда тандай алышат.</p>
-                {loadingDepartures && <p className="text-xs text-gray-500">Даталар жүктөлүүдө...</p>}
+              <Section title={t('form_departures_title', 'Тур чыгуу даталары')}>
+                <p className="text-xs text-gray-500">{t('form_departures_sub', 'Бул даталарды кардарлар сайтта брондоо учурунда тандай алышат.')}</p>
+                {loadingDepartures && <p className="text-xs text-gray-500">{t('form_departures_loading', 'Даталар жүктөлүүдө...')}</p>}
                 {!loadingDepartures && departures.map((item, index) => (
                   <div key={item.id ?? `new-${index}`} className="grid gap-3 rounded-2xl border border-gray-200 p-4 md:grid-cols-[1fr_1fr_auto_auto] md:items-end bg-gray-50/40">
-                    <Field label="Башталуу датасы" type="date" value={item.start_date || ''} onChange={(value) => updateDeparture(index, 'start_date', value)} />
-                    <Field label="Аяктоо датасы" type="date" value={item.end_date || ''} onChange={(value) => updateDeparture(index, 'end_date', value)} />
-                    <label className="flex items-center gap-2 text-xs font-semibold text-gray-700"><input type="checkbox" checked={item.is_active !== false} onChange={(event) => updateDeparture(index, 'is_active', event.target.checked)} /> Активдүү</label>
-                    <button type="button" onClick={() => setDepartures((previous) => previous.filter((_, i) => i !== index))} className="rounded-full border border-red-200 px-3.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition">Өчүрүү</button>
+                    <Field label={t('form_departures_start', 'Башталуу датасы')} type="date" value={item.start_date || ''} onChange={(value) => updateDeparture(index, 'start_date', value)} />
+                    <Field label={t('form_departures_end', 'Аяктоо датасы')} type="date" value={item.end_date || ''} onChange={(value) => updateDeparture(index, 'end_date', value)} />
+                    <label className="flex items-center gap-2 text-xs font-semibold text-gray-700"><input type="checkbox" checked={item.is_active !== false} onChange={(event) => updateDeparture(index, 'is_active', event.target.checked)} /> {t('form_departures_active', 'Активдүү')}</label>
+                    <button type="button" onClick={() => setDepartures((previous) => previous.filter((_, i) => i !== index))} className="rounded-full border border-red-200 px-3.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition">{t('btn_delete', 'Өчүрүү')}</button>
                   </div>
                 ))}
                 <div className="flex flex-wrap gap-3">
-                  <button type="button" onClick={addDeparture} className="btn-pill-outline text-xs py-2 px-4"><Plus size={15} /> Дата аралыгын кошуу</button>
-                  <button type="button" onClick={saveDepartures} disabled={savingDepartures || loadingDepartures} className="btn-pill-dark text-xs py-2 px-4 disabled:opacity-60"><Save size={15} /> {savingDepartures ? 'Сакталууда...' : 'Даталарды сактоо'}</button>
+                  <button type="button" onClick={addDeparture} className="btn-pill-outline text-xs py-2 px-4"><Plus size={15} /> {t('form_departures_add_btn', 'Дата аралыгын кошуу')}</button>
+                  <button type="button" onClick={saveDepartures} disabled={savingDepartures || loadingDepartures} className="btn-pill-dark text-xs py-2 px-4 disabled:opacity-60"><Save size={15} /> {savingDepartures ? t('form_saving', 'Сакталууда...') : t('form_departures_save_btn', 'Даталарды сактоо')}</button>
                 </div>
-                {!loadingDepartures && departures.length === 0 && <p className="text-xs text-gray-500">Азырынча дата кошула элек.</p>}
+                {!loadingDepartures && departures.length === 0 && <p className="text-xs text-gray-500">{t('form_departures_empty', 'Азырынча дата кошула элек.')}</p>}
               </Section>
 
-              <Section title="Негизги маалыматтар">
+              <Section title={t('details_basic_info', 'Негизги маалыматтар')}>
 
                 <div className="grid gap-4 md:grid-cols-2">
 
@@ -1287,16 +1327,16 @@ export default function AdminTourDetailsPage() {
                     <div className="flex items-center justify-between">
                       <label className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
                         <Globe size={14} className="text-amber-600" />
-                        <span>Өлкө (Country) *</span>
+                        <span>{t('form_tour_country', 'Өлкө (Country) *')}</span>
                       </label>
                       <button
                         type="button"
                         onClick={() => setShowCountryModal(true)}
                         className="text-xs font-bold text-amber-700 hover:text-amber-900 hover:underline flex items-center gap-1"
-                        title="Өлкөлөрдү кошуу же өчүрүү"
+                        title={t('details_manage_countries', 'Өлкөлөрдү кошуу же өчүрүү')}
                       >
                         <Plus size={12} />
-                        Өлкө кошуу / өчүрүү
+                        {t('details_manage_countries', 'Өлкө кошуу / өчүрүү')}
                       </button>
                     </div>
                     <select
@@ -1305,26 +1345,26 @@ export default function AdminTourDetailsPage() {
                       required
                       onChange={(e) => update('country', e.target.value)}
                     >
-                      <option value="">Өлкөнү тандаңыз...</option>
+                      <option value="">{t('details_select_country_ph', 'Өлкөнү тандаңыз...')}</option>
                       {countries.map((c) => (
                         <option key={c} value={c}>{c}</option>
                       ))}
                     </select>
                   </div>
 
-                  <SelectField label="Категория" value={details.category} onChange={(v) => update('category', v)} options={['Private Tour', 'Group Tour', 'Cultural', 'Adventure', 'Nature', 'Historical']} />
+                  <SelectField label={t('form_tour_category', 'Категория')} value={details.category} onChange={(v) => update('category', v)} options={['Private Tour', 'Group Tour', 'Cultural', 'Adventure', 'Nature', 'Historical']} />
 
-                  <Field label="Топтун өлчөмү" value={details.group_size} onChange={(v) => update('group_size', v)} placeholder="Мисалы: 4-12 киши" />
+                  <Field label={t('details_group_size', 'Топтун өлчөмү')} value={details.group_size} onChange={(v) => update('group_size', v)} placeholder="Мисалы: 4-12 киши" />
 
-                  <SelectField label="Татаалдык деңгээли" value={details.difficulty} onChange={(v) => update('difficulty', v)} options={['Easy', 'Medium', 'Hard']} />
+                  <SelectField label={t('details_difficulty', 'Татаалдык деңгээли')} value={details.difficulty} onChange={(v) => update('difficulty', v)} options={['Easy', 'Medium', 'Hard']} />
 
-                  <SelectField label="Сезон" value={details.season} onChange={(v) => update('season', v)} options={['Year-round', 'Warm season', 'Winter season', 'Spring', 'Summer', 'Autumn']} />
+                  <SelectField label={t('details_season', 'Сезон')} value={details.season} onChange={(v) => update('season', v)} options={['Year-round', 'Warm season', 'Winter season', 'Spring', 'Summer', 'Autumn']} />
 
                   <div className="space-y-3 rounded-2xl border border-gray-200 p-4 bg-gray-50/40">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
                         <Upload size={14} className="text-gray-500" />
-                        Башкы чоң сүрөт (Hero Banner)
+                        {t('details_hero_image', 'Башкы чоң сүрөт (Hero Banner)')}
                       </span>
                       {details.hero_image && (
                         <button
@@ -1332,7 +1372,7 @@ export default function AdminTourDetailsPage() {
                           onClick={() => update('hero_image', '')}
                           className="text-[11px] font-semibold text-red-500 hover:text-red-700 cursor-pointer"
                         >
-                          Өчүрүү
+                          {t('btn_delete', 'Өчүрүү')}
                         </button>
                       )}
                     </div>
@@ -1400,7 +1440,7 @@ export default function AdminTourDetailsPage() {
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
                         <Upload size={14} className="text-gray-500" />
-                        Жалпы көрүнүш сүрөтү (Overview)
+                        {t('details_overview_image', 'Жалпы көрүнүш сүрөтү (Overview)')}
                       </span>
                       {details.overview_image && (
                         <button
@@ -1408,7 +1448,7 @@ export default function AdminTourDetailsPage() {
                           onClick={() => update('overview_image', '')}
                           className="text-[11px] font-semibold text-red-500 hover:text-red-700 cursor-pointer"
                         >
-                          Өчүрүү
+                          {t('btn_delete', 'Өчүрүү')}
                         </button>
                       )}
                     </div>
@@ -1476,7 +1516,7 @@ export default function AdminTourDetailsPage() {
 
                 <TextField
 
-                  label="Жалпы сыпаттама"
+                  label={t('details_overview_description', 'Жалпы сыпаттама')}
 
                   value={details.overview_description}
 
@@ -1486,7 +1526,7 @@ export default function AdminTourDetailsPage() {
 
               </Section>
 
-              <Section title="Күндөлүк программа">
+              <Section title={t('details_daily_programme', 'Күндөлүк программа')}>
 
                 {details.days.map((day, index) => (
 
@@ -1494,7 +1534,7 @@ export default function AdminTourDetailsPage() {
 
                     <div className="flex items-center justify-between border-b border-gray-100 pb-2">
 
-                      <h4 className="font-bold text-gray-900 text-sm">Программанын {index + 1}-күнү</h4>
+                      <h4 className="font-bold text-gray-900 text-sm">{t('details_day_prefix', 'Программанын')} {index + 1}-{t('details_day_suffix', 'күнү')}</h4>
 
                       <button type="button" onClick={() => removeItem('days', index)} className="p-1 rounded-lg text-red-500 hover:bg-red-50">
 
@@ -1506,25 +1546,25 @@ export default function AdminTourDetailsPage() {
 
                     <div className="grid gap-3 md:grid-cols-2">
 
-                      <Field label="Күндүн номери" type="number" value={day.day_number} onChange={(v) => updateItem('days', index, 'day_number', v)} />
+                      <Field label={t('details_day_number', 'Күндүн номери')} type="number" value={day.day_number} onChange={(v) => updateItem('days', index, 'day_number', v)} />
 
-                      <Field label="Күндүн темасы / Аталышы" value={day.title} onChange={(v) => updateItem('days', index, 'title', v)} placeholder="Мисалы: Бишкек — Ысык-Көлгө жол" />
+                      <Field label={t('details_day_title', 'Күндүн темасы / Аталышы')} value={day.title} onChange={(v) => updateItem('days', index, 'title', v)} placeholder="Мисалы: Бишкек — Ысык-Көлгө жол" />
 
                     </div>
 
-                    <TextField label="Күндүн толук сыпаттамасы" value={day.description} onChange={(v) => updateItem('days', index, 'description', v)} placeholder="Бул күнү эмнелер болот, маршрут боюнча маалымат..." />
+                    <TextField label={t('details_day_desc', 'Күндүн толук сыпаттамасы')} value={day.description} onChange={(v) => updateItem('days', index, 'description', v)} placeholder="Бул күнү эмнелер болот, маршрут боюнча маалымат..." />
 
                     <div className="grid gap-3 md:grid-cols-2">
-                      <Field label="Жайгашуу (Конок үй, Юрта)" value={day.accommodation} onChange={(v) => updateItem('days', index, 'accommodation', v)} placeholder="Мисалы: Юрта лагери" />
-                      <Field label="Бийиктик (м)" value={day.altitude} onChange={(v) => updateItem('days', index, 'altitude', v)} placeholder="Мисалы: 3016 м" />
-                      <Field label="Жөө басуу аралыгы (км)" value={day.walking_distance} onChange={(v) => updateItem('days', index, 'walking_distance', v)} placeholder="Мисалы: 5-7 км" />
-                      <Field label="Унаа менен жол (км)" value={day.transport_distance} onChange={(v) => updateItem('days', index, 'transport_distance', v)} placeholder="Мисалы: 250 км" />
+                      <Field label={t('details_day_hotel', 'Жайгашуу (Конок үй, Юрта)')} value={day.accommodation} onChange={(v) => updateItem('days', index, 'accommodation', v)} placeholder="Мисалы: Юрта лагери" />
+                      <Field label={t('details_day_altitude', 'Бийиктик (м)')} value={day.altitude} onChange={(v) => updateItem('days', index, 'altitude', v)} placeholder="Мисалы: 3016 м" />
+                      <Field label={t('details_day_walking', 'Жөө басуу аралыгы (км)')} value={day.walking_distance} onChange={(v) => updateItem('days', index, 'walking_distance', v)} placeholder="Мисалы: 5-7 км" />
+                      <Field label={t('details_day_vehicle', 'Унаа менен жол (км)')} value={day.transport_distance} onChange={(v) => updateItem('days', index, 'transport_distance', v)} placeholder="Мисалы: 250 км" />
                     </div>
 
                     <div className="space-y-3 rounded-2xl bg-gray-50/70 p-4 border border-gray-100">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <h5 className="font-bold text-gray-800 text-xs">Күндүн сүрөттөрү</h5>
+                          <h5 className="font-bold text-gray-800 text-xs">{t('details_day_photos', 'Күндүн сүрөттөрү')}</h5>
                           <p className="text-[11px] text-gray-400">JPG, PNG же WebP · 10 сүрөткө чейин · {Array.isArray(day.image_urls) ? day.image_urls.length : 0}/10</p>
                         </div>
                       </div>
@@ -1636,13 +1676,13 @@ export default function AdminTourDetailsPage() {
 
                 >
 
-                  <Plus size={15} /> Күн кошуу
+                  <Plus size={15} /> {t('details_add_day', 'Күн кошуу')}
 
                 </button>
 
               </Section>
 
-              <Section title="Маршруттагы локациялар жана Карта (A ➔ B навигациясы)">
+              <Section title={t('details_map_locations', 'Маршруттагы локациялар жана Карта (A ➔ B навигациясы)')}>
                 <AdminRouteMapBuilder
                   locations={details.locations}
                   onChange={(newLocations) => {
@@ -1660,9 +1700,9 @@ export default function AdminTourDetailsPage() {
 
               {[
 
-                ['inclusions', 'Баасына камтылган кызматтар', 'Мисалы: Бардык трансфер жана тажрыйбалуу айдоочу'],
+                ['inclusions', t('details_inclusions_title', 'Баасына камтылган кызматтар'), 'Мисалы: Бардык трансфер жана тажрыйбалуу айдоочу'],
 
-                ['exclusions', 'Баасына камтылбаган кызматтар', 'Мисалы: Жеке чыгымдар, алкоголдук ичимдиктер'],
+                ['exclusions', t('details_exclusions_title', 'Баасына камтылбаган кызматтар'), 'Мисалы: Жеке чыгымдар, алкоголдук ичимдиктер'],
 
               ].map(([listName, title, placeholder]) => (
 
@@ -1704,7 +1744,7 @@ export default function AdminTourDetailsPage() {
 
                   <button type="button" onClick={() => addItem(listName, '')} className="btn-pill-outline text-xs py-2 px-4">
 
-                    <Plus size={15} /> Пункт кошуу
+                    <Plus size={15} /> {t('btn_add_item', 'Пункт кошуу')}
 
                   </button>
 
@@ -1712,7 +1752,7 @@ export default function AdminTourDetailsPage() {
 
               ))}
 
-              <Section title="Кошумча кызматтар (Extra Services)">
+              <Section title={t('details_extra_services', 'Кошумча кызматтар (Extra Services)')}>
 
                 {details.extra_services.map((service, index) => (
 
@@ -1730,15 +1770,15 @@ export default function AdminTourDetailsPage() {
 
                     <div className="grid gap-3 md:grid-cols-2">
 
-                      <Field label="Эмодзи" value={service.emoji ?? '✨'} placeholder="Мисалы: 🚁, 🐎" onChange={(v) => updateItem('extra_services', index, 'emoji', v)} />
+                      <Field label={t('label_emoji', 'Эмодзи')} value={service.emoji ?? '✨'} placeholder="Мисалы: 🚁, 🐎" onChange={(v) => updateItem('extra_services', index, 'emoji', v)} />
 
-                      <Field label="Кызматтын аталышы" value={service.title} onChange={(v) => updateItem('extra_services', index, 'title', v)} placeholder="Мисалы: Атчан жүрүү" />
+                      <Field label={t('label_service_title', 'Кызматтын аталышы')} value={service.title} onChange={(v) => updateItem('extra_services', index, 'title', v)} placeholder="Мисалы: Атчан жүрүү" />
 
-                      <Field label="Баасы" type="number" value={service.price} onChange={(v) => updateItem('extra_services', index, 'price', v)} />
+                      <Field label={t('label_service_price', 'Баасы')} type="number" value={service.price} onChange={(v) => updateItem('extra_services', index, 'price', v)} />
 
                       <label className="block space-y-1.5">
 
-                        <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Валюта</span>
+                        <span className="text-xs font-bold uppercase tracking-wider text-gray-700">{t('form_tour_currency', 'Валюта')}</span>
 
                         <select className={inputClass} value={service.currency || 'USD'} onChange={(e) => updateItem('extra_services', index, 'currency', e.target.value)}>
 
@@ -1754,13 +1794,13 @@ export default function AdminTourDetailsPage() {
 
                         <input type="checkbox" checked={Boolean(service.is_active)} onChange={(e) => updateItem('extra_services', index, 'is_active', e.target.checked)} />
 
-                        Кызмат активдүү
+                        {t('label_service_active', 'Кызмат активдүү')}
 
                       </label>
 
                     </div>
 
-                    <TextField label="Сыпаттамасы" value={service.description} onChange={(v) => updateItem('extra_services', index, 'description', v)} placeholder="Кызмат тууралуу кыскача..." />
+                    <TextField label={t('label_service_desc', 'Сыпаттамасы')} value={service.description} onChange={(v) => updateItem('extra_services', index, 'description', v)} placeholder="Кызмат тууралуу кыскача..." />
 
                   </div>
 
@@ -1768,23 +1808,23 @@ export default function AdminTourDetailsPage() {
 
                 <button type="button" onClick={() => addItem('extra_services', { emoji: '✨', title: '', description: '', price: '0', currency: 'USD', is_active: true })} className="btn-pill-outline text-xs py-2 px-4">
 
-                  <Plus size={15} /> Кошумча кызмат кошуу
+                  <Plus size={15} /> {t('btn_add_service', 'Кошумча кызмат кошуу')}
 
                 </button>
 
               </Section>
 
               {/* 4-Language Auto-Translate + Manual Review Section */}
-              <Section title="🌐 4 тилдеги котормосу (KG · RU · EN · TR) — Авто-котормо + Кол менен текшерүү">
+              <Section title={t('details_i18n_box_title', '🌐 4 тилдеги котормосу (KG · RU · EN · TR) — Авто-котормо + Кол менен текшерүү')}>
                 <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-bold text-indigo-950 flex items-center gap-2">
                         <Globe size={16} className="text-indigo-600" />
-                        Бардык деталдарды 4 тилге автоматтык которуу жана текшерүү
+                        {t('details_i18n_auto_title', 'Бардык деталдарды 4 тилге автоматтык которуу жана текшерүү')}
                       </p>
                       <p className="text-xs text-indigo-700/80 mt-0.5">
-                        Жогорудагы талааларды 1 эле тилде толтуруп, «✨ 4 тилге авто-которуу» баскычын басыңыз. Туризм сөздүгү (Ысык-Көл, Соң-Көл, Сары-Челек ж.б.) катасыз которот, ал эми сиз ар бир тилди текшерип оңдой аласыз.
+                        {t('details_i18n_auto_desc', 'Жогорудагы талааларды 1 эле тилде толтуруп, «✨ 4 тилге авто-которуу» баскычын басыңыз. Туризм сөздүгү (Ысык-Көл, Соң-Көл, Сары-Челек ж.б.) катасыз которот, ал эми сиз ар бир тилди текшерип оңдой аласыз.')}
                       </p>
                     </div>
                     <button
@@ -1794,67 +1834,96 @@ export default function AdminTourDetailsPage() {
                       className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 transition cursor-pointer"
                     >
                       <Sparkles size={14} />
-                      {translatingDetails ? 'Которулууда...' : '✨ 4 тилге авто-которуу'}
+                      {translatingDetails ? t('form_i18n_translating', 'Которулууда...') : t('form_i18n_auto_btn', '✨ 4 тилге авто-которуу')}
                     </button>
                   </div>
 
-                  {Object.keys(detailsI18nMap).length > 0 && (
-                    <div className="space-y-3 pt-2 border-t border-indigo-200/60">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex gap-1.5">
-                          {LANG_TABS.map((tab) => (
-                            <button
-                              key={tab.code}
-                              type="button"
-                              onClick={() => setActiveLangTab(tab.code)}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                                activeLangTab === tab.code
-                                  ? 'bg-indigo-600 text-white shadow-sm'
-                                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
-                              }`}
-                            >
-                              {tab.label}
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setShowTranslationsReview((prev) => !prev)}
-                          className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline cursor-pointer"
-                        >
-                          {showTranslationsReview ? 'Котормолор тизмесин жашыруу ▲' : `Котормолорду көрүү жана оңдоо (${Object.keys(detailsI18nMap).length} текст) ▼`}
-                        </button>
+                  <div className="space-y-3 pt-2 border-t border-indigo-200/60">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex gap-1.5">
+                        {LANG_TABS.map((tab) => (
+                          <button
+                            key={tab.code}
+                            type="button"
+                            onClick={() => setActiveLangTab(tab.code)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                              activeLangTab === tab.code
+                                ? 'bg-indigo-600 text-white shadow-sm'
+                                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
                       </div>
-
-                      {showTranslationsReview && (
-                        <div className="max-h-96 overflow-y-auto space-y-2.5 pr-1">
-                          {Object.entries(detailsI18nMap).map(([origText, langMap]) => (
-                            <div key={origText} className="rounded-lg bg-white p-3 border border-slate-200 shadow-2xs space-y-1.5">
-                              <div className="text-[11px] font-medium text-slate-400 truncate" title={origText}>
-                                Түпнуска: <span className="text-slate-600 font-semibold">{origText}</span>
-                              </div>
-                              <input
-                                type="text"
-                                className="admin-input text-xs py-1.5"
-                                value={langMap?.[activeLangTab] || ''}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setDetailsI18nMap((prev) => ({
-                                    ...prev,
-                                    [origText]: {
-                                      ...(prev[origText] || {}),
-                                      [activeLangTab]: val,
-                                    },
-                                  }));
-                                }}
-                                placeholder={`${activeLangTab.toUpperCase()} котормосу...`}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowTranslationsReview((prev) => !prev)}
+                        className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline cursor-pointer"
+                      >
+                        {showTranslationsReview
+                          ? t('details_hide_translations_btn', 'Котормолор тизмесин жашыруу ▲')
+                          : `${t('details_show_translations_btn', 'Котормолорду көрүү жана оңдоо')} (${relevantTourTexts.length} ${t('label_texts_count', 'текст')}) ▼`}
+                      </button>
                     </div>
-                  )}
+
+                    {showTranslationsReview && (
+                      <div className="max-h-96 overflow-y-auto space-y-2.5 pr-1">
+                        {relevantTourTexts.length === 0 ? (
+                          <div className="rounded-lg bg-white/80 p-3 text-xs text-indigo-900 border border-indigo-100">
+                            {t('details_i18n_empty_hint', 'Бул тур үчүн азырынча тексттер жазыла элек. Жогорудагы сыпаттама, күндөр же локацияларды толтуруңуз.')}
+                          </div>
+                        ) : (
+                          relevantTourTexts.map((origText) => {
+                            const langMap = detailsI18nMap[origText] || {}
+                            const isLong = origText.length > 80 || origText.includes('\n')
+                            return (
+                              <div key={origText} className="rounded-lg bg-white p-3 border border-slate-200 shadow-2xs space-y-1.5">
+                                <div className="text-[11px] font-medium text-slate-400">
+                                  {t('label_original', 'Түпнуска:')} <span className="text-slate-700 font-semibold">{origText}</span>
+                                </div>
+                                {isLong ? (
+                                  <textarea
+                                    rows={3}
+                                    className="admin-input text-xs py-1.5 resize-y"
+                                    value={langMap?.[activeLangTab] || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value
+                                      setDetailsI18nMap((prev) => ({
+                                        ...prev,
+                                        [origText]: {
+                                          ...(prev[origText] || {}),
+                                          [activeLangTab]: val,
+                                        },
+                                      }))
+                                    }}
+                                    placeholder={`${activeLangTab.toUpperCase()} ${t('label_translation', 'котормосу...')}`}
+                                  />
+                                ) : (
+                                  <input
+                                    type="text"
+                                    className="admin-input text-xs py-1.5"
+                                    value={langMap?.[activeLangTab] || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value
+                                      setDetailsI18nMap((prev) => ({
+                                        ...prev,
+                                        [origText]: {
+                                          ...(prev[origText] || {}),
+                                          [activeLangTab]: val,
+                                        },
+                                      }))
+                                    }}
+                                    placeholder={`${activeLangTab.toUpperCase()} ${t('label_translation', 'котормосу...')}`}
+                                  />
+                                )}
+                              </div>
+                            )
+                          })
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </Section>
 
@@ -1865,10 +1934,10 @@ export default function AdminTourDetailsPage() {
                   className="btn-pill-dark text-xs disabled:opacity-60"
                 >
                   <Save size={17} />
-                  {saving ? 'Сакталууда...' : 'Деталдарды сактоо'}
+                  {saving ? t('form_saving', 'Сакталууда...') : t('details_save_all_btn', 'Деталдарды сактоо')}
                 </button>
 
-                {loading && <span className="self-center text-xs text-slate-500 font-medium">Жүктөлүүдө...</span>}
+                {loading && <span className="self-center text-xs text-slate-500 font-medium">{t('loading', 'Жүктөлүүдө...')}</span>}
               </div>
             </fieldset>
           </form>
@@ -1880,7 +1949,7 @@ export default function AdminTourDetailsPage() {
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h4 className="text-base font-bold font-heading text-gray-900 flex items-center gap-2">
                   <Globe size={18} className="text-amber-600" />
-                  Өлкөлөрдү башкаруу
+                  {t('details_countries_modal_title', 'Өлкөлөрдү башкаруу')}
                 </h4>
                 <button
                   type="button"
@@ -1892,7 +1961,7 @@ export default function AdminTourDetailsPage() {
               </div>
 
               <p className="text-xs text-gray-500">
-                Турлар үчүн өлкөлөрдүн тизмеси. Бул жерден жаңы өлкө кошуп же каалабаган өлкөнү өчүрө аласыз:
+                {t('details_countries_modal_sub', 'Турлар үчүн өлкөлөрдүн тизмеси. Бул жерден жаңы өлкө кошуп же каалабаган өлкөнү өчүрө аласыз:')}
               </p>
 
               {/* List of current countries with delete buttons */}
@@ -1933,7 +2002,7 @@ export default function AdminTourDetailsPage() {
                   className="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black transition flex items-center gap-1 shadow-sm shrink-0"
                 >
                   <Plus size={14} />
-                  Кошуу
+                  {t('btn_add', 'Кошуу')}
                 </button>
               </form>
 
@@ -1943,7 +2012,7 @@ export default function AdminTourDetailsPage() {
                   onClick={() => setShowCountryModal(false)}
                   className="px-5 py-2 rounded-full border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-100 transition"
                 >
-                  Даяр
+                  {t('btn_done', 'Даяр')}
                 </button>
               </div>
             </div>
