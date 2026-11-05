@@ -181,13 +181,13 @@ def auto_translate_faq(
 
     for tl in target_langs:
         # Translate question
-        tr_q = google_translate_single(q, target_lang=tl, source_lang=src)
+        tr_q = google_translate_single(q, target_lang=tl, source_lang="auto")
         if not tr_q:
             tr_q = offline_glossary_translate(q, target_lang=tl, source_lang=src)
         tr_q = apply_glossary_fixes(tr_q or q, tl, q)
 
         # Translate answer
-        tr_a = google_translate_single(a, target_lang=tl, source_lang=src)
+        tr_a = google_translate_single(a, target_lang=tl, source_lang="auto")
         if not tr_a:
             tr_a = offline_glossary_translate(a, target_lang=tl, source_lang=src)
         tr_a = apply_glossary_fixes(tr_a or a, tl, a)

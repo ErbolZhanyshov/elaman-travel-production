@@ -163,7 +163,7 @@ def auto_translate_attraction(
     def _worker(task: tuple[str, str]) -> tuple[tuple[str, str], str]:
         t_text, t_target = task
         try:
-            translated = google_translate_single(t_text, target_lang=t_target, source_lang=src)
+            translated = google_translate_single(t_text, target_lang=t_target, source_lang="auto")
             if not translated:
                 translated = offline_glossary_translate(t_text, target_lang=t_target, source_lang=src)
             if translated:

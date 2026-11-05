@@ -1919,6 +1919,536 @@ const ADMIN_DOM_MAP = [
     ru: 'Готово',
     tr: 'Tamam',
   },
+
+  // ── Destinations & Travel Hubs ──
+  {
+    ky: 'Багытты түзөтүү',
+    ru: 'Редактировать направление',
+    tr: 'Destinasyonu Düzenle',
+  },
+  {
+    ky: 'Жаңы багыт кошуу',
+    ru: 'Добавить новое направление',
+    tr: 'Yeni Destinasyon Ekle',
+  },
+  {
+    ky: 'Саякат борборун түзөтүү',
+    ru: 'Редактировать туристический центр',
+    tr: 'Seyahat Merkezini Düzenle',
+  },
+  {
+    ky: 'Жаңы саякат борборун кошуу',
+    ru: 'Добавить туристический центр',
+    tr: 'Yeni Seyahat Merkezi Ekle',
+  },
+  {
+    ky: 'Желек (Emoji)',
+    ru: 'Флаг (Emoji)',
+    tr: 'Bayrak (Emoji)',
+  },
+  {
+    ky: 'Желек (Эмодзи)',
+    ru: 'Флаг (Эмодзи)',
+    tr: 'Bayrak (Emoji)',
+  },
+  {
+    ky: 'Өлкөнүн аталышы',
+    ru: 'Название страны',
+    tr: 'Ülke Adı',
+  },
+  {
+    ky: 'Өлкөнүн аталышы *',
+    ru: 'Название страны *',
+    tr: 'Ülke Adı *',
+  },
+  {
+    ky: 'Башкы сүрөт (Обложка)',
+    ru: 'Обложка (фото)',
+    tr: 'Kapak Fotoğrafı',
+  },
+  {
+    ky: 'Башкы сүрөт',
+    ru: 'Обложка (фото)',
+    tr: 'Kapak Fotoğrafı',
+  },
+  {
+    ky: 'Сүрөт жүктөө (R2)',
+    ru: 'Загрузить фото (R2)',
+    tr: 'Fotoğraf Yükle (R2)',
+  },
+  {
+    ky: 'Сүрөт жүктөө',
+    ru: 'Загрузить фото',
+    tr: 'Fotoğraf Yükle',
+  },
+  {
+    ky: 'Сүрөттөлүшү (Description)',
+    ru: 'Описание (Description)',
+    tr: 'Açıklama (Description)',
+  },
+  {
+    ky: 'Борбору / Хаб',
+    ru: 'Столица / Хаб',
+    tr: 'Başkent / Merkez',
+  },
+  {
+    ky: 'Ылайыктуу мезгил',
+    ru: 'Лучший сезон',
+    tr: 'En Uygun Sezon',
+  },
+  {
+    ky: 'Жаратылышы / Ландшафт',
+    ru: 'Природа / Ландшафт',
+    tr: 'Doğal Yapı / Coğrafya',
+  },
+  {
+    ky: 'Негизги жерлер (кыскача)',
+    ru: 'Главные места (кратко)',
+    tr: 'Öne Çıkanlar (Özet Metin)',
+  },
+  {
+    ky: 'Көрүнүктүү туристтик жерлер (Highlight Tags / Chips)',
+    ru: 'Популярные места (Теги / Чипы)',
+    tr: 'Öne Çıkan Turistik Yerler (Highlight Tags / Chips)',
+  },
+  {
+    ky: 'Сайтта тег катары көрүнөт',
+    ru: 'Отображается на сайте в виде тегов',
+    tr: 'Sitede yuvarlak etiket (chip) olarak görünür',
+  },
+  {
+    ky: 'Сайтта көрүнөт (Активдүү)',
+    ru: 'Опубликовано (на сайте)',
+    tr: 'Yayında (Sitede Görünür)',
+  },
+  {
+    ky: 'Сайтта активдүү',
+    ru: 'Активно на сайте',
+    tr: 'Sitede aktif',
+  },
+  {
+    ky: 'Жашыруун',
+    ru: 'Скрыто',
+    tr: 'Gizli',
+  },
+  {
+    ky: 'Багыттар жүктөлүүдө...',
+    ru: 'Загрузка направлений...',
+    tr: 'Destinasyonlar yükleniyor...',
+  },
+  {
+    ky: 'Багыттар табылган жок',
+    ru: 'Направления не найдены',
+    tr: 'Destinasyon bulunamadı',
+  },
+  {
+    ky: 'Багыт өчүрүлдү!',
+    ru: 'Направление удалено!',
+    tr: 'Destinasyon silindi!',
+  },
+  {
+    ky: 'Багыт ийгиликтүү жаңыртылды!',
+    ru: 'Направление успешно обновлено!',
+    tr: 'Destinasyon başarıyla güncellendi!',
+  },
+  {
+    ky: 'Сактоо оңунан чыккан жок',
+    ru: 'Ошибка сохранения',
+    tr: 'Kaydetme işlemi başarısız',
+  },
+  {
+    ky: 'Багыттар баракчасынын башындагы аталыш, түшүндүрмө жана 4 артыкчылык',
+    ru: 'Заголовок, описание и 4 преимущества на странице направлений',
+    tr: 'Destinasyonlar sayfasının en üstündeki başlık, açıklama ve 4 özellik alanı',
+  },
+  {
+    ky: 'Башкы бөлүм (Hero Header) жана Артыкчылыктар',
+    ru: 'Шапка страницы (Hero Header) & Преимущества',
+    tr: 'Sayfa Üst Bölümü (Hero Header) & Özellikler',
+  },
+  {
+    ky: 'Сактоо жана жарыялоо',
+    ru: 'Сохранить и опубликовать',
+    tr: 'Kaydet ve Canlıda Yayınla',
+  },
+  {
+    ky: 'Түзөтүлүүчү тил:',
+    ru: 'Язык редактирования:',
+    tr: 'Düzenlenen Dil:',
+  },
+  {
+    ky: 'Саякат хабдарынын карталары',
+    ru: 'Карточки туристических центров',
+    tr: 'Seyahat Merkezi Kartları',
+  },
+  {
+    ky: 'Жаңы хаб кошуу',
+    ru: 'Добавить туристический центр',
+    tr: 'Yeni Merkez Ekle',
+  },
+  {
+    ky: 'Аталышты сактоо',
+    ru: 'Сохранить заголовок',
+    tr: 'Başlığı Kaydet',
+  },
+
+  // ── Tour Details & Day Photos Dropzone ──
+  {
+    ky: 'Бул күнгө сүрөт кошуу үчүн бул жерди басыңыз',
+    ru: 'Нажмите сюда, чтобы добавить фото для этого дня',
+    tr: 'Bu güne fotoğraf eklemek için buraya tıklayın',
+  },
+  {
+    ky: 'Бир эле учурда бир нече сүрөт тандасаңыз болот (Компьютерден тандоо)',
+    ru: 'Можно выбрать сразу несколько фото (с компьютера)',
+    tr: 'Aynı anda birden fazla fotoğraf seçebilirsiniz (Bilgisayardan)',
+  },
+  {
+    ky: 'Сүрөттөрдү тандоо',
+    ru: 'Выбрать фото',
+    tr: 'Fotoğraf seç',
+  },
+  {
+    ky: 'Жүктөө алдын ала көрүнүшү',
+    ru: 'Предпросмотр перед загрузкой',
+    tr: 'Yükleme önizlemesi',
+  },
+  {
+    ky: 'Сүрөттөрдү жүктөө',
+    ru: 'Загрузить фотографии',
+    tr: 'Fotoğrafları yükle',
+  },
+  {
+    ky: 'Сүрөттөрдү азыр жүктөө',
+    ru: 'Загрузить фото сейчас',
+    tr: 'Fotoğrafları şimdi yükle',
+  },
+  {
+    ky: 'Серверге жүктөлүүдө...',
+    ru: 'Загрузка на сервер...',
+    tr: 'Sunucuya yükleniyor...',
+  },
+  {
+    ky: 'Солго жылдыруу',
+    ru: 'Сдвинуть влево',
+    tr: 'Sola kaydır',
+  },
+  {
+    ky: 'Оңго жылдыруу',
+    ru: 'Сдвинуть вправо',
+    tr: 'Sağa kaydır',
+  },
+  {
+    ky: 'Тазалоо',
+    ru: 'Очистить',
+    tr: 'Temizle',
+  },
+  {
+    ky: 'Күндүн сүрөттөрү',
+    ru: 'Фотографии дня',
+    tr: 'Günün Fotoğrafları',
+  },
+  {
+    ky: 'Түнөөчү жер / Мейманкана',
+    ru: 'Ночлег / Отель',
+    tr: 'Konaklama / Otel',
+  },
+  {
+    ky: 'Бийиктик (м)',
+    ru: 'Высота над уровнем моря (м)',
+    tr: 'Rakım (m)',
+  },
+  {
+    ky: 'Жөө басуу аралыгы (км)',
+    ru: 'Пешая дистанция (км)',
+    tr: 'Yürüyüş Mesafesi (km)',
+  },
+  {
+    ky: 'Унаа менен жол (км)',
+    ru: 'Расстояние на авто (км)',
+    tr: 'Araçla Mesafe (km)',
+  },
+
+  // ── Dream Tour CMS & Builder ──
+  {
+    ky: '✨ Dream Tour (Конструктор)',
+    ru: '✨ Тур мечты (Конструктор)',
+    tr: '✨ Hayal Turu (Oluşturucu)',
+  },
+  {
+    ky: 'Түшкөн сурамдар',
+    ru: 'Входящие заявки',
+    tr: 'Gelen Talepler',
+  },
+  {
+    ky: 'Баракчанын мазмуну & Конструктор (CMS)',
+    ru: 'Контент страницы и Конструктор (CMS)',
+    tr: 'Sayfa İçeriği & Oluşturucu (CMS)',
+  },
+  {
+    ky: 'Тилди тандоо жана Авто-Которуу',
+    ru: 'Выбор языка и авто-перевод',
+    tr: 'Dil Seçimi ve Otomatik Çeviri',
+  },
+  {
+    ky: 'Адегенде Кыргызча толтуруп, андан соң бир баскыч менен 4 тилге автоматтык которуп коюңуз.',
+    ru: 'Сначала заполните на одном языке, затем одной кнопкой переведите на все 4 языка.',
+    tr: 'Önce tek bir dilde doldurun, ardından tek butonla 4 dile otomatik çevirin.',
+  },
+  {
+    ky: 'Кантип иштейт:',
+    ru: 'Как это работает:',
+    tr: 'Nasıl çalışır:',
+  },
+  {
+    ky: '✨ 4 Тилге Авто-Которуу',
+    ru: '✨ Авто-перевод на 4 языка',
+    tr: '✨ 4 Dile Otomatik Çevir',
+  },
+  {
+    ky: '1. Башкы баннер (Hero Header)',
+    ru: '1. Главный баннер (Hero Header)',
+    tr: '1. Ana Başlık (Hero Header)',
+  },
+  {
+    ky: 'Энбелги (Badge)',
+    ru: 'Бейдж (Badge)',
+    tr: 'Rozet (Badge)',
+  },
+  {
+    ky: 'Негизги аталышы (Main Title)',
+    ru: 'Основной заголовок (Main Title)',
+    tr: 'Ana Başlık (Main Title)',
+  },
+  {
+    ky: 'Түшүндүрмөсү (Subtitle / Description)',
+    ru: 'Подзаголовок / Описание (Subtitle)',
+    tr: 'Alt Başlık / Açıklama (Subtitle)',
+  },
+  {
+    ky: '2. Навигация жана Прогресс баскычтары (Navigation & Progress)',
+    ru: '2. Навигация и прогресс (Navigation & Progress)',
+    tr: '2. Navigasyon ve İlerleme (Navigation & Progress)',
+  },
+  {
+    ky: '"Артка" баскычы',
+    ru: 'Кнопка "Назад"',
+    tr: '"Geri" Butonu',
+  },
+  {
+    ky: '"Кийинки кадам" баскычы',
+    ru: 'Кнопка "Следующий шаг"',
+    tr: '"Sonraki Adım" Butonu',
+  },
+  {
+    ky: '"Кадам" сөзү',
+    ru: 'Слово "Шаг"',
+    tr: '"Adım" Kelimesi',
+  },
+  {
+    ky: '"ичинен" сөзү (of / /)',
+    ru: 'Слово "из" (of / /)',
+    tr: '"/" Kelimesi (of / /)',
+  },
+  {
+    ky: '"Аяктады" тексти (Completed)',
+    ru: 'Текст "Завершено" (Completed)',
+    tr: '"Tamamlandı" Metni (Completed)',
+  },
+  {
+    ky: '3. Тур куруучунун 8 кадамы жана суроолору (8 Steps Builder)',
+    ru: '3. 8 шагов и вопросов конструктора тура (8 Steps Builder)',
+    tr: '3. Tur Oluşturucunun 8 Adımı ve Soruları (8 Steps Builder)',
+  },
+  {
+    ky: 'Кадам энбелгиси (Question Tag)',
+    ru: 'Тег вопроса (Question Tag)',
+    tr: 'Soru Etiketi (Question Tag)',
+  },
+  {
+    ky: 'Суроонун аталышы (Question Title)',
+    ru: 'Текст вопроса (Question Title)',
+    tr: 'Soru Başlığı (Question Title)',
+  },
+  {
+    ky: '4. Эмне үчүн биз менен? (Why Plan With Us)',
+    ru: '4. Почему выбирают нас? (Why Plan With Us)',
+    tr: '4. Neden Bizimle? (Why Plan With Us)',
+  },
+  {
+    ky: 'Баштапкы 4 тил',
+    ru: 'Сброс на 4 языка',
+    tr: 'Fabrika Ayarları',
+  },
+
+  // ── Attractions Table & Modal ──
+  {
+    ky: 'Сайттагы ирети (Sort Order)',
+    ru: 'Порядок на сайте (Sort Order)',
+    tr: 'Sitedeki Sırası (Sort Order)',
+  },
+  {
+    ky: 'Тур бейджи (Tour Badge)',
+    ru: 'Бейдж тура (Tour Badge)',
+    tr: 'Tur Rozeti (Tour Badge)',
+  },
+  {
+    ky: 'Тур шилтемеси (Tour Link)',
+    ru: 'Ссылка на тур (Tour Link)',
+    tr: 'Tur Bağlantısı (Tour Link)',
+  },
+  {
+    ky: 'Тур шилтемеси (Tour Link) — оңой тандоо:',
+    ru: 'Ссылка на тур (Tour Link) — удобный выбор:',
+    tr: 'Tur Bağlantısı (Tour Link) — Kolay Seçim:',
+  },
+  {
+    ky: 'Шилтемени ачып көрүү ↗',
+    ru: 'Открыть ссылку ↗',
+    tr: 'Bağlantıyı Aç ↗',
+  },
+  {
+    ky: 'Шилтеме дареги:',
+    ru: 'Адрес ссылки:',
+    tr: 'Bağlantı adresi:',
+  },
+  {
+    ky: 'Көрүнүктүү жердин сүрөттөрү',
+    ru: 'Фотографии достопримечательности',
+    tr: 'Gezilecek Yerin Fotoğrafları',
+  },
+  {
+    ky: 'Көрүнүктүү жер кошуу',
+    ru: 'Добавить достопримечательность',
+    tr: 'Gezilecek Yer Ekle',
+  },
+  {
+    ky: 'Көрүнүктүү жерди оңдоо',
+    ru: 'Редактировать достопримечательность',
+    tr: 'Gezilecek Yeri Düzenle',
+  },
+
+  // ── Sidebar & Common Actions ──
+  {
+    ky: 'Башкы панель',
+    ru: 'Панель управления',
+    tr: 'Kontrol Paneli',
+  },
+  {
+    ky: '👥 Group Tours (Топтук)',
+    ru: '👥 Групповые туры (Group)',
+    tr: '👥 Grup Turları (Grup)',
+  },
+  {
+    ky: '👤 Private Tours (Жеке)',
+    ru: '👤 Индивидуальные туры (Private)',
+    tr: '👤 Özel Turlar (Kişiye Özel)',
+  },
+  {
+    ky: '🔥 Скидкадагы турлар',
+    ru: '🔥 Туры со скидкой',
+    tr: '🔥 İndirimli Turlar',
+  },
+  {
+    ky: 'Маршрут жана деталдар',
+    ru: 'Маршруты и детали',
+    tr: 'Güzergah ve Detaylar',
+  },
+  {
+    ky: 'Чыгуу даталары',
+    ru: 'Даты выездов',
+    tr: 'Hareket Tarihleri',
+  },
+  {
+    ky: 'Брондоолор',
+    ru: 'Бронирования',
+    tr: 'Rezervasyonlar',
+  },
+  {
+    ky: 'Сурамдар & Билдирүүлөр',
+    ru: 'Заявки и сообщения',
+    tr: 'Talepler ve Mesajlar',
+  },
+  {
+    ky: 'Сын-пикирлер',
+    ru: 'Отзывы',
+    tr: 'Müşteri Yorumları',
+  },
+  {
+    ky: 'Гиддер жана команда',
+    ru: 'Гиды и команда',
+    tr: 'Rehberler ve Ekip',
+  },
+  {
+    ky: 'Көрүнүктүү жерлер',
+    ru: 'Достопримечательности',
+    tr: 'Gezilecek Yerler',
+  },
+  {
+    ky: 'Багыттар (Destinations)',
+    ru: 'Направления (Destinations)',
+    tr: 'Destinasyonlar (Destinations)',
+  },
+  {
+    ky: 'Сайт контенти & Жөндөөлөр',
+    ru: 'Контент сайта и настройки',
+    tr: 'Site İçeriği ve Ayarlar',
+  },
+  {
+    ky: 'Башкаруу менюсу',
+    ru: 'Меню управления',
+    tr: 'Yönetim Menüsü',
+  },
+  {
+    ky: 'Сайтка өтүү',
+    ru: 'Перейти на сайт',
+    tr: 'Siteye Git',
+  },
+  {
+    ky: 'Сактоо',
+    ru: 'Сохранить',
+    tr: 'Kaydet',
+  },
+  {
+    ky: 'Сакталууда...',
+    ru: 'Сохранение...',
+    tr: 'Kaydediliyor...',
+  },
+  {
+    ky: 'Жокко чыгаруу',
+    ru: 'Отмена',
+    tr: 'İptal',
+  },
+  {
+    ky: 'Өчүрүү',
+    ru: 'Удалить',
+    tr: 'Sil',
+  },
+  {
+    ky: 'Оңдоо',
+    ru: 'Редактировать',
+    tr: 'Düzenle',
+  },
+  {
+    ky: 'Кошуу',
+    ru: 'Добавить',
+    tr: 'Ekle',
+  },
+  {
+    ky: 'Жаңылоо',
+    ru: 'Обновить',
+    tr: 'Yenile',
+  },
+  {
+    ky: 'Активдүү',
+    ru: 'Активный',
+    tr: 'Aktif',
+  },
+  {
+    ky: 'Жашыруун',
+    ru: 'Скрыто',
+    tr: 'Gizli',
+  },
 ]
 
 // Build fast normalized lookup tables
@@ -1995,39 +2525,7 @@ export function AdminLanguageProvider({ children }) {
         const root = document.getElementById('root') || document.body
         if (!root) return
 
-        // In Kyrgyz (default admin language), React components render native text directly.
-        // We only restore any previously translated nodes if returning from RU/TR, and then exit.
-        if (adminLang === 'ky') {
-          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null)
-          while (walker.nextNode()) {
-            const node = walker.currentNode
-            if (node._origAdminText !== undefined && node._adminTranslated) {
-              node.nodeValue = node._origAdminText
-              node._adminTranslated = false
-            }
-          }
-          root.querySelectorAll('select option').forEach((opt) => {
-            if (opt._origAdminText !== undefined && opt._adminTranslated) {
-              opt.textContent = opt._origAdminText
-              opt._adminTranslated = false
-            }
-          })
-          root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
-            if (el._origAdminPlaceholder !== undefined && el._adminTranslated) {
-              el.setAttribute('placeholder', el._origAdminPlaceholder)
-              el._adminTranslated = false
-            }
-          })
-          root.querySelectorAll('[title]').forEach((el) => {
-            if (el._origAdminTitle !== undefined && el._adminTranslated) {
-              el.setAttribute('title', el._origAdminTitle)
-              el._adminTranslated = false
-            }
-          })
-          return
-        }
-
-        // 1. Text Nodes Walker (for Russian and Turkish)
+        // 1. Text Nodes Walker (Translates between KY, RU, and TR symmetrically)
         const walker = document.createTreeWalker(
           root,
           NodeFilter.SHOW_TEXT,
@@ -2176,67 +2674,95 @@ export function AdminLanguageProvider({ children }) {
             continue
           }
 
-          const entry = NORM_LOOKUP.get(normKey(trimmed))
+          // 12. Handle "JPG, PNG же WebP · 10 сүрөткө чейин · "
+          const webpMatch = trimmedVal.match(/^JPG,\s*PNG\s*же\s*WebP\s*[·•]\s*10\s*сүрөткө\s*чейин\s*[·•]?\s*$/i) ||
+                            trimmed.match(/^JPG,\s*PNG\s*же\s*WebP\s*[·•]\s*10\s*сүрөткө\s*чейин\s*[·•]?\s*$/i) ||
+                            trimmedVal.match(/^JPG,\s*PNG\s*или\s*WebP\s*[·•]\s*до\s*10\s*фото\s*[·•]?\s*$/i) ||
+                            trimmed.match(/^JPG,\s*PNG\s*или\s*WebP\s*[·•]\s*до\s*10\s*фото\s*[·•]?\s*$/i)
+          if (webpMatch) {
+            let trText = 'JPG, PNG же WebP · 10 сүрөткө чейин · '
+            if (adminLang === 'ru') trText = 'JPG, PNG или WebP · до 10 фото · '
+            if (adminLang === 'tr') trText = 'JPG, PNG veya WebP · 10 fotoğrafa kadar · '
+            if (node.nodeValue !== trText) {
+              node.nodeValue = trText
+              node._adminTranslated = true
+            }
+            continue
+          }
+
+          const entry = NORM_LOOKUP.get(normKey(trimmed)) || NORM_LOOKUP.get(normKey(trimmedVal))
           if (entry) {
             const target = entry[adminLang] || entry.ky || raw
-            const leading = raw.match(/^\s*/)[0]
-            const trailing = raw.match(/\s*$/)[0]
+            const leading = currentVal.match(/^\s*/)[0]
+            const trailing = currentVal.match(/\s*$/)[0]
             const nextVal = leading + target + trailing
             if (node.nodeValue !== nextVal) {
               node.nodeValue = nextVal
               node._adminTranslated = true
             }
+          } else if (node._adminTranslated && node._origAdminText !== undefined) {
+            node.nodeValue = node._origAdminText
+            node._adminTranslated = false
           }
         }
 
         // 2. Select Options
         root.querySelectorAll('select option').forEach((opt) => {
-          const text = opt.textContent || ''
+          const text = (opt.textContent || '').trim()
           if (opt._origAdminText === undefined) {
-            opt._origAdminText = text
+            opt._origAdminText = opt.textContent || ''
           }
-          const raw = opt._origAdminText
-          const entry = NORM_LOOKUP.get(normKey(raw))
+          const raw = opt._origAdminText.trim()
+          const entry = NORM_LOOKUP.get(normKey(raw)) || NORM_LOOKUP.get(normKey(text))
           if (entry) {
             const target = entry[adminLang] || entry.ky || raw
             if (opt.textContent !== target) {
               opt.textContent = target
               opt._adminTranslated = true
             }
+          } else if (opt._adminTranslated && opt._origAdminText !== undefined) {
+            opt.textContent = opt._origAdminText
+            opt._adminTranslated = false
           }
         })
 
         // 3. Input & Textarea Placeholders
         root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
-          const ph = el.getAttribute('placeholder') || ''
+          const ph = (el.getAttribute('placeholder') || '').trim()
           if (el._origAdminPlaceholder === undefined) {
-            el._origAdminPlaceholder = ph
+            el._origAdminPlaceholder = el.getAttribute('placeholder') || ''
           }
-          const raw = el._origAdminPlaceholder
-          const entry = NORM_LOOKUP.get(normKey(raw))
+          const raw = el._origAdminPlaceholder.trim()
+          const entry = NORM_LOOKUP.get(normKey(raw)) || NORM_LOOKUP.get(normKey(ph))
           if (entry) {
             const target = entry[adminLang] || entry.ky || raw
             if (el.getAttribute('placeholder') !== target) {
               el.setAttribute('placeholder', target)
               el._adminTranslated = true
             }
+          } else if (el._adminTranslated && el._origAdminPlaceholder !== undefined) {
+            el.setAttribute('placeholder', el._origAdminPlaceholder)
+            el._adminTranslated = false
           }
         })
 
         // 4. Buttons and Links [title]
         root.querySelectorAll('[title]').forEach((el) => {
-          const tVal = el.getAttribute('title') || ''
+          const tVal = (el.getAttribute('title') || '').trim()
           if (el._origAdminTitle === undefined) {
-            el._origAdminTitle = tVal
+            el._origAdminTitle = el.getAttribute('title') || ''
           }
-          const raw = el._origAdminTitle
-          const entry = NORM_LOOKUP.get(normKey(raw))
+          const raw = el._origAdminTitle.trim()
+          const entry = NORM_LOOKUP.get(normKey(raw)) || NORM_LOOKUP.get(normKey(tVal))
           if (entry) {
             const target = entry[adminLang] || entry.ky || raw
             if (el.getAttribute('title') !== target) {
               el.setAttribute('title', target)
               el._adminTranslated = true
             }
+          } else if (el._adminTranslated && el._origAdminTitle !== undefined) {
+            el.setAttribute('title', el._origAdminTitle)
+            el._adminTranslated = false
           }
         })
       } finally {

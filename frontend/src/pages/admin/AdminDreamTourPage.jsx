@@ -681,7 +681,7 @@ export default function AdminDreamTourPage() {
       }
 
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 35000)
+      const timeoutId = setTimeout(() => controller.abort(), 60000)
 
       const response = await fetch(`${API_URL}/settings/admin/dream-tour/auto-translate`, {
         method: 'POST',

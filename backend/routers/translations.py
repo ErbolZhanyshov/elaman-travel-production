@@ -326,15 +326,25 @@ def apply_glossary_fixes(text: str, target_lang: str, source_text: str) -> str:
     return result
 
 
+_GOOGLE_TRANSLATE_CACHE: Dict[Tuple[str, str, str], str] = {}
+
+
 def google_translate_single(text: str, target_lang: str, source_lang: str = "auto") -> Optional[str]:
-    if not text.strip():
+    if not text or not text.strip():
         return text
-    if source_lang == target_lang:
+    clean_text = text.strip()
+    if source_lang == target_lang and source_lang != "auto":
         return text
 
-    sources_to_try = [source_lang]
-    if source_lang != "auto":
-        sources_to_try.append("auto")
+    cache_key = (clean_text, target_lang, source_lang)
+    if cache_key in _GOOGLE_TRANSLATE_CACHE:
+        return _GOOGLE_TRANSLATE_CACHE[cache_key]
+
+    # Google Translate works best when sl="auto" is prioritized so its neural engine
+    # correctly identifies mixed Cyrillic (Kyrgyz vs Russian) or Turkish
+    sources_to_try = ["auto"]
+    if source_lang and source_lang != "auto" and source_lang not in sources_to_try:
+        sources_to_try.append(source_lang)
 
     ctx = ssl._create_unverified_context()
 
@@ -347,7 +357,7 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
                 "sl": sl,
                 "tl": target_lang,
                 "dt": "t",
-                "q": text,
+                "q": clean_text,
             }).encode("utf-8")
             req = urllib.request.Request(
                 "https://translate.googleapis.com/translate_a/single",
@@ -363,13 +373,15 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
                 if isinstance(payload, list) and payload and isinstance(payload[0], list):
                     translated = "".join(part[0] for part in payload[0] if part and part[0])
                     if translated and translated.strip():
-                        return apply_glossary_fixes(translated.strip(), target_lang, text)
+                        res = apply_glossary_fixes(translated.strip(), target_lang, clean_text)
+                        _GOOGLE_TRANSLATE_CACHE[cache_key] = res
+                        return res
         except Exception:
             pass
 
         # 2. Secondary: HTTP GET query
         try:
-            q = urllib.parse.quote(text)
+            q = urllib.parse.quote(clean_text)
             url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={sl}&tl={target_lang}&dt=t&q={q}"
             req = urllib.request.Request(
                 url,
@@ -382,13 +394,15 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
                 if isinstance(payload, list) and payload and isinstance(payload[0], list):
                     translated = "".join(part[0] for part in payload[0] if part and part[0])
                     if translated and translated.strip():
-                        return apply_glossary_fixes(translated.strip(), target_lang, text)
+                        res = apply_glossary_fixes(translated.strip(), target_lang, clean_text)
+                        _GOOGLE_TRANSLATE_CACHE[cache_key] = res
+                        return res
         except Exception:
             pass
 
     # 3. Multiline fallback: split into paragraphs if entire block failed
-    if "\n" in text:
-        paragraphs = text.split("\n")
+    if "\n" in clean_text:
+        paragraphs = clean_text.split("\n")
         translated_parts = []
         any_success = False
         for p in paragraphs:
@@ -396,14 +410,16 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
             if not p_clean:
                 translated_parts.append("")
                 continue
-            sub_tr = google_translate_single(p_clean, target_lang, source_lang)
+            sub_tr = google_translate_single(p_clean, target_lang, "auto")
             if sub_tr:
                 translated_parts.append(sub_tr)
                 any_success = True
             else:
                 translated_parts.append(p_clean)
         if any_success:
-            return apply_glossary_fixes("\n".join(translated_parts), target_lang, text)
+            res = apply_glossary_fixes("\n".join(translated_parts), target_lang, clean_text)
+            _GOOGLE_TRANSLATE_CACHE[cache_key] = res
+            return res
 
     # 4. Secondary fallback: MyMemory public API
     try:
@@ -550,10 +566,10 @@ def translate_text_to_all_langs(
         if lang == src_lang:
             out[lang] = clean
         else:
-            tr = google_translate_single(clean, lang, src_lang)
+            tr = google_translate_single(clean, lang, "auto")
             if not tr:
                 tr = offline_glossary_translate(clean, lang, src_lang)
-            out[lang] = tr
+            out[lang] = tr or clean
     return out
 
 

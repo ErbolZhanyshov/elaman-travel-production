@@ -1438,7 +1438,13 @@ export default function AdminAttractionsPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="block text-xs font-bold text-amber-950 flex items-center gap-1.5">
                       <Compass size={15} className="text-amber-600" />
-                      <span>{adminLang === 'ru' ? 'Тур шилтемеси (Tour Link) — оңой тандоо:' : 'Тур шилтемеси (Tour Link) — оңой тандоо:'}</span>
+                      <span>
+                        {adminLang === 'ru'
+                          ? 'Ссылка на тур (Tour Link) — удобный выбор:'
+                          : adminLang === 'tr'
+                          ? 'Tur Bağlantısı (Tour Link) — Kolay Seçim:'
+                          : 'Тур шилтемеси (Tour Link) — оңой тандоо:'}
+                      </span>
                     </label>
                     {formData.tour_link && (
                       <a
@@ -1448,7 +1454,13 @@ export default function AdminAttractionsPage() {
                         className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 hover:text-amber-900 bg-white/90 border border-amber-300 px-2.5 py-1 rounded-lg transition shadow-2xs"
                       >
                         <ExternalLink size={12} />
-                        <span>{adminLang === 'ru' ? 'Шилтемени ачып көрүү ↗' : 'Шилтемени ачып көрүү ↗'}</span>
+                        <span>
+                          {adminLang === 'ru'
+                            ? 'Открыть ссылку ↗'
+                            : adminLang === 'tr'
+                            ? 'Bağlantıyı Aç ↗'
+                            : 'Шилтемени ачып көрүү ↗'}
+                        </span>
                       </a>
                     )}
                   </div>
@@ -1481,31 +1493,93 @@ export default function AdminAttractionsPage() {
                       }}
                       className="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold text-slate-800 shadow-2xs focus:ring-2 focus:ring-amber-500 cursor-pointer"
                     >
-                      <optgroup label="🌟 Сайттын негизги баракчалары">
-                        <option value="group-tours.html">🎯 Бардык топтук турлар (group-tours.html)</option>
-                        <option value="private-tours.html">🌟 Жеке турлар (private-tours.html)</option>
-                        <option value="dream-tour.html">✨ Тур конструктору (dream-tour.html)</option>
-                        <option value="destinations.html">🗺️ Бардык багыттар (destinations.html)</option>
-                        <option value="#contact">📞 Байланыш формасы (#contact)</option>
+                      <optgroup
+                        label={
+                          adminLang === 'ru'
+                            ? '🌟 Основные страницы сайта'
+                            : adminLang === 'tr'
+                            ? '🌟 Temel Site Sayfaları'
+                            : '🌟 Сайттын негизги баракчалары'
+                        }
+                      >
+                        <option value="group-tours.html">
+                          {adminLang === 'ru'
+                            ? '🎯 Все групповые туры (group-tours.html)'
+                            : adminLang === 'tr'
+                            ? '🎯 Tüm Grup Turları (group-tours.html)'
+                            : '🎯 Бардык топтук турлар (group-tours.html)'}
+                        </option>
+                        <option value="private-tours.html">
+                          {adminLang === 'ru'
+                            ? '🌟 Индивидуальные туры (private-tours.html)'
+                            : adminLang === 'tr'
+                            ? '🌟 Özel Turlar (private-tours.html)'
+                            : '🌟 Жеке турлар (private-tours.html)'}
+                        </option>
+                        <option value="dream-tour.html">
+                          {adminLang === 'ru'
+                            ? '✨ Конструктор тура (dream-tour.html)'
+                            : adminLang === 'tr'
+                            ? '✨ Tur Oluşturucu (dream-tour.html)'
+                            : '✨ Тур конструктору (dream-tour.html)'}
+                        </option>
+                        <option value="destinations.html">
+                          {adminLang === 'ru'
+                            ? '🗺️ Все направления (destinations.html)'
+                            : adminLang === 'tr'
+                            ? '🗺️ Tüm Destinasyonlar (destinations.html)'
+                            : '🗺️ Бардык багыттар (destinations.html)'}
+                        </option>
+                        <option value="#contact">
+                          {adminLang === 'ru'
+                            ? '📞 Форма обратной связи (#contact)'
+                            : adminLang === 'tr'
+                            ? '📞 İletişim Formu (#contact)'
+                            : '📞 Байланыш формасы (#contact)'}
+                        </option>
                       </optgroup>
 
                       {availableTours.length > 0 && (
-                        <optgroup label="🏔️ Базадагы конкреттүү турлар (Бир чыкылдатуу менен байлоо)">
+                        <optgroup
+                          label={
+                            adminLang === 'ru'
+                              ? '🏔️ Конкретные туры из базы (Привязка в один клик)'
+                              : adminLang === 'tr'
+                              ? '🏔️ Sistemdeki Turlar (Tek Tıkla Bağla)'
+                              : '🏔️ Базадагы конкреттүү турлар (Бир чыкылдатуу менен байлоо)'
+                          }
+                        >
                           {availableTours.map((tour) => (
                             <option key={tour.id} value={`tour.html?id=${tour.id}`}>
-                              🏔️ {tour.title} {tour.duration_days ? `(${tour.duration_days} күн)` : ''} • ID: {tour.id}
+                              🏔️ {tour.title}{' '}
+                              {tour.duration_days
+                                ? adminLang === 'ru'
+                                  ? `(${tour.duration_days} дн.)`
+                                  : adminLang === 'tr'
+                                  ? `(${tour.duration_days} gün)`
+                                  : `(${tour.duration_days} күн)`
+                                : ''}{' '}
+                              • ID: {tour.id}
                             </option>
                           ))}
                         </optgroup>
                       )}
 
-                      <option value="custom">✍️ Башка шилтемени кол менен киргизүү (Ручной ввод)...</option>
+                      <option value="custom">
+                        {adminLang === 'ru'
+                          ? '✍️ Ввести другую ссылку вручную...'
+                          : adminLang === 'tr'
+                          ? '✍️ Başka bir bağlantıyı manuel girin...'
+                          : '✍️ Башка шилтемени кол менен киргизүү (Ручной ввод)...'}
+                      </option>
                     </select>
                   </div>
 
                   {/* Manual input for custom or fine-tuning */}
                   <div className="flex items-center gap-2 pt-1">
-                    <span className="text-[11px] text-slate-600 shrink-0 font-medium">Шилтеме дареги:</span>
+                    <span className="text-[11px] text-slate-600 shrink-0 font-medium">
+                      {adminLang === 'ru' ? 'Адрес ссылки:' : adminLang === 'tr' ? 'Bağlantı adresi:' : 'Шилтеме дареги:'}
+                    </span>
                     <input
                       type="text"
                       placeholder="мис. tour.html?id=4 же group-tours.html"

@@ -787,7 +787,7 @@ def auto_translate_social_media(
     """
     Translates all text fields of the social media section from source_lang into the other 3 languages.
     """
-    src = (body.source_lang or "tr").lower()
+    src = (body.source_lang or "ky").lower()
     all_target_langs = [l for l in ["ky", "tr", "en", "ru"] if l != src]
 
     out_translations = {
@@ -801,9 +801,9 @@ def auto_translate_social_media(
 
     for tl in all_target_langs:
         # Translate section header
-        t_badge = google_translate_single(body.badge, target_lang=tl, source_lang=src) or body.badge
-        t_title = google_translate_single(body.title, target_lang=tl, source_lang=src) or body.title
-        t_desc = google_translate_single(body.description, target_lang=tl, source_lang=src) or body.description
+        t_badge = google_translate_single(body.badge, target_lang=tl, source_lang="auto") or body.badge
+        t_title = google_translate_single(body.title, target_lang=tl, source_lang="auto") or body.title
+        t_desc = google_translate_single(body.description, target_lang=tl, source_lang="auto") or body.description
 
         t_cards: dict[str, dict[str, str]] = {}
         for card_id, c_fields in body.cards.items():
@@ -817,7 +817,7 @@ def auto_translate_social_media(
                     t_card[f_key] = f_val
                     continue
 
-                translated = google_translate_single(f_val.strip(), target_lang=tl, source_lang=src)
+                translated = google_translate_single(f_val.strip(), target_lang=tl, source_lang="auto")
                 if not translated:
                     translated = offline_glossary_translate(f_val.strip(), target_lang=tl, source_lang=src)
                 t_card[f_key] = apply_glossary_fixes(translated or f_val, tl, f_val)
@@ -1107,7 +1107,7 @@ def auto_translate_shared_inquiry(
     """
     Translates all text fields of the shared inquiry section from source_lang into the other 3 languages.
     """
-    src = (body.source_lang or "tr").lower()
+    src = (body.source_lang or "ky").lower()
     fields = body.fields or {}
     all_target_langs = [l for l in ["ky", "tr", "en", "ru"] if l != src]
 
@@ -1121,7 +1121,7 @@ def auto_translate_shared_inquiry(
                 continue
             
             raw_text = val.strip()
-            translated = google_translate_single(raw_text, target_lang=tl, source_lang=src)
+            translated = google_translate_single(raw_text, target_lang=tl, source_lang="auto")
             if not translated:
                 translated = offline_glossary_translate(raw_text, target_lang=tl, source_lang=src)
             t_dict[key] = apply_glossary_fixes(translated or raw_text, tl, raw_text)
@@ -2172,7 +2172,7 @@ def auto_translate_dream_tour(
 
     defaults_by_lang = DEFAULT_DREAM_TOUR_CONFIG.get("translations", {})
 
-    # Build known translation mappings for each target language from curated defaults
+    # Build known translation mappings for each target language from curated defaults across ALL languages
     known_maps: dict[str, dict[str, str]] = {tl: {} for tl in all_target_langs}
 
     def _register_pair(s_val: Any, t_val: Any, tl: str):
@@ -2181,48 +2181,52 @@ def auto_translate_dream_tour(
             t_clean = t_val.strip()
             if s_clean and t_clean:
                 known_maps[tl][s_clean] = t_clean
+                known_maps[tl][s_clean.lower()] = t_clean
 
     for tl in all_target_langs:
-        src_defs = defaults_by_lang.get(src, {})
         tgt_defs = defaults_by_lang.get(tl, {})
+        for from_l in ["ky", "en", "ru", "tr"]:
+            if from_l == tl:
+                continue
+            f_defs = defaults_by_lang.get(from_l, {})
 
-        # 1. Hero
-        for k in ["badge", "title", "subtitle"]:
-            _register_pair(src_defs.get("hero", {}).get(k), tgt_defs.get("hero", {}).get(k), tl)
+            # 1. Hero
+            for k in ["badge", "title", "subtitle"]:
+                _register_pair(f_defs.get("hero", {}).get(k), tgt_defs.get("hero", {}).get(k), tl)
 
-        # 2. Nav
-        for k in ["prev_text", "next_text", "step_label", "of_label", "completed_label"]:
-            _register_pair(src_defs.get("nav", {}).get(k), tgt_defs.get("nav", {}).get(k), tl)
+            # 2. Nav
+            for k in ["prev_text", "next_text", "step_label", "of_label", "completed_label"]:
+                _register_pair(f_defs.get("nav", {}).get(k), tgt_defs.get("nav", {}).get(k), tl)
 
-        # 3. Steps
-        for s_num, s_data in src_defs.get("steps", {}).items():
-            t_s_data = tgt_defs.get("steps", {}).get(s_num, {})
-            _register_pair(s_data.get("tag"), t_s_data.get("tag"), tl)
-            _register_pair(s_data.get("title"), t_s_data.get("title"), tl)
-            for opt_id, opt_data in s_data.get("options", {}).items():
-                t_opt = t_s_data.get("options", {}).get(opt_id, {})
-                _register_pair(opt_data.get("title"), t_opt.get("title"), tl)
-                _register_pair(opt_data.get("subtitle"), t_opt.get("subtitle"), tl)
-            for k in [
-                "summary_title", "name_label", "name_placeholder", "phone_label",
-                "phone_placeholder", "email_label", "email_placeholder", "country_label",
-                "country_placeholder", "notes_label", "notes_placeholder",
-                "whatsapp_btn_text", "email_btn_text", "success_title", "success_desc"
-            ]:
-                _register_pair(s_data.get(k), t_s_data.get(k), tl)
+            # 3. Steps
+            for s_num, s_data in f_defs.get("steps", {}).items():
+                t_s_data = tgt_defs.get("steps", {}).get(s_num, {})
+                _register_pair(s_data.get("tag"), t_s_data.get("tag"), tl)
+                _register_pair(s_data.get("title"), t_s_data.get("title"), tl)
+                for opt_id, opt_data in s_data.get("options", {}).items():
+                    t_opt = t_s_data.get("options", {}).get(opt_id, {})
+                    _register_pair(opt_data.get("title"), t_opt.get("title"), tl)
+                    _register_pair(opt_data.get("subtitle"), t_opt.get("subtitle"), tl)
+                for k in [
+                    "summary_title", "name_label", "name_placeholder", "phone_label",
+                    "phone_placeholder", "email_label", "email_placeholder", "country_label",
+                    "country_placeholder", "notes_label", "notes_placeholder",
+                    "whatsapp_btn_text", "email_btn_text", "success_title", "success_desc"
+                ]:
+                    _register_pair(s_data.get(k), t_s_data.get(k), tl)
 
-        # 4. Why Us
-        for k in ["badge", "title", "subtitle"]:
-            _register_pair(src_defs.get("why_us", {}).get(k), tgt_defs.get("why_us", {}).get(k), tl)
-        src_cards = src_defs.get("why_us", {}).get("cards", {})
-        tgt_cards = tgt_defs.get("why_us", {}).get("cards", {})
-        src_cards_dict = src_cards if isinstance(src_cards, dict) else {c.get("id"): c for c in src_cards if isinstance(c, dict)}
-        tgt_cards_dict = tgt_cards if isinstance(tgt_cards, dict) else {c.get("id"): c for c in tgt_cards if isinstance(c, dict)}
-        for cid, cdata in src_cards_dict.items():
-            t_cdata = tgt_cards_dict.get(cid, {})
-            if isinstance(cdata, dict) and isinstance(t_cdata, dict):
-                _register_pair(cdata.get("title"), t_cdata.get("title"), tl)
-                _register_pair(cdata.get("desc"), t_cdata.get("desc"), tl)
+            # 4. Why Us
+            for k in ["badge", "title", "subtitle"]:
+                _register_pair(f_defs.get("why_us", {}).get(k), tgt_defs.get("why_us", {}).get(k), tl)
+            f_cards = f_defs.get("why_us", {}).get("cards", {})
+            tgt_cards = tgt_defs.get("why_us", {}).get("cards", {})
+            f_cards_dict = f_cards if isinstance(f_cards, dict) else {c.get("id"): c for c in f_cards if isinstance(c, dict)}
+            tgt_cards_dict = tgt_cards if isinstance(tgt_cards, dict) else {c.get("id"): c for c in tgt_cards if isinstance(c, dict)}
+            for cid, cdata in f_cards_dict.items():
+                t_cdata = tgt_cards_dict.get(cid, {})
+                if isinstance(cdata, dict) and isinstance(t_cdata, dict):
+                    _register_pair(cdata.get("title"), t_cdata.get("title"), tl)
+                    _register_pair(cdata.get("desc"), t_cdata.get("desc"), tl)
 
     # Collect all strings that need translation
     all_needed_strings: set[str] = set()
@@ -2289,7 +2293,7 @@ def auto_translate_dream_tour(
     def _translate_worker(item: tuple[str, str]) -> tuple[tuple[str, str], str]:
         t_text, t_target = item
         try:
-            res = google_translate_single(t_text, target_lang=t_target, source_lang=src)
+            res = google_translate_single(t_text, target_lang=t_target, source_lang="auto")
             if not res:
                 res = offline_glossary_translate(t_text, target_lang=t_target, source_lang=src)
             if res:
@@ -2319,6 +2323,8 @@ def auto_translate_dream_tour(
 
         if clean in known_maps[target]:
             return known_maps[target][clean]
+        if clean.lower() in known_maps[target]:
+            return known_maps[target][clean.lower()]
 
         dyn = translation_results.get((clean, target))
         if dyn and dyn.strip():
@@ -2331,7 +2337,7 @@ def auto_translate_dream_tour(
         if gloss and gloss.strip():
             return apply_glossary_fixes(gloss.strip(), target, clean)
 
-        return clean
+        return slot_fallback or clean
 
     # Source dictionary
     src_steps: dict[str, Any] = {}

@@ -262,7 +262,7 @@
           } catch (_) {}
         }
         // Only adopt translated tags if they match canonical tag count (avoids showing stale deleted tags)
-        if (transTags && (!tags.length || transTags.length === tags.length)) {
+        if (transTags && tags.length > 0 && transTags.length === tags.length) {
           tags = transTags;
         }
       }
@@ -277,7 +277,7 @@
       const imageUrl = resolveDestinationImage(dest.image_url, defaultDestFallback);
       const ctaLink = dest.cta_link || ('group-tours.html?country=' + encodeURIComponent(name));
 
-      if ((!tags || tags.length === 0) && topHighlights && typeof topHighlights === 'string') {
+      if (!Array.isArray(dest.highlight_tags) && (!tags || tags.length === 0) && topHighlights && typeof topHighlights === 'string') {
         const parts = topHighlights.split(/[,&]/).map(function (s) { return s.trim(); }).filter(Boolean);
         if (parts.length > 0) {
           tags = parts;

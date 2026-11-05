@@ -555,11 +555,13 @@ def serialize_destination(item: Any, lang: Optional[str] = None) -> DestinationI
                 top_highlights = str(t["top_highlights"])
             if t.get("cta_text"):
                 cta_text = str(t["cta_text"])
-            if isinstance(t.get("highlight_tags"), list) and t["highlight_tags"]:
+            if isinstance(t.get("highlight_tags"), list):
                 cand_tags = [str(x) for x in t["highlight_tags"] if str(x).strip()]
                 # Only use translated tags if they match canonical tag count (avoids showing stale deleted tags)
-                if not highlight_tags or len(cand_tags) == len(highlight_tags):
+                if highlight_tags and len(cand_tags) == len(highlight_tags):
                     local_tags = cand_tags
+                elif not highlight_tags:
+                    local_tags = []
 
     return DestinationItem(
         id=getattr(item, "id", 0),
@@ -1101,7 +1103,7 @@ def auto_translate_destinations_page_config(
             if not v:
                 t_dict[k] = ""
                 continue
-            translated = google_translate_single(v, target_lang=tl, source_lang=src)
+            translated = google_translate_single(v, target_lang=tl, source_lang="auto")
             if not translated:
                 translated = offline_glossary_translate(v, target_lang=tl, source_lang=src)
             t_dict[k] = apply_glossary_fixes(translated or v, tl, v)
@@ -1119,7 +1121,7 @@ def auto_translate_destinations_page_config(
             if not b_text:
                 b_trans[tl] = ""
                 continue
-            tr_text = google_translate_single(b_text, target_lang=tl, source_lang=src)
+            tr_text = google_translate_single(b_text, target_lang=tl, source_lang="auto")
             if not tr_text:
                 tr_text = offline_glossary_translate(b_text, target_lang=tl, source_lang=src)
             b_trans[tl] = apply_glossary_fixes(tr_text or b_text, tl, b_text)

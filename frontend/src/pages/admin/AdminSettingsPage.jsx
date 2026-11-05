@@ -931,7 +931,7 @@ export default function AdminSettingsPage() {
   }
 
   // ── Tab 10: Shared Contact & Custom Inquiry (Have Questions) ──
-  const [inquiryLangTab, setInquiryLangTab] = useState('tr')
+  const [inquiryLangTab, setInquiryLangTab] = useState('ky')
   const [inquiryLoading, setInquiryLoading] = useState(false)
   const [inquirySaving, setInquirySaving] = useState(false)
   const [inquiryTranslating, setInquiryTranslating] = useState(false)
@@ -1035,7 +1035,7 @@ export default function AdminSettingsPage() {
   }
 
   // ── Tab 9: Shared Social Media Cards (Follow Us On Social Media) ──
-  const [socialLangTab, setSocialLangTab] = useState('tr')
+  const [socialLangTab, setSocialLangTab] = useState('ky')
   const [socialLoading, setSocialLoading] = useState(false)
   const [socialSaving, setSocialSaving] = useState(false)
   const [socialTranslating, setSocialTranslating] = useState(false)

@@ -1106,7 +1106,7 @@ export default function AdminDestinationsPage() {
             : []
           cleanTranslations[lang] = {
             ...tData,
-            highlight_tags: lTags.length === cleanTags.length ? lTags : cleanTags,
+            highlight_tags: cleanTags.length === 0 ? [] : (lTags.length === cleanTags.length ? lTags : cleanTags),
           }
         }
       }
@@ -1296,9 +1296,11 @@ export default function AdminDestinationsPage() {
             {/* Action Bar for Hero Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Sayfa Üst Bölümü (Hero Header) & Özellikler</h3>
+                <h3 className="text-base font-bold text-slate-900">
+                  {adminLang === 'ru' ? 'Шапка страницы (Hero Header) & Преимущества' : adminLang === 'tr' ? 'Sayfa Üst Bölümü (Hero Header) & Özellikler' : 'Башкы бөлүм (Hero Header) жана Артыкчылыктар'}
+                </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Destinasyonlar sayfasının en üstündeki başlık, açıklama ve 4 özellik alanı
+                  {adminLang === 'ru' ? 'Заголовок, описание и 4 преимущества на странице направлений' : adminLang === 'tr' ? 'Destinasyonlar sayfasının en üstündeki başlık, açıklama ve 4 özellik alanı' : 'Багыттар баракчасынын башындагы аталыш, түшүндүрмө жана 4 артыкчылык'}
                 </p>
               </div>
 
@@ -1310,7 +1312,7 @@ export default function AdminDestinationsPage() {
                   className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl transition disabled:opacity-50"
                 >
                   <Sparkles className={`w-4 h-4 ${heroTranslating ? 'animate-spin' : ''}`} />
-                  <span>{heroTranslating ? 'Çevriliyor...' : '✨ 4 Dile Otomatik Çevir (TR, KY, EN, RU)'}</span>
+                  <span>{heroTranslating ? (adminLang === 'ru' ? 'Переводится...' : adminLang === 'tr' ? 'Çevriliyor...' : 'Которулууда...') : (adminLang === 'ru' ? '✨ Авто-перевод на 4 языка' : adminLang === 'tr' ? '✨ 4 Dile Otomatik Çevir' : '✨ 4 тилге авто-которуу')}</span>
                 </button>
 
                 <button
@@ -1320,7 +1322,7 @@ export default function AdminDestinationsPage() {
                   className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
-                  <span>{heroSaving ? 'Kaydediliyor...' : 'Kaydet ve Canlıda Yayınla'}</span>
+                  <span>{heroSaving ? (adminLang === 'ru' ? 'Сохранение...' : adminLang === 'tr' ? 'Kaydediliyor...' : 'Сакталууда...') : (adminLang === 'ru' ? 'Сохранить и опубликовать' : adminLang === 'tr' ? 'Kaydet ve Canlıda Yayınla' : 'Сактоо жана жарыялоо')}</span>
                 </button>
               </div>
             </div>
@@ -1328,7 +1330,7 @@ export default function AdminDestinationsPage() {
             {/* Language Switcher Tabs */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-700">Düzenlenen Dil:</span>
+                <span className="text-xs font-bold text-slate-700">{adminLang === 'ru' ? 'Язык редактирования:' : adminLang === 'tr' ? 'Düzenlenen Dil:' : 'Түзөтүлүүчү тил:'}</span>
                 <div className="flex gap-1.5 p-1 bg-slate-100 rounded-xl">
                   {HERO_LANG_TABS.map((tab) => (
                     <button
@@ -1481,9 +1483,11 @@ export default function AdminDestinationsPage() {
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Bölümün Başlık ve Açıklaması</h3>
+                <h3 className="text-base font-bold text-slate-900">
+                  {adminLang === 'ru' ? 'Заголовок и описание раздела' : adminLang === 'tr' ? 'Bölümün Başlık ve Açıklaması' : 'Бөлүмдүн аталышы жана түшүндүрмөсү'}
+                </h3>
                 <p className="text-xs text-slate-500">
-                  "En Popüler Seyahat Merkezleri" bölümünün üst etiketi, ana başlığı ve açıklaması
+                  {adminLang === 'ru' ? 'Бейдж, заголовок и описание для блока "Популярные туристические центры"' : adminLang === 'tr' ? '"En Popüler Seyahat Merkezleri" bölümünün üst etiketi, ana başlığı ve açıklaması' : '«Популярдуу саякат борборлору» бөлүмүнүн энбелгиси, аталышы жана түшүндүрмөсү'}
                 </p>
               </div>
 
@@ -1494,14 +1498,14 @@ export default function AdminDestinationsPage() {
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
-                <span>{hubHeaderSaving ? 'Kaydediliyor...' : 'Başlığı Kaydet'}</span>
+                <span>{hubHeaderSaving ? (adminLang === 'ru' ? 'Сохранение...' : adminLang === 'tr' ? 'Kaydediliyor...' : 'Сакталууда...') : (adminLang === 'ru' ? 'Сохранить заголовок' : adminLang === 'tr' ? 'Başlığı Kaydet' : 'Аталышты сактоо')}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Üst Etiket (Badge)
+                  {adminLang === 'ru' ? 'Бейдж (Badge)' : adminLang === 'tr' ? 'Üst Etiket (Badge)' : 'Энбелги (Badge)'}
                 </label>
                 <input
                   type="text"
@@ -1514,7 +1518,7 @@ export default function AdminDestinationsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Ana Başlık (Title) *
+                  {adminLang === 'ru' ? 'Основной заголовок (Title) *' : adminLang === 'tr' ? 'Ana Başlık (Title) *' : 'Негизги аталышы (Title) *'}
                 </label>
                 <input
                   type="text"
@@ -1528,7 +1532,7 @@ export default function AdminDestinationsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Açıklama Metni (Subtitle)
+                  {adminLang === 'ru' ? 'Подзаголовок / Описание (Subtitle)' : adminLang === 'tr' ? 'Açıklama Metni (Subtitle)' : 'Түшүндүрмөсү (Subtitle)'}
                 </label>
                 <input
                   type="text"
@@ -1544,8 +1548,12 @@ export default function AdminDestinationsPage() {
           {/* Hub Cards Action Bar */}
           <div className="flex items-center justify-between bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Seyahat Merkezi Kartları</h3>
-              <p className="text-xs text-slate-500">Sitede gösterilen merkezler (Issyk-Kul, Son-Kul, Almaty, Silk Road vb.)</p>
+              <h3 className="text-base font-bold text-slate-900">
+                {adminLang === 'ru' ? 'Карточки туристических центров' : adminLang === 'tr' ? 'Seyahat Merkezi Kartları' : 'Саякат хабдарынын карталары'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {adminLang === 'ru' ? 'Центры на сайте (Иссык-Куль, Сон-Куль, Алматы, Шелковый путь и др.)' : adminLang === 'tr' ? 'Sitede gösterilen merkezler (Issyk-Kul, Son-Kul, Almaty, Silk Road vb.)' : 'Сайттагы хабдар (Ысык-Көл, Соң-Көл, Алматы, Жибек Жолу ж.б.)'}
+              </p>
             </div>
 
             <button
@@ -1553,7 +1561,7 @@ export default function AdminDestinationsPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Yeni Merkez Ekle</span>
+              <span>{adminLang === 'ru' ? '+ Добавить центр' : adminLang === 'tr' ? '+ Yeni Merkez Ekle' : '+ Жаңы хаб кошуу'}</span>
             </button>
           </div>
 
@@ -1663,19 +1671,19 @@ export default function AdminDestinationsPage() {
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Yeni Destinasyon Ekle</span>
+              <span>{adminLang === 'ru' ? '+ Добавить направление' : adminLang === 'tr' ? '+ Yeni Destinasyon Ekle' : '+ Жаңы багыт кошуу'}</span>
             </button>
           </div>
 
           {countriesLoading ? (
             <div className="p-12 text-center bg-white rounded-2xl border border-slate-200">
               <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto mb-3" />
-              <p className="text-sm text-slate-500">Destinasyonlar yükleniyor...</p>
+              <p className="text-sm text-slate-500">{adminLang === 'ru' ? 'Загрузка направлений...' : adminLang === 'tr' ? 'Destinasyonlar yükleniyor...' : 'Багыттар жүктөлүүдө...'}</p>
             </div>
           ) : filteredCountries.length === 0 ? (
             <div className="p-12 text-center bg-white rounded-2xl border border-slate-200">
               <Globe className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-base font-semibold text-slate-700">Destinasyon bulunamadı</p>
+              <p className="text-base font-semibold text-slate-700">{adminLang === 'ru' ? 'Направления не найдены' : adminLang === 'tr' ? 'Destinasyon bulunamadı' : 'Багыттар табылган жок'}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1792,12 +1800,12 @@ export default function AdminDestinationsPage() {
           MODAL: TRAVEL HUB (Seyahat Merkezi Ekle / Düzenle)
       ═════════════════════════════════════════════════════════════ */}
       {isHubModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full my-auto max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             {/* Sticky Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
               <h3 className="text-base font-bold text-slate-900">
-                {editingHubId ? 'Seyahat Merkezini Düzenle' : 'Yeni Seyahat Merkezi Ekle'}
+                {editingHubId ? 'Саякат борборун түзөтүү' : 'Жаңы саякат борборун кошуу'}
               </h3>
               <button
                 type="button"
@@ -1809,10 +1817,10 @@ export default function AdminDestinationsPage() {
             </div>
 
             {/* Scrollable Body */}
-            <form id="hubForm" onSubmit={handleSaveHub} className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+            <form id="hubForm" onSubmit={handleSaveHub} className="flex-1 overflow-y-auto overscroll-contain px-6 py-4 space-y-4">
               <div className="grid grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">İkon (Emoji)</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Иконка (Emoji)</label>
                   <input
                     type="text"
                     value={hubFormData.icon}
@@ -1822,33 +1830,33 @@ export default function AdminDestinationsPage() {
                   />
                 </div>
                 <div className="col-span-3">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Başlık (Title) *</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Аталышы (Title) *</label>
                   <input
                     type="text"
                     required
                     value={hubFormData.title}
                     onChange={(e) => setHubFormData((p) => ({ ...p, title: e.target.value }))}
-                    placeholder="örn: Issyk-Kul Basin veya Son-Kul"
+                    placeholder="мис: Ысык-Көл же Соң-Көл"
                     className="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-lg"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Açıklama (Description) *</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Сүрөттөлүшү (Description) *</label>
                 <textarea
                   required
                   rows={3}
                   value={hubFormData.description}
                   onChange={(e) => setHubFormData((p) => ({ ...p, description: e.target.value }))}
-                  placeholder="Bu seyahat merkezi hakkında açıklama..."
+                  placeholder="Бул саякат борбору тууралуу кыскача..."
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none"
                 />
               </div>
 
               {/* Photo Upload for Hub */}
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-slate-700">Fotoğraf (İkon yerine fotoğraf kullanabilirsiniz)</label>
+                <label className="block text-xs font-semibold text-slate-700">Сүрөт (Иконканын ордуна сүрөт колдонсоңуз болот)</label>
                 <div className="flex items-center gap-3">
                   {hubFormData.image_url ? (
                     <img src={hubFormData.image_url} alt="Hub" className="w-12 h-12 rounded-xl object-cover border" />
@@ -1860,7 +1868,7 @@ export default function AdminDestinationsPage() {
 
                   <label className="cursor-pointer px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition border flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Fotoğraf Yükle</span>
+                    <span>Сүрөт жүктөө</span>
                     <input type="file" accept="image/*" onChange={handleHubImageUpload} className="hidden" />
                   </label>
 
@@ -1870,16 +1878,16 @@ export default function AdminDestinationsPage() {
                       onClick={() => setHubFormData((p) => ({ ...p, image_url: '' }))}
                       className="text-xs text-rose-600 hover:underline"
                     >
-                      Kaldır
+                      Өчүрүү
                     </button>
                   )}
                 </div>
-                {hubUploadingImage && <p className="text-xs text-blue-600 animate-pulse">Fotoğraf yükleniyor...</p>}
+                {hubUploadingImage && <p className="text-xs text-blue-600 animate-pulse">Сүрөт жүктөлүүдө...</p>}
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Sıralama</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Сайттагы ирети</label>
                   <input
                     type="number"
                     value={hubFormData.sort_order}
@@ -1896,7 +1904,7 @@ export default function AdminDestinationsPage() {
                       className="w-4 h-4 text-emerald-600 rounded"
                     />
                     <span className="text-xs font-bold text-slate-800">
-                      {hubFormData.is_active ? '🟢 Aktif' : '🟡 Gizli'}
+                      {hubFormData.is_active ? '🟢 Сайтта активдүү' : '🟡 Жашыруун'}
                     </span>
                   </label>
                 </div>
@@ -1910,7 +1918,7 @@ export default function AdminDestinationsPage() {
                 onClick={() => setIsHubModalOpen(false)}
                 className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 rounded-lg transition"
               >
-                İptal
+                Жокко чыгаруу
               </button>
               <button
                 type="submit"
@@ -1918,7 +1926,7 @@ export default function AdminDestinationsPage() {
                 disabled={hubSaving}
                 className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-sm transition"
               >
-                {hubSaving ? 'Kaydediliyor...' : 'Kaydet'}
+                {hubSaving ? 'Сакталууда...' : 'Сактоо'}
               </button>
             </div>
           </div>
@@ -1929,12 +1937,12 @@ export default function AdminDestinationsPage() {
           MODAL: COUNTRY CARD (Destinasyon Kartı Ekle / Düzenle)
       ═════════════════════════════════════════════════════════════ */}
       {isCountryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-2xl w-full my-auto max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Sticky Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
               <h3 className="text-base font-bold text-slate-900">
-                {editingCountryId ? 'Destinasyonu Düzenle' : 'Yeni Destinasyon Ekle'}
+                {editingCountryId ? 'Багытты түзөтүү' : 'Жаңы багыт кошуу'}
               </h3>
               <button
                 type="button"
@@ -1953,26 +1961,26 @@ export default function AdminDestinationsPage() {
             )}
 
             {/* Scrollable Body */}
-            <form id="countryForm" onSubmit={handleSaveCountry} className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+            <form id="countryForm" onSubmit={handleSaveCountry} className="flex-1 overflow-y-auto overscroll-contain px-6 py-4 space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Bayrak (Emoji)</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Желек (Emoji)</label>
                   <input
                     type="text"
                     value={countryFormData.flag}
                     onChange={(e) => setCountryFormData((p) => ({ ...p, flag: e.target.value }))}
-                    placeholder="🇹🇷"
+                    placeholder="🇰🇬"
                     className="w-full px-2.5 py-2 text-center text-lg border border-slate-300 rounded-lg"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Ülke Adı *</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Өлкөнүн аталышы *</label>
                   <input
                     type="text"
                     required
                     value={countryFormData.name}
                     onChange={(e) => setCountryFormData((p) => ({ ...p, name: e.target.value }))}
-                    placeholder="örn: Türkiye veya Kırgızistan"
+                    placeholder="мис: Кыргызстан же Казакстан"
                     className="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-lg"
                   />
                 </div>
@@ -1980,7 +1988,7 @@ export default function AdminDestinationsPage() {
 
               {/* Photo Upload for Country */}
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-slate-700">Kapak Fotoğrafı</label>
+                <label className="block text-xs font-semibold text-slate-700">Башкы сүрөт (Обложка)</label>
                 <div className="flex items-center gap-3">
                   {countryFormData.image_url ? (
                     <img
@@ -2005,7 +2013,7 @@ export default function AdminDestinationsPage() {
                     }`}
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>{countryUploadingImage ? 'Yükleniyor...' : 'Fotoğraf Yükle (R2)'}</span>
+                    <span>{countryUploadingImage ? 'Жүктөлүүдө...' : 'Сүрөт жүктөө (R2)'}</span>
                     <input
                       id="country-image-upload"
                       type="file"
@@ -2022,7 +2030,7 @@ export default function AdminDestinationsPage() {
                       onClick={() => setCountryFormData((p) => ({ ...p, image_url: '' }))}
                       className="text-xs text-rose-600 hover:underline"
                     >
-                      Kaldır
+                      Өчүрүү
                     </button>
                   )}
                 </div>
@@ -2030,41 +2038,41 @@ export default function AdminDestinationsPage() {
                   type="text"
                   value={countryFormData.image_url}
                   onChange={(e) => setCountryFormData((p) => ({ ...p, image_url: e.target.value }))}
-                  placeholder="veya görselin doğrudan linki..."
+                  placeholder="же сүрөттүн интернеттеги шилтемеси..."
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                 />
-                {countryUploadingImage && <p className="text-xs text-blue-600 animate-pulse">Fotoğraf yükleniyor...</p>}
+                {countryUploadingImage && <p className="text-xs text-blue-600 animate-pulse">Сүрөт жүктөлүүдө...</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Açıklama (Description)</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Сүрөттөлүшү (Description)</label>
                 <textarea
                   rows={3}
                   value={countryFormData.description}
                   onChange={(e) => setCountryFormData((p) => ({ ...p, description: e.target.value }))}
-                  placeholder="Ülke hakkında tanıtım açıklaması..."
+                  placeholder="Өлкө жөнүндө кыскача маалымат..."
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Başkent / Merkez</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Борбору / Хаб</label>
                   <input
                     type="text"
                     value={countryFormData.capital_hub}
                     onChange={(e) => setCountryFormData((p) => ({ ...p, capital_hub: e.target.value }))}
-                    placeholder="Bişkek (FRU) veya İstanbul"
+                    placeholder="Бишкек (FRU) же Алматы"
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">En Uygun Sezon</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Ылайыктуу мезгил</label>
                   <input
                     type="text"
                     value={countryFormData.best_season}
                     onChange={(e) => setCountryFormData((p) => ({ ...p, best_season: e.target.value }))}
-                    placeholder="Mayıs – Ekim"
+                    placeholder="Май – Октябрь"
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                   />
                 </div>
@@ -2072,22 +2080,22 @@ export default function AdminDestinationsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Doğal Yapı / Coğrafya</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Жаратылышы / Ландшафт</label>
                   <input
                     type="text"
                     value={countryFormData.landscape}
                     onChange={(e) => setCountryFormData((p) => ({ ...p, landscape: e.target.value }))}
-                    placeholder="Dağlar ve Göller"
+                    placeholder="Тоолор жана Көлдөр"
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Öne Çıkanlar (Özet Metin)</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Негизги жерлер (кыскача)</label>
                   <input
                     type="text"
                     value={countryFormData.top_highlights}
                     onChange={(e) => setCountryFormData((p) => ({ ...p, top_highlights: e.target.value }))}
-                    placeholder="örn: Kapadokya & İstanbul"
+                    placeholder="мис: Ысык-Көл & Соң-Көл"
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
                   />
                 </div>
@@ -2098,19 +2106,19 @@ export default function AdminDestinationsPage() {
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <Tag className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Öne Çıkan Turistik Yerler (Highlight Tags / Chips)</span>
+                    <span>Көрүнүктүү туристтик жерлер (Highlight Tags / Chips)</span>
                     <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
                       {countryFormData.highlight_tags?.length || 0}
                     </span>
                   </label>
-                  <span className="text-[11px] text-slate-500">Sitede yuvarlak etiket (chip) olarak görünür</span>
+                  <span className="text-[11px] text-slate-500">Сайтта тег катары көрүнөт</span>
                 </div>
 
                 {/* Tags List */}
                 <div className="flex flex-wrap gap-2 min-h-[42px] p-2.5 bg-white border border-slate-200 rounded-lg items-center">
                   {(!countryFormData.highlight_tags || countryFormData.highlight_tags.length === 0) ? (
                     <span className="text-xs text-slate-400 italic">
-                      Henüz öne çıkan yer eklenmedi (örn: Issyk-Kul Lake, Ala-Archa, Son-Kul...)
+                      Көрүнүктүү жерлер кошула элек (мис: Ысык-Көл, Ала-Арча, Соң-Көл...)
                     </span>
                   ) : (
                     countryFormData.highlight_tags.map((tag, idx) => {
@@ -2138,7 +2146,7 @@ export default function AdminDestinationsPage() {
                               type="button"
                               onClick={() => handleSaveEditHighlightTag(idx)}
                               className="p-1 text-emerald-600 hover:text-emerald-800 rounded-full hover:bg-emerald-100 transition"
-                              title="Kaydet"
+                              title="Сактоо"
                             >
                               <Check className="w-3.5 h-3.5" />
                             </button>
@@ -2146,7 +2154,7 @@ export default function AdminDestinationsPage() {
                               type="button"
                               onClick={handleCancelEditHighlightTag}
                               className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200 transition"
-                              title="İptal"
+                              title="Жокко чыгаруу"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -2164,7 +2172,7 @@ export default function AdminDestinationsPage() {
                             type="button"
                             onClick={() => handleStartEditHighlightTag(idx, tag)}
                             className="p-0.5 text-slate-400 hover:text-blue-600 rounded-full hover:bg-white/80 transition"
-                            title="Düzenle"
+                            title="Оңдоо"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
@@ -2172,7 +2180,7 @@ export default function AdminDestinationsPage() {
                             type="button"
                             onClick={() => handleRemoveHighlightTag(idx)}
                             className="p-0.5 text-slate-400 hover:text-rose-600 rounded-full hover:bg-white/80 transition"
-                            title="Sil"
+                            title="Өчүрүү"
                           >
                             <X className="w-3 h-3" />
                           </button>
@@ -2195,7 +2203,7 @@ export default function AdminDestinationsPage() {
                           handleAddHighlightTag()
                         }
                       }}
-                      placeholder="Yeni öne çıkan yer adı (örn: Ala-Archa veya virgülle: Charyn Canyon, Kaindy Lake)..."
+                      placeholder="Жаңы жердин аты (мис: Ала-Арча же үтүр менен: Чарын, Каинды)..."
                       className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-blue-500 bg-white"
                     />
                   </div>
@@ -2206,7 +2214,7 @@ export default function AdminDestinationsPage() {
                     className="px-3.5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm flex items-center gap-1.5 transition"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Ekle</span>
+                    <span>Кошуу</span>
                   </button>
                 </div>
               </div>
@@ -2472,7 +2480,7 @@ export default function AdminDestinationsPage() {
                   className="w-4 h-4 text-emerald-600 rounded"
                 />
                 <span className="text-xs font-bold text-slate-800">
-                  {countryFormData.is_active ? '🟢 Yayında (Sitede Görünür)' : '🟡 Gizli'}
+                  {countryFormData.is_active ? '🟢 Сайтта көрүнөт (Активдүү)' : '🟡 Жашыруун'}
                 </span>
               </label>
 
@@ -2482,7 +2490,7 @@ export default function AdminDestinationsPage() {
                   onClick={() => setIsCountryModalOpen(false)}
                   className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 rounded-lg transition"
                 >
-                  İptal
+                  Жокко чыгаруу
                 </button>
                 <button
                   type="submit"
@@ -2490,7 +2498,7 @@ export default function AdminDestinationsPage() {
                   disabled={countrySaving}
                   className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-sm transition"
                 >
-                  {countrySaving ? 'Kaydediliyor...' : 'Kaydet'}
+                  {countrySaving ? 'Сакталууда...' : 'Сактоо'}
                 </button>
               </div>
             </div>
