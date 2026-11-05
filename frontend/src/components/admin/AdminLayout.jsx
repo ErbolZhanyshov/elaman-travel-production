@@ -340,12 +340,12 @@ export default function AdminLayout({ children }) {
 
       {/* Sidebar - Desktop & Mobile Drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white text-[#111827] flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white text-[#111827] flex flex-col transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:self-start lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        } border-r border-gray-200 shadow-sm`}
+        } border-r border-gray-200 shadow-sm flex-shrink-0`}
       >
         {/* Brand Header */}
-        <div className="px-5 py-4 border-b border-gray-100">
+        <div className="px-5 py-4 border-b border-gray-100 flex-shrink-0">
           <div className="flex items-center justify-between gap-2">
             <Link to="/admin" className="flex items-center gap-2 min-w-0 group flex-1">
               {siteLogo ? (
@@ -400,7 +400,7 @@ export default function AdminLayout({ children }) {
         </div>
 
         {/* Navigation Section */}
-        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
+        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1 overscroll-contain admin-sidebar-scroll">
           <div className="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">
             {t('nav_admin_menu', 'Башкаруу менюсу')}
           </div>
@@ -438,7 +438,7 @@ export default function AdminLayout({ children }) {
         </div>
 
         {/* User Card & Footer Actions */}
-        <div className="p-4 border-t border-gray-100 bg-[#F9FAFB] space-y-3">
+        <div className="p-4 border-t border-gray-100 bg-[#F9FAFB] space-y-3 flex-shrink-0">
           {/* Quick link to live public site */}
           <a
             href={PUBLIC_SITE_URL}
