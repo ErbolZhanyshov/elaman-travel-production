@@ -2266,7 +2266,7 @@ window.handleLeadSubmit = handleLeadSubmit;
 
 ──────────────────────────────────────────────────────────── */
 
-const navbar = document.getElementById('navbar');
+const navbar = document.getElementById('navbar') || document.getElementById('mainNavbar') || document.querySelector('.navbar');
 
 const burger = document.getElementById('burger');
 
@@ -2278,7 +2278,13 @@ window.addEventListener('scroll', () => {
 
   if (navbar) {
 
-    navbar.style.boxShadow = window.scrollY > 30 ? '0 4px 20px rgba(0,0,0,0.06)' : 'none';
+    if (window.scrollY > 10) {
+      navbar.classList.add('navbar--scrolled');
+      navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+    } else {
+      navbar.classList.remove('navbar--scrolled');
+      navbar.style.boxShadow = 'none';
+    }
 
   }
 
