@@ -688,9 +688,9 @@ def auto_translate_destination(
     def _translate_worker(item: tuple[str, str]) -> tuple[tuple[str, str], str]:
         t_text, t_target = item
         try:
-            res = google_translate_single(t_text, target_lang=t_target, source_lang="auto")
-            if not res:
-                res = google_translate_single(t_text, target_lang=t_target, source_lang=src)
+            res = google_translate_single(t_text, target_lang=t_target, source_lang=src)
+            if not res and src != "auto":
+                res = google_translate_single(t_text, target_lang=t_target, source_lang="auto")
             if not res:
                 res = offline_glossary_translate(t_text, target_lang=t_target, source_lang=src)
             if res:
@@ -700,7 +700,7 @@ def auto_translate_destination(
             return (item, "")
 
     if translation_tasks:
-        max_w = min(12, max(2, len(translation_tasks)))
+        max_w = min(4, max(1, len(translation_tasks)))
         with ThreadPoolExecutor(max_workers=max_w) as executor:
             future_to_task = {executor.submit(_translate_worker, task): task for task in translation_tasks}
             for fut in as_completed(future_to_task):
@@ -722,7 +722,7 @@ def auto_translate_destination(
         dyn = translation_results.get((clean, target))
         if dyn and dyn.strip():
             return dyn.strip()
-        direct = google_translate_single(clean, target_lang=target, source_lang="auto")
+        direct = google_translate_single(clean, target_lang=target, source_lang=src)
         if direct and direct.strip():
             return apply_glossary_fixes(direct.strip(), target, clean)
         gloss = offline_glossary_translate(clean, target_lang=target, source_lang=src)

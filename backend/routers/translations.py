@@ -303,8 +303,8 @@ def detect_source_lang(text: str) -> str:
     if any(ch in s for ch in ("ğ", "ş", "ı", "ç")):
         return "tr"
     if re.search(r"[а-яё]", s):
-        # Could be KY or RU; check common Kyrgyz words
-        if re.search(r"\b(жана|менен|үчүн|шаары|көлү|тоолору|капчыгайы|туру|боюнча|кооз|күн)\b", s):
+        # Could be KY or RU; check common Kyrgyz words & grammatical markers
+        if re.search(r"\b(жана|менен|үчүн|шаары|көлү|көлдөрү|тоолору|капчыгайы|туру|боюнча|кооз|күн|саякат|саякаттоо|нарын|талас|баткен|ош|чуй|эсте|көз|ирмем|жаратылышы|тунук|кереметтүү|өлкө|борбор|мүмкүнчүлүк|берет|таанышууга|сиздерге|болосуздар|тоолор|жайлоо|боз үй|боз|үй|кыргыз|кыргызстан|кыргызстандын|нарындын|ысык-көл|соң-көл)\b", s):
             return "ky"
         return "ru"
     return "en"
@@ -333,18 +333,22 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
     if not text or not text.strip():
         return text
     clean_text = text.strip()
-    if source_lang == target_lang and source_lang != "auto":
+
+    # Automatically resolve source language if auto was passed
+    detected_sl = detect_source_lang(clean_text)
+    effective_sl = source_lang if (source_lang and source_lang != "auto") else detected_sl
+
+    if effective_sl == target_lang:
         return text
 
-    cache_key = (clean_text, target_lang, source_lang)
+    cache_key = (clean_text, target_lang, effective_sl)
     if cache_key in _GOOGLE_TRANSLATE_CACHE:
         return _GOOGLE_TRANSLATE_CACHE[cache_key]
 
-    # Google Translate works best when sl="auto" is prioritized so its neural engine
-    # correctly identifies mixed Cyrillic (Kyrgyz vs Russian) or Turkish
-    sources_to_try = ["auto"]
-    if source_lang and source_lang != "auto" and source_lang not in sources_to_try:
-        sources_to_try.append(source_lang)
+    # Google Translate: try the effective/detected language first, then auto as backup
+    sources_to_try = [effective_sl]
+    if "auto" not in sources_to_try:
+        sources_to_try.append("auto")
 
     ctx = ssl._create_unverified_context()
 
@@ -410,7 +414,7 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
             if not p_clean:
                 translated_parts.append("")
                 continue
-            sub_tr = google_translate_single(p_clean, target_lang, "auto")
+            sub_tr = google_translate_single(p_clean, target_lang, effective_sl)
             if sub_tr:
                 translated_parts.append(sub_tr)
                 any_success = True
@@ -423,16 +427,21 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
 
     # 4. Secondary fallback: MyMemory public API
     try:
-        sl_mm = "ru" if source_lang == "auto" else source_lang
+        sl_mm = effective_sl or detect_source_lang(clean_text)
         if sl_mm != target_lang and target_lang in ("en", "ru", "tr"):
-            q_enc = urllib.parse.quote(text[:600])
+            q_enc = urllib.parse.quote(clean_text[:600])
             mm_url = f"https://api.mymemory.translated.net/get?q={q_enc}&langpair={sl_mm}|{target_lang}"
-            mm_req = urllib.request.Request(mm_url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(mm_req, context=ctx, timeout=5.0) as mm_resp:
+            mm_req = urllib.request.Request(mm_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+            with urllib.request.urlopen(mm_req, context=ctx, timeout=7.0) as mm_resp:
                 mm_data = json.loads(mm_resp.read().decode("utf-8"))
                 mm_tr = mm_data.get("responseData", {}).get("translatedText")
                 if mm_tr and mm_tr.strip() and not mm_tr.startswith("MYMEMORY WARNING"):
-                    return apply_glossary_fixes(mm_tr.strip(), target_lang, text)
+                    cand = apply_glossary_fixes(mm_tr.strip(), target_lang, clean_text)
+                    # Check for Latin transliterated Kyrgyz gibberish leaking into EN
+                    is_translit = target_lang == "en" and bool(re.search(r"\b(sizderge|menen|zhana|kuldoru|tooloru|zharatylyshy|keremettuu|taanyshuuga|mumkunchuluk|beret|bolosuuzdar)\b", cand.lower()))
+                    if not is_translit:
+                        _GOOGLE_TRANSLATE_CACHE[cache_key] = cand
+                        return cand
     except Exception:
         pass
 
