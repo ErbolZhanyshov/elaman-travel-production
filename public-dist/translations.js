@@ -195,11 +195,13 @@
         "tr": "Turları Keşfet"
     },
     "🚙 Group & Private Tours": {
+        "en": "🚙 Group & Private Tours",
         "ru": "🚙 Групповые и частные туры",
         "ky": "🚙 Топтук жана жеке турлар",
         "tr": "🚙 Grup ve Özel Turlar"
     },
     "🚙 Group &amp; Private Tours": {
+        "en": "🚙 Group & Private Tours",
         "ru": "🚙 Групповые и частные туры",
         "ky": "🚙 Топтук жана жеке турлар",
         "tr": "🚙 Grup ve Özel Turlar"
@@ -215,11 +217,13 @@
         "tr": "🏕️ Otantik Göçebe Rotaları"
     },
     "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 English, Russian, Turkish & Kyrgyz": {
+        "en": "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 English, Russian, Turkish & Kyrgyz",
         "ru": "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 Английский, Русский, Турецкий и Кыргызский",
         "ky": "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 Кыргыз, Орус, Түрк жана Англис тилдери",
         "tr": "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 Türkçe, Rusça, Kırgızca ve İngilizce"
     },
     "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 English, Russian, Turkish &amp; Kyrgyz": {
+        "en": "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 English, Russian, Turkish & Kyrgyz",
         "ru": "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 Английский, Русский, Турецкий и Кыргызский",
         "ky": "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 Кыргыз, Орус, Түрк жана Англис тилдери",
         "tr": "🌐 🇰🇬 🇹🇷 🇷🇺 🇺🇸 Türkçe, Rusça, Kırgızca ve İngilizce"
@@ -6425,6 +6429,36 @@
     }
   },
   HTML_BLOCKS: {
+    "Орто Азия Берметтерин саякаттоо!": {
+        "en": "Explore the Pearls of Central Asia!",
+        "ru": "Путешествие по жемчужинам Центральной Азии!",
+        "ky": "Орто Азия Берметтерин саякаттоо!",
+        "tr": "Orta Asya İncilerini Keşfedin!"
+    },
+    "Орто Азия Берметтерин саякаттоо": {
+        "en": "Explore the Pearls of Central Asia",
+        "ru": "Путешествие по жемчужинам Центральной Азии",
+        "ky": "Орто Азия Берметтерин саякаттоо",
+        "tr": "Orta Asya İncilerini Keşfedin"
+    },
+    "Explore the Pearls of Central Asia!": {
+        "en": "Explore the Pearls of Central Asia!",
+        "ru": "Путешествие по жемчужинам Центральной Азии!",
+        "ky": "Орто Азия Берметтерин саякаттоо!",
+        "tr": "Orta Asya İncilerini Keşfedin!"
+    },
+    "Explore the Pearls of Central Asia": {
+        "en": "Explore the Pearls of Central Asia",
+        "ru": "Путешествие по жемчужинам Центральной Азии",
+        "ky": "Орто Азия Берметтерин саякаттоо",
+        "tr": "Orta Asya İncilerini Keşfedin"
+    },
+    "Discover Kyrgyzstan with Locals": {
+        "en": "Discover Kyrgyzstan with Locals",
+        "ru": "Откройте Кыргызстан с местными жителями",
+        "ky": "Кыргызстанды жергиликтүүлөр менен ачыңыз",
+        "tr": "Kırgızistan'ı Yerlilerle Keşfedin"
+    },
     "Орто Азия<br>Берметтерин<br>саякаттоо!": {
         "en": "Explore the Pearls<br>of Central Asia!",
         "ru": "Путешествие по<br>жемчужинам Центральной Азии!",
@@ -6930,12 +6964,32 @@
       v.en = k;
     }
     NORM_HTML_BLOCKS.set(normHtml(k), v);
+    if (/<br\s*\/?>/i.test(k)) {
+      const flatK = normHtml(k.replace(/<br\s*\/?>/gi, " "));
+      if (flatK && !NORM_HTML_BLOCKS.has(flatK)) {
+        const flatV = {};
+        for (const [l, val] of Object.entries(v)) {
+          flatV[l] = typeof val === "string" ? val.replace(/<br\s*\/?>/gi, " ") : val;
+        }
+        NORM_HTML_BLOCKS.set(flatK, flatV);
+      }
+    }
     if (v && typeof v === "object") {
       for (const langVal of Object.values(v)) {
         if (langVal && typeof langVal === "string") {
           const nk = normHtml(langVal);
           if (nk && !NORM_HTML_BLOCKS.has(nk)) {
             NORM_HTML_BLOCKS.set(nk, v);
+          }
+          if (/<br\s*\/?>/i.test(langVal)) {
+            const flatNk = normHtml(langVal.replace(/<br\s*\/?>/gi, " "));
+            if (flatNk && !NORM_HTML_BLOCKS.has(flatNk)) {
+              const flatV = {};
+              for (const [l, val] of Object.entries(v)) {
+                flatV[l] = typeof val === "string" ? val.replace(/<br\s*\/?>/gi, " ") : val;
+              }
+              NORM_HTML_BLOCKS.set(flatNk, flatV);
+            }
           }
         }
       }
@@ -7510,7 +7564,7 @@
       }
     }
     if (entry) {
-      if (lang === "en") return entry.en !== undefined ? entry.en : raw;
+      if (lang === "en") return entry.en !== undefined ? entry.en : normText(raw);
       return entry[lang] || null;
     }
 
@@ -7586,9 +7640,23 @@
         // Fallback 2: Check phrase lookup for leaf headings/paragraphs without <br> (e.g. "About us)))", "Our Story", etc.)
         if (!blockEntry && !/<br\s*\/?>/i.test(el._origHtml)) {
           const rawClean = normText(el._origHtml);
-          const directTranslation = lookupPhrase(rawClean, lang);
-          if (directTranslation && directTranslation !== rawClean) {
-            blockEntry = { [lang]: directTranslation, en: rawClean };
+          let phraseEntry = NORM_PHRASES.get(rawClean) || NORM_PHRASES_LOWER.get(rawClean.toLowerCase());
+          if (!phraseEntry) {
+            const strippedKey = rawClean.replace(/[\s!?,.:;()\[\]{}—–\-_*~`"«»"“”]+$/g, "").trim();
+            if (strippedKey && strippedKey !== rawClean) {
+              phraseEntry = NORM_PHRASES.get(strippedKey) || NORM_PHRASES_LOWER.get(strippedKey.toLowerCase());
+            }
+          }
+          if (phraseEntry) {
+            blockEntry = phraseEntry;
+          } else {
+            const directTranslation = lookupPhrase(rawClean, lang);
+            if (directTranslation && directTranslation !== rawClean) {
+              blockEntry = { [lang]: directTranslation };
+              if (lang === "en") {
+                blockEntry.en = directTranslation;
+              }
+            }
           }
         }
 
@@ -7596,7 +7664,9 @@
           if (el.getAttribute("data-i18n-html-block") !== "1") {
             el.setAttribute("data-i18n-html-block", "1");
           }
-          const targetHtml = lang === "en" ? (blockEntry.en || el._origHtml) : (blockEntry[lang] || el._origHtml);
+          const targetHtml = (blockEntry[lang] !== undefined && blockEntry[lang] !== null)
+            ? blockEntry[lang]
+            : ((lang === "en" && blockEntry.en) ? blockEntry.en : el._origHtml);
           if (el.innerHTML !== targetHtml) {
             el.innerHTML = targetHtml;
           }
@@ -7651,13 +7721,14 @@
           if (translated !== null && translated !== undefined) {
             const leadingSpace = rawOrig.match(/^\s*/)[0];
             const trailingSpace = rawOrig.match(/\s*$/)[0];
-            const nextVal = leadingSpace + normalizeAllCapsText(translated) + trailingSpace;
+            const cleanTranslated = typeof translated === 'string' ? translated.replace(/&amp;/gi, '&') : translated;
+            const nextVal = leadingSpace + normalizeAllCapsText(cleanTranslated) + trailingSpace;
             if (node.nodeValue !== nextVal) {
               node.nodeValue = nextVal;
             }
             node._lastTranslatedValue = node.nodeValue;
           } else {
-            const normOrig = normalizeAllCapsText(rawOrig);
+            const normOrig = normalizeAllCapsText(rawOrig).replace(/&amp;/gi, '&');
             const targetOrig = lang === "en" ? normOrig : normOrig;
             if (node.nodeValue !== targetOrig) {
               node.nodeValue = targetOrig;
@@ -8331,8 +8402,9 @@
                 localStorage.setItem('elaman_site_logo', resolved);
                 localStorage.setItem('elaman_site_logo_hide_text', hide ? 'true' : 'false');
               } catch (_) {}
-              if (window.updateFavicon && resolved) {
-                window.updateFavicon(resolved);
+              if (data.site_favicon && window.updateFavicon) {
+                const resolvedFav = resolveLogoUrl(data.site_favicon, cleanBase);
+                if (resolvedFav) window.updateFavicon(resolvedFav);
               }
               updateAllLogosOnPage(resolved, hide);
             }
