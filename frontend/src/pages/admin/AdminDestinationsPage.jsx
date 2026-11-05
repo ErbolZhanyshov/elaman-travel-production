@@ -657,33 +657,37 @@ export default function AdminDestinationsPage() {
   }
 
   async function handleAutoTranslateCountry() {
-    const srcName = (countryFormData.name || '').trim()
-    if (!srcName) {
-      setError('Которуу үчүн адегенде өлкөнүн негизги аталышын жазыңыз.')
+    // 1. Prefer content from currently active language tab if filled, otherwise top/canonical form fields
+    const activeTrans = countryFormData.translations?.[countryLangTab] || {}
+
+    const srcName = (activeTrans.name || countryFormData.name || '').trim()
+    const srcTitle = (activeTrans.title || countryFormData.title || srcName).trim()
+    const srcDesc = (activeTrans.description || countryFormData.description || '').trim()
+    const srcCapital = (activeTrans.capital_hub || countryFormData.capital_hub || '').trim()
+    const srcSeason = (activeTrans.best_season || countryFormData.best_season || '').trim()
+    const srcLandscape = (activeTrans.landscape || countryFormData.landscape || '').trim()
+    const srcHighlights = (activeTrans.top_highlights || countryFormData.top_highlights || '').trim()
+    const srcCtaText = (activeTrans.cta_text || countryFormData.cta_text || 'Explore Tours').trim()
+
+    const activeTags = Array.isArray(activeTrans.highlight_tags) && activeTrans.highlight_tags.length > 0
+      ? activeTrans.highlight_tags
+      : (countryFormData.highlight_tags || [])
+    const srcTags = activeTags.map((t) => String(t).trim()).filter(Boolean)
+
+    if (!srcName && !srcDesc) {
+      setError('Которуу үчүн адегенде өлкөнүн аталышын же сүрөттөлүшүн жазыңыз.')
       return
     }
     setCountryTranslating(true)
     setError('')
     try {
-      const srcTitle = (countryFormData.title || countryFormData.name || '').trim()
-      const srcDesc = (countryFormData.description || '').trim()
-      const srcCapital = (countryFormData.capital_hub || '').trim()
-      const srcSeason = (countryFormData.best_season || '').trim()
-      const srcLandscape = (countryFormData.landscape || '').trim()
-      const srcHighlights = (countryFormData.top_highlights || '').trim()
-      const srcCtaText = (countryFormData.cta_text || 'Explore Tours').trim()
-
-      // The canonical country fields are the single source of truth.
-      // Source text and source_lang must strictly match.
-      // If canonical fields are Turkish, send source_lang="tr", regardless of the selected translation tab.
-      // Never send the selected target tab (countryLangTab) as source language.
       const detectedSrcLang = detectCanonicalCountrySourceLang([
-        srcName,
-        srcTitle,
         srcDesc,
-        srcCapital,
         srcLandscape,
         srcHighlights,
+        srcName,
+        srcTitle,
+        srcCapital,
       ])
 
       const res = await fetch(`${API_URL}/destinations/auto-translate`, {
@@ -698,7 +702,7 @@ export default function AdminDestinationsPage() {
           best_season: srcSeason,
           landscape: srcLandscape,
           top_highlights: srcHighlights,
-          highlight_tags: (countryFormData.highlight_tags || []).map((t) => String(t).trim()).filter(Boolean),
+          highlight_tags: srcTags,
           cta_text: srcCtaText,
           source_lang: detectedSrcLang,
         }),
@@ -720,25 +724,31 @@ export default function AdminDestinationsPage() {
       const data = await res.json()
       if (data && data.translations) {
         setCountryFormData((prev) => {
-          // Preserve canonical fields and existing country translations
           const mergedTrans = { ...(prev.translations || emptyCountryTranslations()) }
           for (const lang of ['ky', 'tr', 'en', 'ru']) {
-            const existingLang = mergedTrans[lang] || {}
             const incomingLang = data.translations[lang] || {}
-            const updatedLang = { ...existingLang }
-            for (const [k, v] of Object.entries(incomingLang)) {
-              if (v !== undefined && v !== null) {
-                if (Array.isArray(v)) {
-                  if (v.length > 0) updatedLang[k] = v
-                } else if (String(v).trim()) {
-                  updatedLang[k] = v
-                }
-              }
+            mergedTrans[lang] = {
+              ...(mergedTrans[lang] || {}),
+              ...incomingLang,
             }
-            mergedTrans[lang] = updatedLang
           }
+
+          // Pick English translation (or detected source translation) for canonical fields
+          const bestCanonical = data.translations['en'] || data.translations[data.source_lang || 'ky'] || {}
+          const newTags = Array.isArray(bestCanonical.highlight_tags) && bestCanonical.highlight_tags.length > 0
+            ? bestCanonical.highlight_tags
+            : (Array.isArray(data.translations['ky']?.highlight_tags) ? data.translations['ky'].highlight_tags : prev.highlight_tags)
+
           return {
             ...prev,
+            name: bestCanonical.name || prev.name,
+            title: bestCanonical.title || prev.title,
+            description: bestCanonical.description || prev.description,
+            capital_hub: bestCanonical.capital_hub || prev.capital_hub,
+            best_season: bestCanonical.best_season || prev.best_season,
+            landscape: bestCanonical.landscape || prev.landscape,
+            top_highlights: bestCanonical.top_highlights || prev.top_highlights,
+            highlight_tags: newTags,
             translations: mergedTrans,
           }
         })

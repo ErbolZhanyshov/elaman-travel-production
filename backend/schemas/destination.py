@@ -90,6 +90,7 @@ class DestinationAutoTranslateRequest(BaseModel):
 
 class DestinationAutoTranslateResponse(BaseModel):
     translations: dict[str, Any]
+    source_lang: Optional[str] = "ky"
 
 
 class BenefitItem(BaseModel):

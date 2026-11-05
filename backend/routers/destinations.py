@@ -596,8 +596,29 @@ def auto_translate_destination(
     Uses curated human translations from DEFAULT_DESTINATIONS as primary source,
     and concurrent ThreadPoolExecutor for any customized texts/tags (0.5s execution).
     """
-    src = (payload.source_lang or "ky").strip().lower()
-    if src not in ["ky", "tr", "en", "ru"]:
+    # Detect true language of the payload content
+    combined_sample = " ".join([
+        payload.description or "",
+        payload.name or "",
+        payload.landscape or "",
+        payload.top_highlights or "",
+    ]).strip().lower()
+
+    detected = ""
+    if re.search(r"[өүң]", combined_sample) or re.search(r"\b(туру|менен|жана|үчүн|көлү|шаары|кооз|кереметтүү|жаратылышы|тоолору|тунук|саякат|нарын|талас|баткен|ош|чуй|эсте|көз|ирмем)\b", combined_sample):
+        detected = "ky"
+    elif re.search(r"[а-яё]", combined_sample):
+        detected = "ru"
+    elif re.search(r"[ğşıç]", combined_sample) or re.search(r"\b(ve|ile|icin|için|harika|daglari|dağları|gölleri|turu|gezisi)\b", combined_sample):
+        detected = "tr"
+    elif re.search(r"\b(the|and|with|for|tour|tours|explore|beautiful|mountains|lakes)\b", combined_sample):
+        detected = "en"
+
+    src = (payload.source_lang or "").strip().lower()
+    if detected in ["ky", "tr", "en", "ru"]:
+        # If text clearly matches detected language, prefer it over misconfigured source_lang
+        src = detected
+    elif not src or src not in ["ky", "tr", "en", "ru"]:
         src = "ky"
 
     ky_trans = {
@@ -665,7 +686,9 @@ def auto_translate_destination(
     def _translate_worker(item: tuple[str, str]) -> tuple[tuple[str, str], str]:
         t_text, t_target = item
         try:
-            res = google_translate_single(t_text, target_lang=t_target, source_lang=src)
+            res = google_translate_single(t_text, target_lang=t_target, source_lang="auto")
+            if not res:
+                res = google_translate_single(t_text, target_lang=t_target, source_lang=src)
             if not res:
                 res = offline_glossary_translate(t_text, target_lang=t_target, source_lang=src)
             if res:
@@ -697,6 +720,9 @@ def auto_translate_destination(
         dyn = translation_results.get((clean, target))
         if dyn and dyn.strip():
             return dyn.strip()
+        direct = google_translate_single(clean, target_lang=target, source_lang="auto")
+        if direct and direct.strip():
+            return apply_glossary_fixes(direct.strip(), target, clean)
         gloss = offline_glossary_translate(clean, target_lang=target, source_lang=src)
         if gloss and gloss.strip():
             return apply_glossary_fixes(gloss.strip(), target, clean)
@@ -716,7 +742,7 @@ def auto_translate_destination(
         trans_dict["highlight_tags"] = translated_tags
         out[tl] = trans_dict
 
-    return DestinationAutoTranslateResponse(translations=out)
+    return DestinationAutoTranslateResponse(translations=out, source_lang=src)
 
 
 # ══════════════════════════════════════════════════════════════════
