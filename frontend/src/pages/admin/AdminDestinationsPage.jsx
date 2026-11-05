@@ -657,22 +657,30 @@ export default function AdminDestinationsPage() {
   }
 
   async function handleAutoTranslateCountry() {
-    // 1. Prefer content from currently active language tab if filled, otherwise top/canonical form fields
+    // 1. ALWAYS prioritize the canonical inputs the user has currently entered in the form!
+    const cleanDesc = (countryFormData.description || '').trim()
+    const cleanName = (countryFormData.name || '').trim()
+    const cleanTitle = (countryFormData.title || cleanName).trim()
+    const cleanCapital = (countryFormData.capital_hub || '').trim()
+    const cleanSeason = (countryFormData.best_season || '').trim()
+    const cleanLandscape = (countryFormData.landscape || '').trim()
+    const cleanHighlights = (countryFormData.top_highlights || '').trim()
+    const cleanCtaText = (countryFormData.cta_text || 'Explore Tours').trim()
+
     const activeTrans = countryFormData.translations?.[countryLangTab] || {}
 
-    const srcName = (activeTrans.name || countryFormData.name || '').trim()
-    const srcTitle = (activeTrans.title || countryFormData.title || srcName).trim()
-    const srcDesc = (activeTrans.description || countryFormData.description || '').trim()
-    const srcCapital = (activeTrans.capital_hub || countryFormData.capital_hub || '').trim()
-    const srcSeason = (activeTrans.best_season || countryFormData.best_season || '').trim()
-    const srcLandscape = (activeTrans.landscape || countryFormData.landscape || '').trim()
-    const srcHighlights = (activeTrans.top_highlights || countryFormData.top_highlights || '').trim()
-    const srcCtaText = (activeTrans.cta_text || countryFormData.cta_text || 'Explore Tours').trim()
+    const srcName = cleanName || (activeTrans.name || '').trim()
+    const srcTitle = cleanTitle || (activeTrans.title || srcName).trim()
+    const srcDesc = cleanDesc || (activeTrans.description || '').trim()
+    const srcCapital = cleanCapital || (activeTrans.capital_hub || '').trim()
+    const srcSeason = cleanSeason || (activeTrans.best_season || '').trim()
+    const srcLandscape = cleanLandscape || (activeTrans.landscape || '').trim()
+    const srcHighlights = cleanHighlights || (activeTrans.top_highlights || '').trim()
+    const srcCta = cleanCtaText || (activeTrans.cta_text || 'Explore Tours').trim()
 
-    const activeTags = Array.isArray(activeTrans.highlight_tags) && activeTrans.highlight_tags.length > 0
-      ? activeTrans.highlight_tags
-      : (countryFormData.highlight_tags || [])
-    const srcTags = activeTags.map((t) => String(t).trim()).filter(Boolean)
+    const cleanTags = (countryFormData.highlight_tags || []).map((t) => String(t).trim()).filter(Boolean)
+    const activeTags = Array.isArray(activeTrans.highlight_tags) ? activeTrans.highlight_tags.map((t) => String(t).trim()).filter(Boolean) : []
+    const srcTags = cleanTags.length > 0 ? cleanTags : activeTags
 
     if (!srcName && !srcDesc) {
       setError('Которуу үчүн адегенде өлкөнүн аталышын же сүрөттөлүшүн жазыңыз.')
@@ -703,13 +711,13 @@ export default function AdminDestinationsPage() {
           landscape: srcLandscape,
           top_highlights: srcHighlights,
           highlight_tags: srcTags,
-          cta_text: srcCtaText,
+          cta_text: srcCta,
           source_lang: detectedSrcLang,
         }),
       })
 
       if (res.status === 401 || res.status === 403) {
-        throw new Error('Admin oturumu geçersiz veya yetkiniz yok (401/403). Lütfen tekrar giriş yapın.')
+        throw new Error('Админ сессиясы бүтүп калды (401/403). Сураныч, кайра кириңиз.')
       }
 
       if (!res.ok) {
@@ -733,26 +741,26 @@ export default function AdminDestinationsPage() {
             }
           }
 
-          // Pick English translation (or detected source translation) for canonical fields
-          const bestCanonical = data.translations['en'] || data.translations[data.source_lang || 'ky'] || {}
-          const newTags = Array.isArray(bestCanonical.highlight_tags) && bestCanonical.highlight_tags.length > 0
-            ? bestCanonical.highlight_tags
-            : (Array.isArray(data.translations['ky']?.highlight_tags) ? data.translations['ky'].highlight_tags : prev.highlight_tags)
+          // Make sure source language in translations keeps the exact source text entered by the user
+          const sourceLang = data.source_lang || detectedSrcLang || 'ky'
+          if (mergedTrans[sourceLang]) {
+            mergedTrans[sourceLang].description = srcDesc
+            if (srcName) mergedTrans[sourceLang].name = srcName
+            if (srcCapital) mergedTrans[sourceLang].capital_hub = srcCapital
+            if (srcLandscape) mergedTrans[sourceLang].landscape = srcLandscape
+            if (srcSeason) mergedTrans[sourceLang].best_season = srcSeason
+            if (srcHighlights) mergedTrans[sourceLang].top_highlights = srcHighlights
+            if (srcTags.length > 0) mergedTrans[sourceLang].highlight_tags = srcTags
+          }
 
           return {
             ...prev,
-            name: bestCanonical.name || prev.name,
-            title: bestCanonical.title || prev.title,
-            description: bestCanonical.description || prev.description,
-            capital_hub: bestCanonical.capital_hub || prev.capital_hub,
-            best_season: bestCanonical.best_season || prev.best_season,
-            landscape: bestCanonical.landscape || prev.landscape,
-            top_highlights: bestCanonical.top_highlights || prev.top_highlights,
-            highlight_tags: newTags,
+            // Keep the user's canonical inputs intact! Do NOT overwrite with English!
+            description: srcDesc,
             translations: mergedTrans,
           }
         })
-        setNotice('✨ Өлкө маалыматтары 4 тилге (KG, TR, EN, RU) ийгиликтүү авто-которулду!')
+        setNotice('✨ Өлкө сүрөттөлүшү жана бардык маалыматтары 4 тилге (KG, RU, EN, TR) ийгиликтүү которулду!')
         setTimeout(() => setNotice(''), 4000)
       }
     } catch (err) {
@@ -1093,8 +1101,9 @@ export default function AdminDestinationsPage() {
     setError('')
     try {
       const canonicalName = (countryFormData.name || '').trim()
-      if (!canonicalName) throw new Error('Ülke adı zorunludur!')
+      if (!canonicalName) throw new Error('Өлкөнүн аталышы милдеттүү!')
 
+      const canonicalDesc = (countryFormData.description || '').trim()
       const cleanTags = (countryFormData.highlight_tags || []).map((t) => String(t).trim()).filter(Boolean)
 
       // Ensure translations highlight_tags are saved cleanly as string arrays and stay in sync with cleanTags
@@ -1109,6 +1118,47 @@ export default function AdminDestinationsPage() {
             highlight_tags: cleanTags.length === 0 ? [] : (lTags.length === cleanTags.length ? lTags : cleanTags),
           }
         }
+      }
+
+      // If user typed a canonical description in Kyrgyz, ensure cleanTranslations.ky has it
+      if (canonicalDesc) {
+        if (!cleanTranslations.ky) cleanTranslations.ky = {}
+        cleanTranslations.ky.description = canonicalDesc
+      }
+
+      // Auto-populate translations for missing or empty target languages before saving
+      const hasMissingTrans = !cleanTranslations.en?.description || !cleanTranslations.ru?.description || !cleanTranslations.tr?.description
+      if (canonicalDesc && hasMissingTrans) {
+        try {
+          const trRes = await fetch(`${API_URL}/destinations/auto-translate`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: canonicalName,
+              description: canonicalDesc,
+              capital_hub: countryFormData.capital_hub || '',
+              best_season: countryFormData.best_season || '',
+              landscape: countryFormData.landscape || '',
+              top_highlights: countryFormData.top_highlights || '',
+              highlight_tags: cleanTags,
+              source_lang: detectCanonicalCountrySourceLang([canonicalDesc, canonicalName]),
+            }),
+          })
+          if (trRes.ok) {
+            const trData = await trRes.json()
+            if (trData?.translations) {
+              for (const lang of ['ky', 'tr', 'en', 'ru']) {
+                if (trData.translations[lang]) {
+                  cleanTranslations[lang] = {
+                    ...(cleanTranslations[lang] || {}),
+                    ...trData.translations[lang],
+                  }
+                }
+              }
+            }
+          }
+        } catch (_) {}
       }
 
       let topHighlightsVal = (countryFormData.top_highlights || '').trim()
@@ -2045,14 +2095,96 @@ export default function AdminDestinationsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Сүрөттөлүшү (Description)</label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold text-slate-800">
+                    Сүрөттөлүшү (Description)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleAutoTranslateCountry}
+                    disabled={countryTranslating || !(countryFormData.description || countryFormData.name)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-50 shadow-2xs cursor-pointer"
+                    title="Сүрөттөлүштү жана маалыматтарды 4 тилге (KG, RU, EN, TR) заматта авто-которуу"
+                  >
+                    <Sparkles className={`w-3.5 h-3.5 ${countryTranslating ? 'animate-spin' : ''}`} />
+                    <span>{countryTranslating ? 'Которулууда...' : '✨ 4 тилге авто-которуу'}</span>
+                  </button>
+                </div>
                 <textarea
                   rows={3}
                   value={countryFormData.description}
-                  onChange={(e) => setCountryFormData((p) => ({ ...p, description: e.target.value }))}
-                  placeholder="Өлкө жөнүндө кыскача маалымат..."
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setCountryFormData((p) => {
+                      const nextTrans = { ...(p.translations || emptyCountryTranslations()) }
+                      if (nextTrans.ky) {
+                        nextTrans.ky = { ...nextTrans.ky, description: val }
+                      }
+                      return { ...p, description: val, translations: nextTrans }
+                    })
+                  }}
+                  placeholder="Өлкө жөнүндө кыскача маалымат (Кыргызча же башка тилде)..."
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:border-emerald-600"
                 />
+
+                {/* 4-Language Translation Preview and Quick Inline Editor */}
+                <div className="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                      <span>🌐</span>
+                      <span>4 тилдеги котормосу:</span>
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {COUNTRY_LANG_TABS.map((tab) => {
+                        const tDesc = (countryFormData.translations?.[tab.code]?.description || '').trim()
+                        const isCurrent = countryLangTab === tab.code
+                        return (
+                          <button
+                            key={tab.code}
+                            type="button"
+                            onClick={() => setCountryLangTab(tab.code)}
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                              isCurrent
+                                ? 'bg-slate-900 text-white shadow-2xs'
+                                : tDesc
+                                ? 'bg-emerald-100/80 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'
+                                : 'bg-white text-slate-500 border border-slate-200 hover:border-slate-400'
+                            }`}
+                            title={tDesc ? `${tab.label}: ${tDesc.slice(0, 70)}...` : `${tab.label}: толтурула элек`}
+                          >
+                            <span>{tab.flag}</span>
+                            <span>{tab.badge}</span>
+                            {tDesc ? <span className="text-emerald-600 font-bold">✓</span> : <span className="text-slate-400">···</span>}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Active Translation Tab Editor (if not ky) */}
+                  {countryLangTab !== 'ky' ? (
+                    <div className="space-y-1 pt-1.5 border-t border-slate-200/80">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-emerald-950 flex items-center gap-1">
+                          <span>{COUNTRY_LANG_TABS.find((t) => t.code === countryLangTab)?.flag}</span>
+                          <span>{COUNTRY_LANG_TABS.find((t) => t.code === countryLangTab)?.label} тилиндеги сүрөттөлүшү:</span>
+                        </span>
+                        <span className="text-[10px] text-slate-500">Сайтта {countryLangTab.toUpperCase()} тандалганда чыгат</span>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={countryFormData.translations?.[countryLangTab]?.description || ''}
+                        onChange={(e) => updateCountryTranslationField('description', e.target.value)}
+                        placeholder={`Авто-которулат же ${countryLangTab.toUpperCase()} тилинде киргизиңиз...`}
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-lg outline-none focus:ring-1 focus:ring-emerald-500"
+                      />
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-slate-500 italic">
+                      Жогорудагы «✨ 4 тилге авто-которуу» баскычын бассаңыз, бул кыргызча текст дароо Орусча, Англисче жана Түркчөгө которулат.
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

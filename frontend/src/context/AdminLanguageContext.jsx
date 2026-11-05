@@ -2348,6 +2348,11 @@ const ADMIN_DOM_MAP = [
     tr: 'Favicon Doğrudan Bağlantısı (URL)',
   },
   {
+    ky: '4 тилдеги котормосу:',
+    ru: 'Перевод на 4 языка:',
+    tr: '4 Dildeki Çevirisi:',
+  },
+  {
     ky: 'Көрүнүктүү жердин сүрөттөрү',
     ru: 'Фотографии достопримечательности',
     tr: 'Gezilecek Yerin Fotoğrafları',
