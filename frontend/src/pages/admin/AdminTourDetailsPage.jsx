@@ -846,46 +846,14 @@ export default function AdminTourDetailsPage() {
     return days
   }
 
-  function handleFileSelection(dayNumber, fileList) {
-    const files = Array.from(fileList || [])
-    const day = details.days.find((item) => Number(item.day_number) === Number(dayNumber))
-    const currentCount = Array.isArray(day?.image_urls) ? day.image_urls.length : 0
-    if (currentCount + files.length > 10) {
-      setError(`Gün ${dayNumber} için en fazla 10 fotoğraf olabilir. Mevcut fotoğraf: ${currentCount}.`)
-      return
-    }
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
-    const invalid = files.find((file) => !allowedTypes.includes(file.type))
-    if (invalid) {
-      setError('Yalnızca JPG, PNG veya WebP dosyaları seçebilirsin.')
-      return
-    }
-    setError('')
-    setSelectedFiles((previous) => ({
-      ...previous,
-      [dayNumber]: files.map((file) => ({
-        file,
-        preview: URL.createObjectURL(file),
-      })),
-    }))
-  }
-
-  async function uploadDayImages(dayNumber) {
-    const files = selectedFiles[dayNumber] || []
-    if (!files.length) {
-      setError('Önce yüklenecek fotoğrafları seç.')
-      return
-    }
-    if (!savedDayNumbers.includes(Number(dayNumber))) {
-      setError(`Önce Gün ${dayNumber} bilgilerini “Detayları kaydet” ile kaydet, sonra fotoğraf yükle.`)
-      return
-    }
+  async function uploadFilesForDay(dayNumber, fileItems) {
+    if (!fileItems || !fileItems.length) return
     setUploadingDay(Number(dayNumber))
     setError('')
     setNotice('')
     try {
       const formData = new FormData()
-      files.forEach(({ file }) => formData.append('files', file))
+      fileItems.forEach(({ file }) => formData.append('files', file))
       const response = await fetch(`${API_URL}/media/tours/${tourId}/days/${dayNumber}/images`, {
         method: 'POST',
         credentials: 'include',
@@ -896,7 +864,7 @@ export default function AdminTourDetailsPage() {
         navigate('/admin/login', { replace: true })
         return
       }
-      if (!response.ok) throw new Error(data.detail || 'Fotoğraflar yüklenemedi.')
+      if (!response.ok) throw new Error(data.detail || 'Сүрөттөр жүктөлгөн жок.')
       await refreshTourDetails()
       setSelectedFiles((previous) => {
         const next = { ...previous }
@@ -904,16 +872,89 @@ export default function AdminTourDetailsPage() {
         delete next[dayNumber]
         return next
       })
-      setNotice(`Gün ${dayNumber} fotoğrafları başarıyla yüklendi.`)
+      setNotice(
+        adminLang === 'ru'
+          ? `✨ Фотографии дня ${dayNumber} успешно загружены и сохранены!`
+          : `✨ ${dayNumber}-күндүн сүрөттөрү ийгиликтүү жүктөлдү жана сакталды!`
+      )
     } catch (err) {
-      setError(err.message || 'Fotoğraf yükleme başarısız oldu.')
+      setError(err.message || 'Сүрөт жүктөө ишке ашкан жок.')
     } finally {
       setUploadingDay(null)
     }
   }
 
+  async function handleFileSelection(dayNumber, fileList) {
+    const rawFiles = Array.from(fileList || [])
+    if (!rawFiles.length) return
+    const day = details.days.find((item) => Number(item.day_number) === Number(dayNumber))
+    const currentCount = Array.isArray(day?.image_urls) ? day.image_urls.length : 0
+    if (currentCount + rawFiles.length > 10) {
+      setError(
+        adminLang === 'ru'
+          ? `Для дня ${dayNumber} максимум 10 фотографий. Уже загружено: ${currentCount}.`
+          : `${dayNumber}-күн үчүн эң көп 10 сүрөт болушу мүмкүн. Учурдагы сүрөттөр: ${currentCount}.`
+      )
+      return
+    }
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    const invalid = rawFiles.find((file) => !allowedTypes.includes(file.type))
+    if (invalid) {
+      setError(
+        adminLang === 'ru'
+          ? 'Поддерживаются только форматы JPG, PNG или WebP.'
+          : 'JPG, PNG же WebP форматтарындагы гана файлдарды тандаңыз.'
+      )
+      return
+    }
+    setError('')
+    const fileItems = rawFiles.map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }))
+
+    setSelectedFiles((previous) => ({
+      ...previous,
+      [dayNumber]: fileItems,
+    }))
+
+    // Auto-upload immediately if day is already saved in database!
+    if (savedDayNumbers.includes(Number(dayNumber))) {
+      await uploadFilesForDay(dayNumber, fileItems)
+    } else {
+      setNotice(
+        adminLang === 'ru'
+          ? `Фотографии выбраны. Нажмите «Сохранить детали» ниже, чтобы сохранить день и загрузить фото.`
+          : `Сүрөттөр тандалды. Күндү сактап жана сүрөттөрдү жүктөө үчүн төмөнкү «Деталдарды сактоо» баскычын басыңыз.`
+      )
+    }
+  }
+
+  async function uploadDayImages(dayNumber) {
+    const files = selectedFiles[dayNumber] || []
+    if (!files.length) {
+      setError(
+        adminLang === 'ru' ? 'Сначала выберите фотографии.' : 'Адегенде жүктөлүүчү сүрөттөрдү тандаңыз.'
+      )
+      return
+    }
+    if (!savedDayNumbers.includes(Number(dayNumber))) {
+      setError(
+        adminLang === 'ru'
+          ? `Сначала сохраните день ${dayNumber} через «Сохранить детали», затем загружайте фото.`
+          : `Адегенде ${dayNumber}-күндүн маалыматын «Деталдарды сактоо» баскычы менен сактап, андан кийин сүрөт жүктөңүз.`
+      )
+      return
+    }
+    await uploadFilesForDay(dayNumber, files)
+  }
+
   async function deleteDayImage(dayNumber, imageKey) {
-    const confirmed = window.confirm('Bu fotoğrafı kalıcı olarak silmek istiyor musun?')
+    const confirmed = window.confirm(
+      adminLang === 'ru'
+        ? 'Вы действительно хотите удалить эту фотографию?'
+        : 'Бул сүрөттү чын эле өчүргүңүз келеби?'
+    )
     if (!confirmed) return
     setDeletingImage(`${dayNumber}:${imageKey}`)
     setError('')
@@ -924,7 +965,7 @@ export default function AdminTourDetailsPage() {
       const serverDay = days.find((day) => Number(day.day_number) === Number(dayNumber))
       const serverImages = Array.isArray(serverDay?.image_urls) ? serverDay.image_urls : []
       const serverIndex = serverImages.indexOf(imageKey)
-      if (serverIndex < 0) throw new Error('Fotoğraf sunucudaki listede bulunamadı. Sayfayı yenile ve tekrar dene.')
+      if (serverIndex < 0) throw new Error('Сүрөт сервердеги тизмеден табылган жок. Баракты жаңылап көрүңүз.')
       const response = await fetch(`${API_URL}/media/tours/${tourId}/days/${dayNumber}/images/${serverIndex}`, {
         method: 'DELETE',
         credentials: 'include',
@@ -934,11 +975,11 @@ export default function AdminTourDetailsPage() {
         navigate('/admin/login', { replace: true })
         return
       }
-      if (!response.ok) throw new Error(data.detail || 'Fotoğraf silinemedi.')
+      if (!response.ok) throw new Error(data.detail || 'Сүрөт өчүрүлгөн жок.')
       await refreshTourDetails()
-      setNotice('Fotoğraf silindi.')
+      setNotice(adminLang === 'ru' ? 'Фотография удалена.' : 'Сүрөт өчүрүлдү.')
     } catch (err) {
-      setError(err.message || 'Fotoğraf silme başarısız oldu.')
+      setError(err.message || 'Сүрөттү өчүрүү ишке ашкан жок.')
     } finally {
       setDeletingImage(null)
     }
@@ -1132,6 +1173,35 @@ export default function AdminTourDetailsPage() {
       })
 
       setSavedDayNumbers((data.days ?? []).map((day) => Number(day.day_number)))
+
+      // Auto-upload any pending selectedFiles that user picked
+      const pendingDays = Object.entries(selectedFiles).filter(
+        ([, files]) => Array.isArray(files) && files.length > 0
+      )
+      if (pendingDays.length > 0) {
+        for (const [pDayNum, pFiles] of pendingDays) {
+          try {
+            const formData = new FormData()
+            pFiles.forEach(({ file }) => formData.append('files', file))
+            const uploadRes = await fetch(`${API_URL}/media/tours/${tourId}/days/${pDayNum}/images`, {
+              method: 'POST',
+              credentials: 'include',
+              body: formData,
+            })
+            if (uploadRes.ok) {
+              pFiles.forEach((item) => URL.revokeObjectURL(item.preview))
+              setSelectedFiles((prev) => {
+                const next = { ...prev }
+                delete next[pDayNum]
+                return next
+              })
+            }
+          } catch (uploadErr) {
+            console.warn(`Could not upload pending images for day ${pDayNum}:`, uploadErr)
+          }
+        }
+        await refreshTourDetails()
+      }
 
       // Auto-translate any untranslated texts and save 4-language dictionary
       const textList = collectCurrentTourTexts(currentTour, payload)
@@ -1619,8 +1689,17 @@ export default function AdminTourDetailsPage() {
                       )}
 
                       {(selectedFiles[day.day_number] || []).length > 0 && (
-                        <div className="space-y-2">
-                          <p className="text-xs font-bold text-gray-700">Жүктөө алдын ала көрүнүшү</p>
+                        <div className="space-y-2 rounded-xl bg-blue-50/50 p-3 border border-blue-200">
+                          <div className="flex items-center justify-between">
+                            <p className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
+                              <span>Жүктөө алдын ала көрүнүшү</span>
+                              {uploadingDay === Number(day.day_number) && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 animate-pulse">
+                                  <Upload size={10} className="animate-bounce" /> Серверге жүктөлүүдө...
+                                </span>
+                              )}
+                            </p>
+                          </div>
                           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                             {selectedFiles[day.day_number].map(({ file, preview }, previewIndex) => (
                               <div key={`${file.name}-${file.lastModified}-${previewIndex}`} className="overflow-hidden rounded-xl border border-blue-200 bg-white">
@@ -1629,13 +1708,37 @@ export default function AdminTourDetailsPage() {
                               </div>
                             ))}
                           </div>
-                          <div className="flex flex-wrap gap-2">
-                            <button type="button" disabled={uploadingDay !== null} onClick={() => uploadDayImages(day.day_number)} className="btn-pill-dark text-xs py-2 px-4 disabled:opacity-50">
-                              <Upload size={14} /> {uploadingDay === Number(day.day_number) ? 'Жүктөлүүдө...' : 'Сүрөттөрдү жүктөө'}
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              disabled={uploadingDay !== null}
+                              onClick={() => uploadDayImages(day.day_number)}
+                              className="btn-pill-dark text-xs py-2 px-4 disabled:opacity-50"
+                            >
+                              <Upload size={14} className={uploadingDay === Number(day.day_number) ? 'animate-bounce' : ''} />
+                              {uploadingDay === Number(day.day_number)
+                                ? (adminLang === 'ru' ? 'Загрузка...' : 'Жүктөлүүдө...')
+                                : (adminLang === 'ru' ? 'Загрузить фото сейчас' : 'Сүрөттөрдү азыр жүктөө')}
                             </button>
-                            <button type="button" disabled={uploadingDay !== null} onClick={() => { (selectedFiles[day.day_number] || []).forEach((item) => URL.revokeObjectURL(item.preview)); setSelectedFiles((previous) => ({ ...previous, [day.day_number]: [] })) }} className="btn-pill-outline text-xs py-2 px-3.5">Тазалоо</button>
+                            <button
+                              type="button"
+                              disabled={uploadingDay !== null}
+                              onClick={() => {
+                                ;(selectedFiles[day.day_number] || []).forEach((item) => URL.revokeObjectURL(item.preview))
+                                setSelectedFiles((previous) => ({ ...previous, [day.day_number]: [] }))
+                              }}
+                              className="btn-pill-outline text-xs py-2 px-3.5"
+                            >
+                              {adminLang === 'ru' ? 'Очистить' : 'Тазалоо'}
+                            </button>
                           </div>
-                          {!savedDayNumbers.includes(Number(day.day_number)) && <p className="text-xs text-amber-700">Сүрөт жүктөөнүн алдында алгач бул күндү сактаңыз.</p>}
+                          {!savedDayNumbers.includes(Number(day.day_number)) && (
+                            <p className="text-xs text-amber-700">
+                              {adminLang === 'ru'
+                                ? '💡 Этот день еще не сохранен. Фотографии загрузятся автоматически при нажатии «Сохранить детали» ниже.'
+                                : '💡 Бул күн жаңы. Төмөнкү «Деталдарды сактоо» баскычын басканда бул сүрөттөр автоматтык түрдө серверге жүктөлүп сакталат.'}
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
