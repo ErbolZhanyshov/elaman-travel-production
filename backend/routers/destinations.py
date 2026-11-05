@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -1111,215 +1111,6 @@ def auto_translate_destinations_page_config(
     )
 
 
-# ══════════════════════════════════════════════════════════════════
-# DESTINATIONS PAGE HEADER & BENEFITS / CATEGORIES (CONFIG API)
-# ══════════════════════════════════════════════════════════════════
-
-@router.get("/page-config")
-def get_destinations_page_config_public(
-    lang: Optional[str] = Query(None),
-    db: Session = Depends(get_db),
-):
-    """
-    Public endpoint: Returns the published destination page header, badges, and benefits.
-    If not published, returns is_published=False.
-    """
-    config = load_destinations_page_config(db)
-    is_published = bool(config.get("is_published", True))
-    if not is_published:
-        return {"is_published": False}
-
-    active = config.get("active") or DEFAULT_PAGE_CONFIG["active"]
-    badge = active.get("badge", "")
-    title = active.get("title", "")
-    description = active.get("description", "")
-    section_badge = active.get("section_badge", "")
-    section_title = active.get("section_title", "")
-    translations = active.get("translations", {})
-    raw_benefits = active.get("benefits", [])
-
-    current_lang = (lang or "en").strip().lower()
-    if current_lang in translations:
-        t = translations[current_lang]
-        if isinstance(t, dict):
-            if t.get("badge"):
-                badge = str(t["badge"])
-            if t.get("title"):
-                title = str(t["title"])
-            if t.get("description"):
-                description = str(t["description"])
-            if t.get("section_badge"):
-                section_badge = str(t["section_badge"])
-            if t.get("section_title"):
-                section_title = str(t["section_title"])
-
-    localized_benefits = []
-    for b in raw_benefits:
-        b_text = b.get("text", "")
-        b_trans = b.get("translations") or {}
-        if isinstance(b_trans, dict) and b_trans.get(current_lang):
-            b_text = b_trans[current_lang]
-        localized_benefits.append({
-            "id": b.get("id"),
-            "icon": b.get("icon", "🏔️"),
-            "text": b_text,
-        })
-
-    return {
-        "is_published": True,
-        "badge": badge,
-        "title": title,
-        "description": description,
-        "section_badge": section_badge,
-        "section_title": section_title,
-        "benefits": localized_benefits,
-    }
-
-
-@router.get("/admin/page-config", response_model=DestinationPageConfigResponse)
-def get_destinations_page_config_admin(
-    admin: str = Depends(require_admin),
-    db: Session = Depends(get_db),
-):
-    """
-    Admin endpoint: Returns active and draft content, publication state, and timestamps.
-    """
-    config = load_destinations_page_config(db)
-    active_data = config.get("active") or DEFAULT_PAGE_CONFIG["active"]
-    draft_data = config.get("draft")
-
-    return DestinationPageConfigResponse(
-        is_published=bool(config.get("is_published", True)),
-        has_unpublished_changes=bool(config.get("has_unpublished_changes", False)),
-        last_published_at=config.get("last_published_at"),
-        active=active_data,
-        draft=draft_data,
-    )
-
-
-@router.put("/admin/page-config", response_model=DestinationPageConfigResponse)
-def update_destinations_page_config(
-    payload: DestinationPageConfigUpdateRequest,
-    admin: str = Depends(require_admin),
-    db: Session = Depends(get_db),
-):
-    """
-    Admin endpoint: Save page header, badges, and benefits as draft or publish immediately.
-    """
-    config = load_destinations_page_config(db)
-    content_dict = payload.content.model_dump()
-
-    if payload.publish_now:
-        config["active"] = content_dict
-        config["draft"] = None
-        config["is_published"] = True
-        config["has_unpublished_changes"] = False
-        config["last_published_at"] = datetime.utcnow().isoformat()
-    else:
-        config["draft"] = content_dict
-        config["has_unpublished_changes"] = True
-
-    save_destinations_page_config(db, config)
-
-    return DestinationPageConfigResponse(
-        is_published=bool(config.get("is_published", True)),
-        has_unpublished_changes=bool(config.get("has_unpublished_changes", False)),
-        last_published_at=config.get("last_published_at"),
-        active=config.get("active") or DEFAULT_PAGE_CONFIG["active"],
-        draft=config.get("draft"),
-    )
-
-
-@router.post("/admin/page-config/publish", response_model=DestinationPageConfigResponse)
-def publish_destinations_page_config(
-    admin: str = Depends(require_admin),
-    db: Session = Depends(get_db),
-):
-    """
-    Admin endpoint: Publish the draft to live public website.
-    """
-    config = load_destinations_page_config(db)
-    draft = config.get("draft")
-    if draft:
-        config["active"] = draft
-        config["draft"] = None
-
-    config["is_published"] = True
-    config["has_unpublished_changes"] = False
-    config["last_published_at"] = datetime.utcnow().isoformat()
-    save_destinations_page_config(db, config)
-
-    return DestinationPageConfigResponse(
-        is_published=True,
-        has_unpublished_changes=False,
-        last_published_at=config.get("last_published_at"),
-        active=config.get("active") or DEFAULT_PAGE_CONFIG["active"],
-        draft=None,
-    )
-
-
-@router.post("/admin/page-config/auto-translate", response_model=DestinationPageAutoTranslateResponse)
-def auto_translate_destinations_page_config(
-    payload: DestinationPageAutoTranslateRequest,
-    admin: str = Depends(require_admin),
-):
-    """
-    Admin endpoint: Auto-translates header fields and benefit tags from source_lang to other 3 languages.
-    """
-    src = (payload.source_lang or "ky").strip().lower()
-    source_fields = {
-        "badge": (payload.badge or "").strip(),
-        "title": (payload.title or "").strip(),
-        "description": (payload.description or "").strip(),
-        "section_badge": (payload.section_badge or "").strip(),
-        "section_title": (payload.section_title or "").strip(),
-    }
-
-    translations: dict[str, Any] = {src: dict(source_fields)}
-    target_langs = ["en", "ru", "tr"] if src == "ky" else [l for l in ["ky", "en", "ru", "tr"] if l != src]
-
-    for tl in target_langs:
-        t_dict: dict[str, str] = {}
-        for k, v in source_fields.items():
-            if not v:
-                t_dict[k] = ""
-                continue
-            translated = google_translate_single(v, target_lang=tl, source_lang=src)
-            if not translated:
-                translated = offline_glossary_translate(v, target_lang=tl, source_lang=src)
-            t_dict[k] = apply_glossary_fixes(translated or v, tl, v)
-        translations[tl] = t_dict
-
-    # Translate benefits
-    updated_benefits: List[BenefitItem] = []
-    for b in payload.benefits:
-        b_dict = b.model_dump()
-        b_text = (b_dict.get("text") or "").strip()
-        b_trans = dict(b_dict.get("translations") or {})
-        b_trans[src] = b_text
-
-        for tl in target_langs:
-            if not b_text:
-                b_trans[tl] = ""
-                continue
-            tr_text = google_translate_single(b_text, target_lang=tl, source_lang=src)
-            if not tr_text:
-                tr_text = offline_glossary_translate(b_text, target_lang=tl, source_lang=src)
-            b_trans[tl] = apply_glossary_fixes(tr_text or b_text, tl, b_text)
-
-        updated_benefits.append(BenefitItem(
-            id=b_dict.get("id"),
-            icon=b_dict.get("icon") or "🏔️",
-            text=b_text,
-            translations=b_trans,
-        ))
-
-    return DestinationPageAutoTranslateResponse(
-        translations=translations,
-        benefits=updated_benefits,
-    )
-
-
 @router.get("/", response_model=DestinationListResponse)
 def list_destinations(
     lang: Optional[str] = Query(None),
@@ -1433,15 +1224,77 @@ def update_destination(
     admin: str = Depends(require_admin),
 ):
     item = db.get(Destination, id)
+
+    # If ID did not match (e.g. from static/default fallback), or if name differs completely
+    payload_name = (payload.name or "").strip()
+    payload_slug = slugify(payload.slug or payload_name) if (payload.slug or payload_name) else ""
+
+    if item and payload_name and item.name.strip().lower() != payload_name.lower():
+        # Check if another record matches payload_name or payload_slug
+        matching = db.execute(
+            select(Destination).where(func.lower(Destination.name) == payload_name.lower())
+        ).scalars().first()
+        if matching:
+            item = matching
+        elif payload_slug:
+            matching_slug = db.execute(
+                select(Destination).where(Destination.slug == payload_slug)
+            ).scalars().first()
+            if matching_slug:
+                item = matching_slug
+
+    if not item and payload_name:
+        # Fallback search by slug or name
+        if payload_slug:
+            item = db.execute(
+                select(Destination).where(Destination.slug == payload_slug)
+            ).scalars().first()
+        if not item:
+            item = db.execute(
+                select(Destination).where(func.lower(Destination.name) == payload_name.lower())
+            ).scalars().first()
+
     if not item:
-        raise HTTPException(status_code=404, detail="Destination not found")
+        # Destination was opened from defaults and never persisted to the DB; create it directly
+        base_slug = payload_slug or f"dest-{id}"
+        final_slug = base_slug
+        counter = 1
+        while db.execute(select(Destination).where(Destination.slug == final_slug)).scalars().first():
+            final_slug = f"{base_slug}-{counter}"
+            counter += 1
+
+        flag = (payload.flag or "📍").strip()
+        record_name = payload_name or f"Destination {id}"
+        new_record = Destination(
+            slug=final_slug,
+            name=record_name,
+            flag=flag,
+            flag_badge=(payload.flag_badge or f"{flag} {record_name}").strip(),
+            image_url=(payload.image_url or "").strip(),
+            title=(payload.title or record_name).strip(),
+            description=(payload.description or "").strip(),
+            capital_hub=(payload.capital_hub or "").strip(),
+            best_season=(payload.best_season or "").strip(),
+            landscape=(payload.landscape or "").strip(),
+            top_highlights=(payload.top_highlights or "").strip(),
+            highlight_tags=json.dumps(payload.highlight_tags or [], ensure_ascii=False),
+            cta_text=(payload.cta_text or "Explore Tours").strip(),
+            cta_link=(payload.cta_link or f"group-tours.html?country={record_name}").strip(),
+            translations=json.dumps(payload.translations or {}, ensure_ascii=False),
+            is_active=payload.is_active if payload.is_active is not None else True,
+            sort_order=payload.sort_order if payload.sort_order is not None else 0,
+        )
+        db.add(new_record)
+        db.commit()
+        db.refresh(new_record)
+        return serialize_destination(new_record)
 
     data = payload.dict(exclude_unset=True)
 
     if "slug" in data and data["slug"]:
         new_slug = slugify(data["slug"])
         existing = db.execute(
-            select(Destination).where(Destination.slug == new_slug, Destination.id != id)
+            select(Destination).where(Destination.slug == new_slug, Destination.id != item.id)
         ).scalars().first()
         if existing:
             raise HTTPException(status_code=400, detail="Бул slug эчак колдонулган")

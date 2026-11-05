@@ -55,6 +55,25 @@ const emptyCountryTranslations = () => ({
   ru: { name: '', title: '', description: '', capital_hub: '', best_season: '', landscape: '', top_highlights: '', highlight_tags: [], cta_text: '' },
 })
 
+async function parseApiError(res, fallback = 'Сактоо ишке ашкан жок') {
+  if (res.status === 401) {
+    return 'Сессиянын мөөнөтү бүттү (401). Баракчаны жаңылап, админ панелге кайра кириңиз.'
+  }
+  try {
+    const data = await res.json()
+    if (data?.detail) {
+      return typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail)
+    }
+    if (data?.message) return data.message
+  } catch (_) {
+    try {
+      const text = await res.text()
+      if (text) return text
+    } catch (_) {}
+  }
+  return `${fallback} (${res.status})`
+}
+
 function detectCanonicalCountrySourceLang(fields) {
   const combined = (fields || []).filter(Boolean).join(' ').trim().toLowerCase()
   if (!combined) return 'tr'
@@ -426,7 +445,7 @@ export default function AdminDestinationsPage() {
         }),
       })
 
-      if (!res.ok) throw new Error('Kaydetme işlemi başarısız')
+      if (!res.ok) throw new Error(await parseApiError(res, 'Дестинацияны сактоо ишке ашкан жок'))
       setNotice('🚀 Destinasyonlar sayfası üst bilgileri ve 4 özellik başarıyla kaydedildi ve canlı sitede yayınlandı!')
       setTimeout(() => setNotice(''), 4000)
     } catch (err) {
@@ -568,7 +587,7 @@ export default function AdminDestinationsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      if (!res.ok) throw new Error('Kaydetme işlemi başarısız')
+      if (!res.ok) throw new Error(await parseApiError(res, 'Дестинацияны сактоо ишке ашкан жок'))
       const saved = await res.json()
 
       if (editingHubId) {
@@ -1116,7 +1135,7 @@ export default function AdminDestinationsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      if (!res.ok) throw new Error('Kaydetme işlemi başarısız')
+      if (!res.ok) throw new Error(await parseApiError(res, 'Дестинацияны сактоо ишке ашкан жок'))
       const saved = await res.json()
 
       if (editingCountryId) {
