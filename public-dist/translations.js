@@ -7054,10 +7054,173 @@
         const pinMatch = trimmed.match(/^(📍\s*)(.+)$/);
         const prefix = pinMatch ? pinMatch[1] : "";
         const name = pinMatch ? pinMatch[2].trim() : trimmed;
-        const c = COUNTRY_MAP[name];
-        return prefix + (c ? (c[lang] || name) : name);
+        const c = COUNTRY_MAP[name] || REGIONAL_LOCATION_MAP[name.toLowerCase()];
+        if (c) return prefix + (c[lang] || c.en || name);
+        const tr = lookupPhrase(name, lang);
+        if (tr) return prefix + tr;
+        return prefix + name;
       })
       .join(", ");
+  }
+
+  const REGIONAL_LOCATION_MAP = {
+    // Countries
+    "кыргызстан": { en: "Kyrgyzstan", ru: "Кыргызстан", ky: "Кыргызстан", tr: "Kırgızistan" },
+    "kyrgyzstan": { en: "Kyrgyzstan", ru: "Кыргызстан", ky: "Кыргызстан", tr: "Kırgızistan" },
+    "казакстан": { en: "Kazakhstan", ru: "Казахстан", ky: "Казакстан", tr: "Kazakistan" },
+    "казахстан": { en: "Kazakhstan", ru: "Казахстан", ky: "Казакстан", tr: "Kazakistan" },
+    "kazakhstan": { en: "Kazakhstan", ru: "Казахстан", ky: "Казакстан", tr: "Kazakistan" },
+    "өзбекстан": { en: "Uzbekistan", ru: "Узбекистан", ky: "Өзбекстан", tr: "Özbekistan" },
+    "узбекистан": { en: "Uzbekistan", ru: "Узбекистан", ky: "Өзбекстан", tr: "Özbekistan" },
+    "uzbekistan": { en: "Uzbekistan", ru: "Узбекистан", ky: "Өзбекстан", tr: "Özbekistan" },
+    "тажикстан": { en: "Tajikistan", ru: "Таджикистан", ky: "Тажикстан", tr: "Tacikistan" },
+    "таджикистан": { en: "Tajikistan", ru: "Таджикистан", ky: "Тажикстан", tr: "Tacikistan" },
+    "tajikistan": { en: "Tajikistan", ru: "Таджикистан", ky: "Тажикстан", tr: "Tacikistan" },
+    "түркия": { en: "Turkey", ru: "Турция", ky: "Түркия", tr: "Türkiye" },
+    "турция": { en: "Turkey", ru: "Турция", ky: "Түркия", tr: "Türkiye" },
+    "turkey": { en: "Turkey", ru: "Турция", ky: "Түркия", tr: "Türkiye" },
+    "борбордук азия": { en: "Central Asia", ru: "Центральная Азия", ky: "Борбордук Азия", tr: "Orta Asya" },
+    "центральная азия": { en: "Central Asia", ru: "Центральная Азия", ky: "Борбордук Азия", tr: "Orta Asya" },
+    "central asia": { en: "Central Asia", ru: "Центральная Азия", ky: "Борбордук Азия", tr: "Orta Asya" },
+
+    // Regions (Облустар)
+    "ысык-көл облусу": { en: "Issyk-Kul region", ru: "Иссык-Кульская область", ky: "Ысык-Көл облусу", tr: "Issık-Göl bölgesi" },
+    "иссык-кульская область": { en: "Issyk-Kul region", ru: "Иссык-Кульская область", ky: "Ысык-Көл облусу", tr: "Issık-Göl bölgesi" },
+    "issyk-kul region": { en: "Issyk-Kul region", ru: "Иссык-Кульская область", ky: "Ысык-Көл облусу", tr: "Issık-Göl bölgesi" },
+    "issık-göl bölgesi": { en: "Issyk-Kul region", ru: "Иссык-Кульская область", ky: "Ысык-Көл облусу", tr: "Issık-Göl bölgesi" },
+    "нарын облусу": { en: "Naryn region", ru: "Нарынская область", ky: "Нарын облусу", tr: "Narın bölgesi" },
+    "нарынская область": { en: "Naryn region", ru: "Нарынская область", ky: "Нарын облусу", tr: "Narın bölgesi" },
+    "naryn region": { en: "Naryn region", ru: "Нарынская область", ky: "Нарын облусу", tr: "Narın bölgesi" },
+    "narın bölgesi": { en: "Naryn region", ru: "Нарынская область", ky: "Нарын облусу", tr: "Narın bölgesi" },
+    "чүй облусу": { en: "Chuy region", ru: "Чуйская область", ky: "Чүй облусу", tr: "Çuy bölgesi" },
+    "чуйская область": { en: "Chuy region", ru: "Чуйская область", ky: "Чүй облусу", tr: "Çuy bölgesi" },
+    "chuy region": { en: "Chuy region", ru: "Чуйская область", ky: "Чүй облусу", tr: "Çuy bölgesi" },
+    "çuy bölgesi": { en: "Chuy region", ru: "Чуйская область", ky: "Чүй облусу", tr: "Çuy bölgesi" },
+    "ош облусу": { en: "Osh region", ru: "Ошская область", ky: "Ош облусу", tr: "Oş bölgesi" },
+    "ошская область": { en: "Osh region", ru: "Ошская область", ky: "Ош облусу", tr: "Oş bölgesi" },
+    "osh region": { en: "Osh region", ru: "Ошская область", ky: "Ош облусу", tr: "Oş bölgesi" },
+    "oş bölgesi": { en: "Osh region", ru: "Ошская область", ky: "Ош облусу", tr: "Oş bölgesi" },
+    "жалал-абад облусу": { en: "Jalal-Abad region", ru: "Джалал-Абадская область", ky: "Жалал-Абад облусу", tr: "Celal-Abad bölgesi" },
+    "джалал-абадская область": { en: "Jalal-Abad region", ru: "Джалал-Абадская область", ky: "Жалал-Абад облусу", tr: "Celal-Abad bölgesi" },
+    "jalal-abad region": { en: "Jalal-Abad region", ru: "Джалал-Абадская область", ky: "Жалал-Абад облусу", tr: "Celal-Abad bölgesi" },
+    "баткен облусу": { en: "Batken region", ru: "Баткенская область", ky: "Баткен облусу", tr: "Batken bölgesi" },
+    "баткенская область": { en: "Batken region", ru: "Баткенская область", ky: "Баткен облусу", tr: "Batken bölgesi" },
+    "batken region": { en: "Batken region", ru: "Баткенская область", ky: "Баткен облусу", tr: "Batken bölgesi" },
+    "талас облусу": { en: "Talas region", ru: "Таласская область", ky: "Талас облусу", tr: "Talas bölgesi" },
+    "таласская область": { en: "Talas region", ru: "Таласская область", ky: "Талас облусу", tr: "Talas bölgesi" },
+    "talas region": { en: "Talas region", ru: "Таласская область", ky: "Талас облусу", tr: "Talas bölgesi" },
+
+    // Districts (Райондор)
+    "ысык-көл району": { en: "Issyk-Kul district", ru: "Иссык-Кульский район", ky: "Ысык-Көл району", tr: "Issık-Göl ilçesi" },
+    "иссык-кульский район": { en: "Issyk-Kul district", ru: "Иссык-Кульский район", ky: "Ысык-Көл району", tr: "Issık-Göl ilçesi" },
+    "issyk-kul district": { en: "Issyk-Kul district", ru: "Иссык-Кульский район", ky: "Ысык-Көл району", tr: "Issık-Göl ilçesi" },
+    "issık-göl ilçesi": { en: "Issyk-Kul district", ru: "Иссык-Кульский район", ky: "Ысык-Көл району", tr: "Issık-Göl ilçesi" },
+    "кочкор району": { en: "Kochkor district", ru: "Кочкорский район", ky: "Кочкор району", tr: "Koçkor ilçesi" },
+    "кочкорский район": { en: "Kochkor district", ru: "Кочкорский район", ky: "Кочкор району", tr: "Koçkor ilçesi" },
+    "kochkor district": { en: "Kochkor district", ru: "Кочкорский район", ky: "Кочкор району", tr: "Koçkor ilçesi" },
+    "ак-суу району": { en: "Ak-Suu district", ru: "Ак-Суйский район", ky: "Ак-Суу району", tr: "Ak-Suu ilçesi" },
+    "ак-суйский район": { en: "Ak-Suu district", ru: "Ак-Суйский район", ky: "Ак-Суу району", tr: "Ak-Suu ilçesi" },
+    "жети-өгүз району": { en: "Jeti-Oguz district", ru: "Джети-Огузский район", ky: "Жети-Өгүз району", tr: "Ceti-Ögüz ilçesi" },
+    "джети-огузский район": { en: "Jeti-Oguz district", ru: "Джети-Огузский район", ky: "Жети-Өгүз району", tr: "Ceti-Ögüz ilçesi" },
+    "тоң району": { en: "Ton district", ru: "Тонский район", ky: "Тоң району", tr: "Ton ilçesi" },
+    "тонский район": { en: "Ton district", ru: "Тонский район", ky: "Тоң району", tr: "Ton ilçesi" },
+    "түп району": { en: "Tup district", ru: "Тюпский район", ky: "Түп району", tr: "Tüp ilçesi" },
+    "тюпский район": { en: "Tup district", ru: "Тюпский район", ky: "Түп району", tr: "Tüp ilçesi" },
+    "ат-башы району": { en: "At-Bashy district", ru: "Ат-Башинский район", ky: "Ат-Башы району", tr: "At-Başı ilçesi" },
+    "ат-башинский район": { en: "At-Bashy district", ru: "Ат-Башинский район", ky: "Ат-Башы району", tr: "At-Başı ilçesi" },
+    "аламүдүн району": { en: "Alamudun district", ru: "Аламудунский район", ky: "Аламүдүн району", tr: "Alamüdün ilçesi" },
+    "аламудунский район": { en: "Alamudun district", ru: "Аламудунский район", ky: "Аламүдүн району", tr: "Alamüdün ilçesi" },
+    "сокулук району": { en: "Sokuluk district", ru: "Сокулукский район", ky: "Сокулук району", tr: "Sokuluk ilçesi" },
+    "сокулукский район": { en: "Sokuluk district", ru: "Сокулукский район", ky: "Сокулук району", tr: "Sokuluk ilçesi" },
+
+    // Cities & Towns
+    "бишкек": { en: "Bishkek", ru: "Бишкек", ky: "Бишкек", tr: "Bişkek" },
+    "bishkek": { en: "Bishkek", ru: "Бишкек", ky: "Бишкек", tr: "Bişkek" },
+    "бишкек шаары": { en: "Bishkek city", ru: "город Бишкек", ky: "Бишкек шаары", tr: "Bişkek şehri" },
+    "город бишкек": { en: "Bishkek city", ru: "город Бишкек", ky: "Бишкек шаары", tr: "Bişkek şehri" },
+    "bishkek city": { en: "Bishkek city", ru: "город Бишкек", ky: "Бишкек шаары", tr: "Bişkek şehri" },
+    "каракол": { en: "Karakol", ru: "Каракол", ky: "Каракол", tr: "Karakol" },
+    "каракол шаары": { en: "Karakol city", ru: "город Каракол", ky: "Каракол шаары", tr: "Karakol şehri" },
+    "город каракол": { en: "Karakol city", ru: "город Каракол", ky: "Каракол шаары", tr: "Karakol şehri" },
+    "karakol city": { en: "Karakol city", ru: "город Каракол", ky: "Каракол шаары", tr: "Karakol şehri" },
+    "чолпон-ата": { en: "Cholpon-Ata", ru: "Чолпон-Ата", ky: "Чолпон-Ата", tr: "Çolpon-Ata" },
+    "боконбаев": { en: "Bokonbaevo", ru: "Боконбаево", ky: "Боконбаев", tr: "Bokonbaev" },
+    "нарын": { en: "Naryn", ru: "Нарын", ky: "Нарын", tr: "Narın" },
+    "ош": { en: "Osh", ru: "Ош", ky: "Ош", tr: "Oş" },
+    "талас": { en: "Talas", ru: "Талас", ky: "Талас", tr: "Talas" },
+    "соң-көл": { en: "Song-Kul", ru: "Сон-Куль", ky: "Соң-Көл", tr: "Son-Göl" },
+    "сон-куль": { en: "Song-Kul", ru: "Сон-Куль", ky: "Соң-Көл", tr: "Son-Göl" },
+    "song-kul": { en: "Song-Kul", ru: "Сон-Куль", ky: "Соң-Көл", tr: "Son-Göl" },
+    "son-göl": { en: "Song-Kul", ru: "Сон-Куль", ky: "Соң-Көл", tr: "Son-Göl" },
+    "таш-рабат": { en: "Tash-Rabat", ru: "Таш-Рабат", ky: "Таш-Рабат", tr: "Taş-Rabat" },
+    "tash-rabat": { en: "Tash-Rabat", ru: "Таш-Рабат", ky: "Таш-Рабат", tr: "Taş-Rabat" },
+    "ала-арча": { en: "Ala-Archa", ru: "Ала-Арча", ky: "Ала-Арча", tr: "Ala-Arça" },
+    "ala-archa": { en: "Ala-Archa", ru: "Ала-Арча", ky: "Ала-Арча", tr: "Ala-Arça" }
+  };
+
+  function translateLocationChain(raw, lang) {
+    if (!raw || !/→|->|➔/.test(raw)) return null;
+    const parts = raw.split(/\s*(?:→|->|➔)\s*/);
+    if (parts.length <= 1) return null;
+
+    let anyTranslated = false;
+    const translatedParts = parts.map(part => {
+      const trimmed = normText(part);
+      if (!trimmed) return "";
+      const lower = trimmed.toLowerCase();
+
+      // 1. Direct phrase or custom translation lookup
+      const phraseTr = lookupPhrase(trimmed, lang);
+      if (phraseTr && normText(phraseTr).toLowerCase() !== lower) {
+        anyTranslated = true;
+        return phraseTr;
+      }
+
+      // 2. Regional location dictionary lookup
+      const reg = REGIONAL_LOCATION_MAP[lower];
+      if (reg) {
+        anyTranslated = true;
+        return reg[lang] || reg.en || trimmed;
+      }
+
+      // 3. Fallback suffix conversion: "... облусу" / "... району" / "... шаары"
+      if (lower.endsWith(" облусу") || lower.endsWith(" область") || lower.endsWith(" region") || lower.endsWith(" bölgesi")) {
+        const stem = trimmed.replace(/\s+(облусу|область|region|bölgesi)$/i, "").trim();
+        const stemTr = REGIONAL_LOCATION_MAP[stem.toLowerCase()]?.[lang] || lookupPhrase(stem, lang) || stem;
+        anyTranslated = true;
+        if (lang === "en") return `${stemTr} region`;
+        if (lang === "ru") return `${stemTr} область`;
+        if (lang === "ky") return `${stemTr} облусу`;
+        if (lang === "tr") return `${stemTr} bölgesi`;
+      }
+
+      if (lower.endsWith(" району") || lower.endsWith(" район") || lower.endsWith(" district") || lower.endsWith(" ilçesi")) {
+        const stem = trimmed.replace(/\s+(району|район|district|ilçesi)$/i, "").trim();
+        const stemTr = REGIONAL_LOCATION_MAP[stem.toLowerCase()]?.[lang] || lookupPhrase(stem, lang) || stem;
+        anyTranslated = true;
+        if (lang === "en") return `${stemTr} district`;
+        if (lang === "ru") return `${stemTr} район`;
+        if (lang === "ky") return `${stemTr} району`;
+        if (lang === "tr") return `${stemTr} ilçesi`;
+      }
+
+      if (lower.endsWith(" шаары") || lower.startsWith("город ") || lower.endsWith(" city") || lower.endsWith(" şehri")) {
+        const stem = trimmed.replace(/\s+(шаары|city|şehri)$/i, "").replace(/^город\s+/i, "").trim();
+        const stemTr = REGIONAL_LOCATION_MAP[stem.toLowerCase()]?.[lang] || lookupPhrase(stem, lang) || stem;
+        anyTranslated = true;
+        if (lang === "en") return `${stemTr} city`;
+        if (lang === "ru") return `город ${stemTr}`;
+        if (lang === "ky") return `${stemTr} шаары`;
+        if (lang === "tr") return `${stemTr} şehri`;
+      }
+
+      return phraseTr || trimmed;
+    });
+
+    if (anyTranslated || lang === "ky") {
+      return translatedParts.join(" → ");
+    }
+    return null;
   }
 
   function ruDaysWord(n) {
@@ -7072,6 +7235,12 @@
   function translateDynamicPattern(raw, lang) {
     const s = normText(raw);
     if (!s) return null;
+
+    // 0. Location / Route arrow chain: "Кыргызстан → Ысык-Көл облусу → Ысык-Көл району"
+    if (/→|->|➔/.test(s)) {
+      const chainTr = translateLocationChain(s, lang);
+      if (chainTr) return chainTr;
+    }
 
     let m;
 
@@ -8036,6 +8205,9 @@
     phrases: ELAMAN_TRANSLATIONS.PHRASES,
     vars: window.I18N_VARS
   };
+
+  window.__elamanTranslateLocation = (raw, lang) => translateLocationChain(raw, lang || currentActiveLang) || raw;
+  window.__elamanLookupPhrase = (str, lang) => lookupPhrase(str, lang || currentActiveLang);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initI18n);

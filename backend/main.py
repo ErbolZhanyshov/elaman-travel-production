@@ -182,6 +182,47 @@ def backfill_missing_translations_safely():
                     db.add(m)
                     tm_updated = True
 
+            # 3. Backfill location_summary translations into custom_translations
+            try:
+                from routers.translations import load_custom_translations, save_custom_translations_to_db, translate_text_to_all_langs
+                from models.tour_detail import TourLocation
+                locations = db.query(TourLocation).order_by(TourLocation.tour_id, TourLocation.sort_order).all()
+                loc_map: dict[int, list[str]] = {}
+                for loc in locations:
+                    label = (loc.city or loc.name or "").strip()
+                    if label:
+                        bucket = loc_map.setdefault(loc.tour_id, [])
+                        if label not in bucket:
+                            bucket.append(label)
+
+                custom_trans = load_custom_translations(db)
+                custom_changed = False
+                for tour_id, names in loc_map.items():
+                    if not names:
+                        continue
+                    # Translate each individual name if missing
+                    for nm in names[:4]:
+                        if nm not in custom_trans or not all(custom_trans[nm].get(l) for l in ("ky", "ru", "en", "tr")):
+                            custom_trans[nm] = translate_text_to_all_langs(nm, custom_trans)
+                            custom_changed = True
+
+                    # Also pre-generate full arrow chain "A → B → C"
+                    full_chain = " → ".join(names[:3])
+                    if full_chain not in custom_trans or not all(custom_trans[full_chain].get(l) for l in ("ky", "ru", "en", "tr")):
+                        chain_trans: dict[str, str] = {}
+                        for lang in ("ky", "ru", "en", "tr"):
+                            chain_trans[lang] = " → ".join(
+                                (custom_trans.get(nm, {}).get(lang) or nm).strip()
+                                for nm in names[:3]
+                            )
+                        custom_trans[full_chain] = chain_trans
+                        custom_changed = True
+
+                if custom_changed:
+                    save_custom_translations_to_db(db, custom_trans)
+            except Exception as e:
+                print(f"Notice: location summary backfill: {e}")
+
             if rev_updated or tm_updated:
                 db.commit()
     except Exception as e:

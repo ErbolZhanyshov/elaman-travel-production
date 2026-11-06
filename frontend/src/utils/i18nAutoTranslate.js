@@ -321,7 +321,7 @@ export function applyGlossaryFixes(translatedText, targetLang, originalSourceTex
   return result
 }
 
-export async function autoTranslateBatch(texts, sourceLang = null, apiUrl = API_BASE_URL) {
+export async function autoTranslateBatch(texts, sourceLang = null, apiUrl = API_BASE_URL, force = true) {
   if (!Array.isArray(texts)) return {}
   const cleanTexts = Array.from(
     new Set(
@@ -338,6 +338,7 @@ export async function autoTranslateBatch(texts, sourceLang = null, apiUrl = API_
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       texts: cleanTexts,
+      force: Boolean(force),
       ...(sourceLang ? { source_lang: sourceLang } : {}),
     }),
   })

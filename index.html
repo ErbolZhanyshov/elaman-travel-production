@@ -1909,20 +1909,27 @@
       };
 
       function getTourLocation(tour) {
+        const lang = (document.documentElement.lang || localStorage.getItem('elaman_lang') || 'en').toLowerCase();
+        let raw = '';
         if (tour && typeof tour === 'object' && tour.location_summary) {
-          return tour.location_summary;
+          raw = tour.location_summary;
+        } else {
+          const title = typeof tour === 'object' ? tour.title : tour;
+          const t = String(title || '').toLowerCase();
+          if (t.includes('ala-archa') || t.includes('bishkek')) raw = 'Bishkek & Ala-Archa Gorge';
+          else if (t.includes('charyn') || t.includes('almaty')) raw = 'Almaty & Charyn Canyon';
+          else if (t.includes('song-kul') || t.includes('issyk-kul')) raw = 'Issyk-Kul & Son-Kul Jailoo';
+          else if (t.includes('samarkand') || t.includes('bukhara')) raw = 'Samarkand & Bukhara Express';
+          else if (t.includes('sary-chelek')) raw = 'Sary-Chelek Biosphere';
+          else if (t.includes('bazaars') || t.includes('oriental')) raw = 'Tashkent & Silk Bazaars';
+          else if (t.includes('uzbekistan')) raw = 'Uzbekistan Silk Road';
+          else if (t.includes('kyrgyzstan')) raw = 'Tien Shan Highlands';
+          else raw = 'Central Asia Expedition';
         }
-        const title = typeof tour === 'object' ? tour.title : tour;
-        const t = String(title || '').toLowerCase();
-        if (t.includes('ala-archa') || t.includes('bishkek')) return 'Bishkek & Ala-Archa Gorge';
-        if (t.includes('charyn') || t.includes('almaty')) return 'Almaty & Charyn Canyon';
-        if (t.includes('song-kul') || t.includes('issyk-kul')) return 'Issyk-Kul & Son-Kul Jailoo';
-        if (t.includes('samarkand') || t.includes('bukhara')) return 'Samarkand & Bukhara Express';
-        if (t.includes('sary-chelek')) return 'Sary-Chelek Biosphere';
-        if (t.includes('bazaars') || t.includes('oriental')) return 'Tashkent & Silk Bazaars';
-        if (t.includes('uzbekistan')) return 'Uzbekistan Silk Road';
-        if (t.includes('kyrgyzstan')) return 'Tien Shan Highlands';
-        return 'Central Asia Expedition';
+        if (raw && typeof window.__elamanTranslateLocation === 'function') {
+          return window.__elamanTranslateLocation(raw, lang);
+        }
+        return raw;
       }
 
       function getTourCountry(tour) {

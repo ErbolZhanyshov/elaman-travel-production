@@ -972,6 +972,7 @@ def ensure_texts_translated(db: Session, texts: List[Optional[str]]) -> None:
 class AutoTranslateRequest(BaseModel):
     texts: List[str]
     source_lang: Optional[str] = None
+    force: Optional[bool] = False
 
 
 class SaveTranslationsRequest(BaseModel):
@@ -997,13 +998,14 @@ def auto_translate_texts(
     result: Dict[str, Dict[str, str]] = {}
     valid_source = (body.source_lang or "").strip().lower()
     src_lang_param = valid_source if valid_source in ("en", "ru", "ky", "tr") else None
+    force_retranslate = bool(body.force)
 
     needed_texts: list[str] = []
     for raw in body.texts:
         clean = (raw or "").strip()
         if not clean:
             continue
-        if clean in existing and is_valid_translation_entry(existing[clean], clean):
+        if not force_retranslate and clean in existing and is_valid_translation_entry(existing[clean], clean):
             result[clean] = {
                 "en": existing[clean].get("en", clean),
                 "ru": existing[clean].get("ru", clean),
@@ -1012,6 +1014,12 @@ def auto_translate_texts(
             }
         else:
             needed_texts.append(clean)
+            # If the text is an arrow chain like "Кыргызстан → Ысык-Көл облусу → Ысык-Көл району", also translate each segment
+            if re.search(r"→|->|➔", clean):
+                for part in re.split(r"\s*(?:→|->|➔)\s*", clean):
+                    p_clean = part.strip()
+                    if p_clean and p_clean not in needed_texts and (force_retranslate or p_clean not in existing):
+                        needed_texts.append(p_clean)
 
     # 1. Fast Batch Translation via Google Gemini AI Studio if key configured
     gemini_key = get_gemini_api_key(db)

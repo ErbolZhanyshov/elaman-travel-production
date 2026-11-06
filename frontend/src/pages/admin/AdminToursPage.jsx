@@ -264,11 +264,11 @@ export default function AdminToursPage({ defaultViewMode }) {
     setError('')
     try {
       const texts = [rawTitle, rawDesc].filter(Boolean)
-      const batchResult = await autoTranslateBatch(texts, activeLangTab, API_URL)
+      const batchResult = await autoTranslateBatch(texts, activeLangTab, API_URL, true)
 
       if (rawTitle && batchResult[rawTitle]) {
         const transTitle = batchResult[rawTitle]
-        setI18nTitle(transTitle)
+        setI18nTitle((prev) => ({ ...prev, ...transTitle }))
         setForm((prev) => ({
           ...prev,
           title: transTitle[activeLangTab] || transTitle.ky || transTitle.ru || rawTitle,
@@ -277,7 +277,7 @@ export default function AdminToursPage({ defaultViewMode }) {
 
       if (rawDesc && batchResult[rawDesc]) {
         const transDesc = batchResult[rawDesc]
-        setI18nDesc(transDesc)
+        setI18nDesc((prev) => ({ ...prev, ...transDesc }))
         setForm((prev) => ({
           ...prev,
           description: transDesc[activeLangTab] || transDesc.ky || transDesc.ru || rawDesc,
@@ -286,10 +286,10 @@ export default function AdminToursPage({ defaultViewMode }) {
 
       setNotice(
         adminLang === 'ru'
-          ? '✨ Успешно переведено на 4 языка (KG, RU, EN, TR)! Проверьте или отредактируйте во вкладках ниже.'
+          ? '✨ Успешно переведено на 4 языка (KG, RU, EN, TR) через Gemini AI! Все вкладки обновлены.'
           : adminLang === 'tr'
-          ? '✨ 4 dile (KG, RU, EN, TR) başarıyla çevrildi! Aşağıdaki sekmelerden kontrol edebilir veya düzenleyebilirsiniz.'
-          : '✨ 4 тилге (KG, RU, EN, TR) ийгиликтүү авто-которулду! Төмөнкү табдардан текшерип же оңдой аласыз.'
+          ? '✨ Gemini AI ile 4 dile (KG, RU, EN, TR) başarıyla çevrildi! Tüm sekmeler güncellendi.'
+          : '✨ Gemini AI аркылуу 4 тилге (KG, RU, EN, TR) ийгиликтүү авто-которулду! Бардык табдар жаңыртылды.'
       )
     } catch (err) {
       setError(err.message || (adminLang === 'ru' ? 'Ошибка автоперевода.' : 'Авто-которууда ката кетти.'))

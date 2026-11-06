@@ -319,7 +319,7 @@ export default function AdminTourDetailsPage() {
     setTranslatingDetails(true)
     setError('')
     try {
-      const translationsMap = await autoTranslateBatch(textList, activeLangTab, API_URL)
+      const translationsMap = await autoTranslateBatch(textList, activeLangTab, API_URL, true)
       const updated = { ...detailsI18nMap }
       const toSave = {}
       let incompleteCount = 0
