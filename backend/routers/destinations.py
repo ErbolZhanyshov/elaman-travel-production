@@ -607,10 +607,12 @@ def auto_translate_destination(
     ]).strip().lower()
 
     detected = ""
-    if re.search(r"[өүң]", combined_sample) or re.search(r"\b(туру|менен|жана|үчүн|көлү|шаары|кооз|кереметтүү|жаратылышы|тоолору|тунук|саякат|нарын|талас|баткен|ош|чуй|эсте|көз|ирмем)\b", combined_sample):
+    if re.search(r"[өүң]", combined_sample) or re.search(r"\b(туру|менен|жана|үчүн|көлү|шаары|кооз|кереметтүү|керемет|жаратылышы|тоолору|тунук|саякат|нарын|талас|баткен|ош|чуй|чүй|эсте|көз|ирмем|мейманкана|конок|боз үй|тамак|жөө|жүрүш|ат|минүү|айыл|район|району|облус|облусу|таанышуу|таанышууга|мүмкүнчүлүк|берет|сиздерге)\b", combined_sample):
         detected = "ky"
-    elif re.search(r"[а-яё]", combined_sample):
+    elif re.search(r"\b(и|в|на|с|по|для|о|об|от|до|из|к|не|что|как|это|город|озеро|горы|ущелье|перевал|район|область|гостиница|отель|завтрак|обед|ужин|тур|день|дни|маршрут|программа|включено|не включено|трансфер|водитель|время|стоимость)\b", combined_sample):
         detected = "ru"
+    elif re.search(r"[а-яё]", combined_sample):
+        detected = "ky"
     elif re.search(r"[ğşıç]", combined_sample) or re.search(r"\b(ve|ile|icin|için|harika|daglari|dağları|gölleri|turu|gezisi)\b", combined_sample):
         detected = "tr"
     elif re.search(r"\b(the|and|with|for|tour|tours|explore|beautiful|mountains|lakes)\b", combined_sample):

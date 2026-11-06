@@ -327,11 +327,16 @@ export default function AdminTourDetailsPage() {
       for (const txt of textList) {
         const fetched = translationsMap[txt] || {}
         const existing = updated[txt] || {}
+        const isBadExisting = (val) => {
+          if (!val) return true
+          const v = String(val).trim().toLowerCase()
+          return v === 'meimankana' || v.includes('shaary') || v.includes('rayonu')
+        }
         const mergedEntry = {
-          en: existing.en?.trim() || fetched.en?.trim() || (activeLangTab === 'en' ? txt : ''),
-          ru: existing.ru?.trim() || fetched.ru?.trim() || (activeLangTab === 'ru' ? txt : ''),
-          ky: existing.ky?.trim() || fetched.ky?.trim() || (activeLangTab === 'ky' ? txt : ''),
-          tr: existing.tr?.trim() || fetched.tr?.trim() || (activeLangTab === 'tr' ? txt : ''),
+          en: fetched.en?.trim() || (!isBadExisting(existing.en) ? existing.en?.trim() : '') || (activeLangTab === 'en' ? txt : ''),
+          ru: fetched.ru?.trim() || (!isBadExisting(existing.ru) ? existing.ru?.trim() : '') || (activeLangTab === 'ru' ? txt : ''),
+          ky: fetched.ky?.trim() || (!isBadExisting(existing.ky) ? existing.ky?.trim() : '') || (activeLangTab === 'ky' ? txt : ''),
+          tr: fetched.tr?.trim() || (!isBadExisting(existing.tr) ? existing.tr?.trim() : '') || (activeLangTab === 'tr' ? txt : ''),
         }
         updated[txt] = mergedEntry
         toSave[txt] = mergedEntry
@@ -794,11 +799,23 @@ export default function AdminTourDetailsPage() {
     if (!file) return
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
     if (!allowedTypes.includes(file.type)) {
-      setError('Yalnızca JPG, PNG veya WebP dosyaları seçebilirsin.')
+      setError(
+        adminLang === 'ru'
+          ? 'Разрешены только файлы JPG, PNG или WebP.'
+          : adminLang === 'tr'
+          ? 'Yalnızca JPG, PNG veya WebP dosyaları seçebilirsin.'
+          : 'JPG, PNG же WebP форматтары гана кабыл алынат.'
+      )
       return
     }
     if (file.size > 10 * 1024 * 1024) {
-      setError('Fotoğraf en fazla 10 MB olabilir.')
+      setError(
+        adminLang === 'ru'
+          ? 'Размер фото не должен превышать 10 МБ.'
+          : adminLang === 'tr'
+          ? 'Fotoğraf en fazla 10 MB olabilir.'
+          : 'Сүрөттүн көлөмү 10 МБдан ашпашы керек.'
+      )
       return
     }
     setUploadingDetailImage(imageType === 'location' ? `location-${locationIndex}` : imageType)
@@ -817,13 +834,35 @@ export default function AdminTourDetailsPage() {
         navigate('/admin/login', { replace: true })
         return
       }
-      if (!response.ok || !data.key) throw new Error(data.detail || 'Fotoğraf yüklenemedi.')
+      if (!response.ok || !data.key) {
+        throw new Error(
+          data.detail ||
+            (adminLang === 'ru'
+              ? 'Не удалось загрузить фото.'
+              : adminLang === 'tr'
+              ? 'Fotoğraf yüklenemedi.'
+              : 'Сүрөт жүктөлгөн жок.')
+        )
+      }
       if (imageType === 'hero') update('hero_image', data.key)
       else if (imageType === 'overview') update('overview_image', data.key)
       else if (imageType === 'location' && locationIndex !== null) updateItem('locations', locationIndex, 'image_url', data.key)
-      setNotice('Fotoğraf yüklendi. Değişikliklerin kalıcı olması için “Detayları kaydet” düğmesine bas.')
+      setNotice(
+        adminLang === 'ru'
+          ? 'Фото загружено. Чтобы сохранить изменения, нажмите «Сохранить детали».'
+          : adminLang === 'tr'
+          ? 'Fotoğraf yüklendi. Değişikliklerin kalıcı olması için “Detayları kaydet” düğmesine bas.'
+          : 'Сүрөт жүктөлдү. Өзгөртүүлөрдү сактоо үчүн «Деталдарды сактоо» баскычын басыңыз.'
+      )
     } catch (err) {
-      setError(err.message || 'Fotoğraf yükleme başarısız oldu.')
+      setError(
+        err.message ||
+          (adminLang === 'ru'
+            ? 'Ошибка загрузки фото.'
+            : adminLang === 'tr'
+            ? 'Fotoğraf yükleme başarısız oldu.'
+            : 'Сүрөт жүктөө ишке ашкан жок.')
+      )
     } finally {
       setUploadingDetailImage('')
     }
@@ -997,7 +1036,13 @@ export default function AdminTourDetailsPage() {
         return { ...day, image_urls: images }
       }),
     }))
-    setNotice('Fotoğraf sıralaması değişti. Kalıcı olması için “Detayları kaydet” düğmesine bas.')
+    setNotice(
+      adminLang === 'ru'
+        ? 'Порядок фото изменен. Чтобы сохранить изменения, нажмите «Сохранить детали».'
+        : adminLang === 'tr'
+        ? 'Fotoğraf sıralaması değişti. Kalıcı olması için “Detayları kaydet” düğmesine bas.'
+        : 'Сүрөттөрдүн ирети өзгөрдү. Сактоо үчүн «Деталдарды сактоо» баскычын басыңыз.'
+    )
   }
 
   async function handleSave(event) {
@@ -1006,7 +1051,13 @@ export default function AdminTourDetailsPage() {
 
     if (!tourId) {
 
-      setError('Önce bir tur seç.')
+      setError(
+        adminLang === 'ru'
+          ? 'Сначала выберите тур.'
+          : adminLang === 'tr'
+          ? 'Önce bir tur seç.'
+          : 'Адегенде турду тандаңыз.'
+      )
 
       return
 
@@ -1251,7 +1302,14 @@ export default function AdminTourDetailsPage() {
 
     } catch (err) {
 
-      setError(err.message || 'Kaydetme işlemi başarısız oldu.')
+      setError(
+        err.message ||
+          (adminLang === 'ru'
+            ? 'Не удалось сохранить.'
+            : adminLang === 'tr'
+            ? 'Kaydetme işlemi başarısız oldu.'
+            : 'Сактоо ишке ашкан жок.')
+      )
 
     } finally {
 

@@ -107,9 +107,11 @@ if not _is_production_environment():
         with engine.connect() as _conn:
             _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;"))
             _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;"))
+            _conn.execute(text("ALTER TABLE reviews ADD COLUMN IF NOT EXISTS translations TEXT DEFAULT '{}';"))
+            _conn.execute(text("ALTER TABLE team_members ADD COLUMN IF NOT EXISTS translations TEXT DEFAULT '{}';"))
             _conn.commit()
     except Exception as _e:
-        print(f"Tour locations columns verify notice: {_e}")
+        print(f"Table columns verify notice: {_e}")
 
 
 def seed_default_faqs():

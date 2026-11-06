@@ -33,6 +33,13 @@ const EXP_PRESETS = [
   { label: '15+ жыл', years: 15, fmt: 'kg_exp' },
 ]
 
+const LANG_TABS = [
+  { code: 'ky', label: 'Кыргызча', flag: '🇰🇬', badge: 'KG' },
+  { code: 'ru', label: 'Русский', flag: '🇷🇺', badge: 'RU' },
+  { code: 'en', label: 'English', flag: '🇬🇧', badge: 'EN' },
+  { code: 'tr', label: 'Türkçe', flag: '🇹🇷', badge: 'TR' },
+]
+
 const emptyForm = {
   name: '',
   role: '',
@@ -42,6 +49,13 @@ const emptyForm = {
   languages: 'KG RU EN TR',
   sort_order: 0,
   is_active: true,
+}
+
+const emptyTranslations = {
+  ky: { name: '', role: '', bio: '', experience: '' },
+  ru: { name: '', role: '', bio: '', experience: '' },
+  en: { name: '', role: '', bio: '', experience: '' },
+  tr: { name: '', role: '', bio: '', experience: '' },
 }
 
 function formatExperienceString(num, fmt) {
@@ -70,12 +84,15 @@ export default function AdminTeamPage() {
   const [members, setMembers] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [translating, setTranslating] = useState(false)
   const [uploadingImage, setUploadingImage] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState({ ...emptyForm })
+  const [translations, setTranslations] = useState(emptyTranslations)
+  const [activeLangTab, setActiveLangTab] = useState('ky')
 
   // Interactive Experience State
   const [expYears, setExpYears] = useState(10)
@@ -121,6 +138,8 @@ export default function AdminTeamPage() {
       experience: initialExp,
       languages: initialLangs,
     })
+    setTranslations(JSON.parse(JSON.stringify(emptyTranslations)))
+    setActiveLangTab('ky')
     setExpYears(10)
     setExpFormat('years')
     setSelectedLangs(['KG', 'RU', 'EN', 'TR'])
@@ -136,6 +155,41 @@ export default function AdminTeamPage() {
     setEditingId(member.id)
     const rawExp = member.experience || ''
     const rawLangs = member.languages || ''
+
+    let rawTrans = {}
+    try {
+      rawTrans = typeof member.translations === 'string' ? JSON.parse(member.translations || '{}') : (member.translations || {})
+    } catch {
+      rawTrans = {}
+    }
+    const initialTrans = {
+      ky: {
+        name: rawTrans.ky?.name || member.name || '',
+        role: rawTrans.ky?.role || member.role || '',
+        bio: rawTrans.ky?.bio || member.bio || '',
+        experience: rawTrans.ky?.experience || member.experience || '',
+      },
+      ru: {
+        name: rawTrans.ru?.name || '',
+        role: rawTrans.ru?.role || '',
+        bio: rawTrans.ru?.bio || '',
+        experience: rawTrans.ru?.experience || '',
+      },
+      en: {
+        name: rawTrans.en?.name || '',
+        role: rawTrans.en?.role || '',
+        bio: rawTrans.en?.bio || '',
+        experience: rawTrans.en?.experience || '',
+      },
+      tr: {
+        name: rawTrans.tr?.name || '',
+        role: rawTrans.tr?.role || '',
+        bio: rawTrans.tr?.bio || '',
+        experience: rawTrans.tr?.experience || '',
+      },
+    }
+    setTranslations(initialTrans)
+    setActiveLangTab('ky')
 
     // Parse experience number & format
     const matchNum = rawExp.match(/\d+/)
@@ -179,6 +233,71 @@ export default function AdminTeamPage() {
     setFormOpen(true)
   }
 
+  function handleTranslationFieldChange(field, value) {
+    setTranslations((prev) => ({
+      ...prev,
+      [activeLangTab]: {
+        ...(prev[activeLangTab] || {}),
+        [field]: value,
+      },
+    }))
+    if (activeLangTab === 'ky' || !form[field]) {
+      setForm((prev) => ({ ...prev, [field]: value }))
+    }
+  }
+
+  async function handleAutoTranslate() {
+    const cur = translations[activeLangTab] || {}
+    const nameVal = (cur.name || form.name || '').trim()
+    const roleVal = (cur.role || form.role || '').trim()
+    const bioVal = (cur.bio || form.bio || '').trim()
+    const expVal = (cur.experience || form.experience || '').trim()
+
+    if (!nameVal && !roleVal && !bioVal) {
+      setError(
+        adminLang === 'ru'
+          ? 'Для перевода заполните имя или должность члена команды.'
+          : 'Которуу үчүн команда мүчөсүнүн атын же кызматын жазыңыз.'
+      )
+      return
+    }
+
+    setTranslating(true)
+    setError('')
+    try {
+      const res = await fetch(`${API_URL}/team-members/auto-translate`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: nameVal,
+          role: roleVal,
+          bio: bioVal,
+          experience: expVal,
+          source_lang: activeLangTab,
+        }),
+      })
+
+      if (!res.ok) throw new Error('Авто-которуу кызматы жооп берген жок.')
+      const data = await res.json()
+      if (data?.translations) {
+        setTranslations((prev) => ({
+          ...prev,
+          ...data.translations,
+        }))
+        setNotice(
+          adminLang === 'ru'
+            ? '✨ Данные члена команды переведены на 4 языка (KG, RU, EN, TR)!'
+            : '✨ Команда мүчөсү бардык 4 тилге (KG, RU, EN, TR) авто-которулду!'
+        )
+      }
+    } catch (err) {
+      setError(err.message || 'Авто-которуу катасы.')
+    } finally {
+      setTranslating(false)
+    }
+  }
+
   function change(event) {
     const { name, value, type, checked } = event.target
     setForm((previous) => ({
@@ -199,6 +318,13 @@ export default function AdminTeamPage() {
     setExpFormat(fmt)
     const formatted = formatExperienceString(yrs, fmt)
     setForm((prev) => ({ ...prev, experience: formatted }))
+    setTranslations((prev) => ({
+      ...prev,
+      [activeLangTab]: {
+        ...(prev[activeLangTab] || {}),
+        experience: formatted,
+      },
+    }))
   }
 
   // Language handlers
@@ -286,11 +412,19 @@ export default function AdminTeamPage() {
     setError('')
     setNotice('')
     try {
+      const payload = {
+        ...form,
+        name: (translations[activeLangTab]?.name || translations.ky?.name || form.name || '').trim(),
+        role: (translations[activeLangTab]?.role || translations.ky?.role || form.role || '').trim(),
+        bio: (translations[activeLangTab]?.bio || translations.ky?.bio || form.bio || '').trim(),
+        experience: (translations[activeLangTab]?.experience || form.experience || '').trim(),
+        translations: JSON.stringify(translations),
+      }
       const response = await fetch(`${API_URL}/team-members/${editingId ? editingId : ''}`, {
         method: editingId ? 'PUT' : 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       })
       if (response.status === 401) {
         navigate('/admin/login', { replace: true })
@@ -371,15 +505,76 @@ export default function AdminTeamPage() {
               <button type="button" onClick={() => setFormOpen(false)} className="rounded-full p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100" aria-label="Жабуу"><X size={18} /></button>
             </div>
 
+            {/* Language Tabs & Auto-translate Action */}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {LANG_TABS.map((tab) => {
+                    const trObj = translations[tab.code] || {}
+                    const isComplete = Boolean((trObj.name || form.name) && (trObj.role || form.role))
+                    const isActive = activeLangTab === tab.code
+                    return (
+                      <button
+                        key={tab.code}
+                        type="button"
+                        onClick={() => setActiveLangTab(tab.code)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border ${
+                          isActive
+                            ? 'bg-black text-white border-black shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <span>{tab.flag}</span>
+                        <span>{tab.label}</span>
+                        {isComplete && (
+                          <span className={`text-[10px] font-bold ${isActive ? 'text-emerald-300' : 'text-emerald-600'}`}>✓</span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleAutoTranslate}
+                  disabled={translating}
+                  className="btn-pill-dark text-xs py-2 px-4 shadow-sm inline-flex items-center gap-1.5 shrink-0 disabled:opacity-60"
+                  title="Башка тилдерге автоматтык түрүндө которуу"
+                >
+                  <Sparkles size={13} className={translating ? 'animate-spin' : 'text-amber-300'} />
+                  {translating ? (adminLang === 'ru' ? 'Перевод...' : 'Которулууда...') : '✨ 4 Тилге Авто-Которуу'}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-2">
+                {adminLang === 'ru'
+                  ? 'Заполните данные на одном языке и нажмите «✨ 4 Тилге Авто-Которуу» для перевода на все 4 языка.'
+                  : 'Маалыматты 1 тилде жазып, «✨ 4 Тилге Авто-Которуу» баскычын басыңыз. Система калган 3 тилге автоматтык түрдө которуп берет.'}
+              </p>
+            </div>
+
             <div className="grid gap-6 md:grid-cols-2">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Аты-жөнү *
-                <input required name="name" value={form.name} onChange={change} className={inputClass} placeholder="Эламан Бектуров" />
+                {adminLang === 'ru' ? 'Имя и фамилия' : 'Аты-жөнү'} ({LANG_TABS.find(t => t.code === activeLangTab)?.badge}) *
+                <input
+                  required={activeLangTab === 'ky'}
+                  name="name"
+                  value={translations[activeLangTab]?.name ?? ''}
+                  onChange={(e) => handleTranslationFieldChange('name', e.target.value)}
+                  className={inputClass}
+                  placeholder="Эламан Бектуров"
+                />
               </label>
 
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Кызматы / Кесиби *
-                <input required name="role" value={form.role} onChange={change} className={inputClass} placeholder="Founder & Lead Guide" />
+                {adminLang === 'ru' ? 'Должность / Роль' : 'Кызматы / Кесиби'} ({LANG_TABS.find(t => t.code === activeLangTab)?.badge}) *
+                <input
+                  required={activeLangTab === 'ky'}
+                  name="role"
+                  value={translations[activeLangTab]?.role ?? ''}
+                  onChange={(e) => handleTranslationFieldChange('role', e.target.value)}
+                  className={inputClass}
+                  placeholder="Founder & Lead Guide"
+                />
               </label>
 
               {/* Photo Upload Dropzone */}
@@ -706,8 +901,15 @@ export default function AdminTeamPage() {
 
               {/* Bio & Sorting */}
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700 md:col-span-2">
-                Кыскача маалымат (Био)
-                <textarea name="bio" value={form.bio} onChange={change} rows={3} className={inputClass} placeholder="Гиддин тажрыйбасы жана турлары тууралуу..." />
+                {adminLang === 'ru' ? 'Краткая биография' : 'Кыскача маалымат (Био)'} ({LANG_TABS.find(t => t.code === activeLangTab)?.badge})
+                <textarea
+                  name="bio"
+                  value={translations[activeLangTab]?.bio ?? ''}
+                  onChange={(e) => handleTranslationFieldChange('bio', e.target.value)}
+                  rows={3}
+                  className={inputClass}
+                  placeholder={adminLang === 'ru' ? 'Опыт гида, любимые маршруты...' : 'Гиддин тажрыйбасы жана турлары тууралуу...'}
+                />
               </label>
 
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -763,6 +965,30 @@ export default function AdminTeamPage() {
                         {member.is_active ? (adminLang === 'ru' ? 'Активен' : adminLang === 'tr' ? 'Aktif' : 'Активдүү') : (adminLang === 'ru' ? 'Скрыт' : adminLang === 'tr' ? 'Gizli' : 'Жашыруун')}
                       </span>
                     </div>
+                    {/* Multilingual Badges */}
+                    <div className="mt-2.5 flex items-center gap-1">
+                      {LANG_TABS.map((lt) => {
+                        let mTrans = {}
+                        try {
+                          mTrans = typeof member.translations === 'string' ? JSON.parse(member.translations || '{}') : (member.translations || {})
+                        } catch { mTrans = {} }
+                        const hasTr = Boolean(mTrans[lt.code]?.name || (lt.code === 'ky' && member.name))
+                        return (
+                          <span
+                            key={lt.code}
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                              hasTr
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-slate-100 text-slate-400 border border-slate-200'
+                            }`}
+                            title={`${lt.label}: ${hasTr ? 'Которулган' : 'Которула элек'}`}
+                          >
+                            {lt.badge}
+                          </span>
+                        )
+                      })}
+                    </div>
+
                     {member.experience && <p className="mt-2.5 text-xs font-semibold text-slate-500">🎖️ {member.experience}</p>}
                     {member.bio && <p className="mt-2 text-xs text-slate-600 line-clamp-3 leading-relaxed">{member.bio}</p>}
                     {member.languages && <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-medium text-slate-500">{adminLang === 'ru' ? 'Языки:' : adminLang === 'tr' ? 'Diller:' : 'Тилдер:'} <span className="font-bold text-slate-800">{member.languages}</span></p>}

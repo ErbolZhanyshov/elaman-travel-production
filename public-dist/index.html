@@ -2686,22 +2686,43 @@
   <!-- ELAMAN_TEAM_MEMBERS_DYNAMIC_V1 -->
 
 <script>
-(function loadTeamMembers(){
- const grid=document.getElementById('teamMembersGrid'); if(!grid)return;
+(function initDynamicTeamAndReviews(){
  const apiBase=(window.ELAMAN_API_URL||'https://api.elamantravel.com').replace(/\/$/, '');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const resolveImg=raw=>{const v=String(raw||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(v.startsWith('/media/'))return`${apiBase}${v}`;return`${apiBase}/media/images/${v.replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/')}`};
- fetch(`${apiBase}/team-members/`).then(r=>{if(!r.ok)throw new Error('Team API error');return r.json()}).then(members=>{
-  if(!Array.isArray(members)||!members.length){grid.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:24px;">Our team information will be available soon.</p>';return}
-  grid.innerHTML=members.map(m=>{const image=resolveImg(m.image_url);const img=image?`<img src="${esc(image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.style.display='none'">`:'';
-   return `<article class="team-card"><div class="team-card__thumb">${img}${m.experience?`<span class="team-exp-badge">${esc(m.experience)}</span>`:''}</div><div class="team-card__body"><span class="team-role-pill">${esc(m.role)}</span><h3 class="team-name">${esc(m.name)}</h3>${m.bio?`<p class="team-bio">${esc(m.bio)}</p>`:''}${m.languages?`<div class="team-meta-footer"><span>Languages:</span><span class="team-lang-list">${esc(m.languages)}</span></div>`:''}</div></article>`}).join('');
- }).catch(err=>{console.error(err);grid.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:24px;">Team information could not be loaded. Check that the API is running.</p>'});
-})();
+ const getActiveLang=()=>((window.currentLanguage||localStorage.getItem('language')||'en')+'').toLowerCase();
 
-(function loadClientReviews(){
- const grid=document.getElementById('reviewsGrid'); if(!grid)return;
- const apiBase=(window.ELAMAN_API_URL||'https://api.elamantravel.com').replace(/\/$/, '');
- const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ // ── 1. TEAM MEMBERS ──
+ const teamGrid=document.getElementById('teamMembersGrid');
+ const resolveImg=raw=>{const v=String(raw||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(v.startsWith('/media/'))return`${apiBase}${v}`;return`${apiBase}/media/images/${v.replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/')}`};
+
+ function renderTeam(members){
+  if(!teamGrid) return;
+  if(!Array.isArray(members)||!members.length){
+   teamGrid.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:24px;">Our team information will be available soon.</p>';
+   return;
+  }
+  const lang=getActiveLang();
+  teamGrid.innerHTML=members.map(m=>{
+   const image=resolveImg(m.image_url);
+   const img=image?`<img src="${esc(image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.style.display='none'">`:'';
+   const tr=(m.translations&&typeof m.translations==='object'?m.translations[lang]:null)||{};
+   const name=tr.name||m.name;
+   const role=tr.role||m.role;
+   const bio=tr.bio||m.bio||'';
+   const exp=tr.experience||m.experience||'';
+   return `<article class="team-card"><div class="team-card__thumb">${img}${exp?`<span class="team-exp-badge">${esc(exp)}</span>`:''}</div><div class="team-card__body"><span class="team-role-pill">${esc(role)}</span><h3 class="team-name">${esc(name)}</h3>${bio?`<p class="team-bio">${esc(bio)}</p>`:''}${m.languages?`<div class="team-meta-footer"><span>Languages:</span><span class="team-lang-list">${esc(m.languages)}</span></div>`:''}</div></article>`;
+  }).join('');
+ }
+
+ if(teamGrid){
+  fetch(`${apiBase}/team-members/`).then(r=>{if(!r.ok)throw new Error('Team API error');return r.json()}).then(members=>{
+   window.__elamanCachedTeam=members;
+   renderTeam(members);
+  }).catch(err=>{console.error(err);teamGrid.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:24px;">Team information could not be loaded.</p>'});
+ }
+
+ // ── 2. CLIENT REVIEWS ──
+ const reviewsGrid=document.getElementById('reviewsGrid');
  const defaultAvatars=[
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80',
@@ -2714,17 +2735,35 @@
   if(v.startsWith('/media/'))return`${apiBase}${v}`;
   return`${apiBase}/media/images/${v.replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/')}`;
  };
- fetch(`${apiBase}/reviews/`).then(r=>{if(!r.ok)throw new Error('Reviews API error');return r.json()}).then(reviews=>{
-  if(!Array.isArray(reviews)||!reviews.length)return;
-  grid.innerHTML=reviews.map((rev,idx)=>{
+
+ function renderReviews(reviews){
+  if(!reviewsGrid) return;
+  if(!Array.isArray(reviews)||!reviews.length) return;
+  const lang=getActiveLang();
+  reviewsGrid.innerHTML=reviews.map((rev,idx)=>{
    const rating=Math.max(1,Math.min(5,Number(rev.rating)||5));
    const stars='★'.repeat(rating)+'☆'.repeat(5-rating);
    const avatar=resolveAvatar(rev.avatar_url||rev.author_avatar,idx);
-   const loc=rev.country||rev.author_location||rev.tour_name||'Verified Traveler';
-   const commentText=rev.comment||rev.text||'';
-   return `<div class="review-box"><div class="review-stars">${stars}</div><p class="review-para">"${esc(commentText)}"</p><div class="review-user"><img src="${esc(avatar)}" alt="${esc(rev.author_name)}" loading="lazy" /><div><strong>${esc(rev.author_name)}</strong><small>${esc(loc)}</small></div></div></div>`;
+   const tr=(rev.translations&&typeof rev.translations==='object'?rev.translations[lang]:null)||{};
+   const authorName=tr.author_name||rev.author_name;
+   const loc=tr.country||tr.tour_name||rev.country||rev.author_location||rev.tour_name||'Verified Traveler';
+   const commentText=tr.comment||rev.comment||rev.text||'';
+   return `<div class="review-box"><div class="review-stars">${stars}</div><p class="review-para">"${esc(commentText)}"</p><div class="review-user"><img src="${esc(avatar)}" alt="${esc(authorName)}" loading="lazy" /><div><strong>${esc(authorName)}</strong><small>${esc(loc)}</small></div></div></div>`;
   }).join('');
- }).catch(err=>console.debug('Using default static reviews:',err));
+ }
+
+ if(reviewsGrid){
+  fetch(`${apiBase}/reviews/`).then(r=>{if(!r.ok)throw new Error('Reviews API error');return r.json()}).then(reviews=>{
+   window.__elamanCachedReviews=reviews;
+   renderReviews(reviews);
+  }).catch(err=>console.debug('Using default static reviews:',err));
+ }
+
+ // Re-render instantly on language switcher click
+ window.addEventListener('languageChanged', ()=>{
+  if(window.__elamanCachedTeam) renderTeam(window.__elamanCachedTeam);
+  if(window.__elamanCachedReviews) renderReviews(window.__elamanCachedReviews);
+ });
 })();
 </script>
 

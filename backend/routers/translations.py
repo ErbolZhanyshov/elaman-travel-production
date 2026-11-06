@@ -257,6 +257,69 @@ TOURISM_GLOSSARY = [
         "tr": "Tanrı Dağları",
         "variants": ["тянь-шань", "tien shan", "tian shan", "tanrı dağları"],
     },
+    {
+        "en": "Hotel",
+        "ru": "Гостиница",
+        "ky": "Мейманкана",
+        "tr": "Otel",
+        "variants": ["мейманкана", "meimankana"],
+    },
+    {
+        "en": "Guesthouse",
+        "ru": "Гостевой дом",
+        "ky": "Конок үйү",
+        "tr": "Konukevi",
+        "variants": ["конок үйү", "конок үй", "конок уйу", "конок уй", "guest house", "guesthouse"],
+    },
+    {
+        "en": "Yurt",
+        "ru": "Юрта",
+        "ky": "Боз үй",
+        "tr": "Yurt",
+        "variants": ["боз үй", "боз уй", "yurt", "юрта"],
+    },
+    {
+        "en": "Yurt camp",
+        "ru": "Юрточный лагерь",
+        "ky": "Боз үй лагери",
+        "tr": "Yurt kampı",
+        "variants": ["боз үй лагери", "боз уй лагери", "yurt camp", "юрточный лагерь"],
+    },
+    {
+        "en": "Trekking / Hiking",
+        "ru": "Пеший поход",
+        "ky": "Жөө жүрүш",
+        "tr": "Doğa yürüyüşü",
+        "variants": ["жөө жүрүш", "жөө журуш", "hiking", "trekking"],
+    },
+    {
+        "en": "Horseback riding",
+        "ru": "Конная прогулка",
+        "ky": "Ат минүү",
+        "tr": "At binme",
+        "variants": ["ат минүү", "ат минуу", "horseback riding"],
+    },
+    {
+        "en": "Breakfast",
+        "ru": "Завтрак",
+        "ky": "Таңкы тамак",
+        "tr": "Kahvaltı",
+        "variants": ["таңкы тамак", "танкы тамак"],
+    },
+    {
+        "en": "Lunch",
+        "ru": "Обед",
+        "ky": "Түшкү тамак",
+        "tr": "Öğle yemeği",
+        "variants": ["түшкү тамак", "тушку тамак"],
+    },
+    {
+        "en": "Dinner",
+        "ru": "Ужин",
+        "ky": "Кечки тамак",
+        "tr": "Akşam yemeği",
+        "variants": ["кечки тамак"],
+    },
 ]
 
 # Common word/phrase dictionary for offline fallback translation
@@ -303,11 +366,59 @@ def detect_source_lang(text: str) -> str:
     if any(ch in s for ch in ("ğ", "ş", "ı", "ç")):
         return "tr"
     if re.search(r"[а-яё]", s):
-        # Could be KY or RU; check common Kyrgyz words & grammatical markers
-        if re.search(r"\b(жана|менен|үчүн|шаары|көлү|көлдөрү|тоолору|капчыгайы|туру|боюнча|кооз|күн|саякат|саякаттоо|нарын|талас|баткен|ош|чуй|эсте|көз|ирмем|жаратылышы|тунук|кереметтүү|өлкө|борбор|мүмкүнчүлүк|берет|таанышууга|сиздерге|болосуздар|тоолор|жайлоо|боз үй|боз|үй|кыргыз|кыргызстан|кыргызстандын|нарындын|ысык-көл|соң-көл)\b", s):
+        # Kyrgyz tourism vocabulary & markers
+        ky_patterns = (
+            r"\b(жана|менен|үчүн|шаары|шаар|көлү|көл|көлдөрү|тоолору|тоо|капчыгайы|капчыгай|"
+            r"туру|тур|боюнча|кооз|күн|саякат|саякаттоо|саякатчы|нарын|талас|баткен|ош|чуй|чүй|"
+            r"эсте|көз|ирмем|жаратылышы|тунук|кереметтүү|өлкө|борбор|мүмкүнчүлүк|берет|таанышууга|"
+            r"сиздерге|болосуздар|тоолор|жайлоо|жайлоосу|боз үй|боз|үй|үйү|конок|конок үйү|мейманкана|"
+            r"чайкана|ашкана|дарыкана|кыргыз|кыргызстан|кыргызстандын|нарындын|ысык-көл|соң-көл|сары-челек|"
+            r"ала-арча|жети-өгүз|кел-суу|таш-рабат|ала-көл|алтын-арашан|бурана|чоң-кемин|ашуусу|"
+            r"ашуу|чокусу|чоку|шаркыратма|шаркыратмасы|дарыя|дарыясы|булак|булагы|тарыхый|маданий|"
+            r"улуттук|тамак|таңкы|түшкү|кечки|жөө|жүрүш|ат|минүү|эс|алуу|айыл|айылы|район|району|"
+            r"облус|облусу|программа|программасы|башталышы|аякташы|баасы|камтылган|камтылбаган|"
+            r"кошумча|кызмат|кызматтар|гид|айдоочу|унаа|авто|кесипкөй|керемет|сонун|абдан|өтө|"
+            r"көп|аз|бар|жок|болот|чыгуу|келүү|кетүү|көрүү|таанышуу)\b"
+        )
+        if re.search(ky_patterns, s):
             return "ky"
-        return "ru"
+        # Check Kyrgyz common suffixes
+        if re.search(r"(?:кана|дагы|деги|догу|дөгү|шаары|району|облусу|айылы|көлү|капчыгайы|жайлоосу|ашуусу|чокусу|тары|тери|тору|төрү|дары|дери|дору|дөрү)\b", s):
+            return "ky"
+        # Russian-specific common words
+        if re.search(r"\b(и|в|на|с|по|для|о|об|от|до|из|к|не|что|как|это|город|озеро|горы|ущелье|перевал|район|область|гостиница|отель|завтрак|обед|ужин|тур|день|дни|маршрут|программа|включено|не включено|трансфер|водитель|время|стоимость)\b", s):
+            return "ru"
+        return "ky"
     return "en"
+
+
+def is_suspicious_translit(translated_str: str, target_l: str, original_clean: str) -> bool:
+    if not translated_str or not translated_str.strip():
+        return True
+    tr_lower = translated_str.strip().lower()
+    orig_lower = original_clean.strip().lower()
+    # English or Turkish must NEVER contain Cyrillic characters
+    if target_l in ("en", "tr") and re.search(r"[а-яёөүң]", translated_str, re.IGNORECASE):
+        return True
+    # If source is Cyrillic, target shouldn't be verbatim identical if length > 3 and not in tourism glossary
+    if re.search(r"[а-яёөүң]", original_clean, re.IGNORECASE):
+        if target_l in ("en", "tr") and tr_lower == orig_lower:
+            return True
+        if tr_lower in ("meimankana", "meymankana"):
+            return True
+        if target_l == "ru" and tr_lower == "мейманкана":
+            return True
+    # English should NEVER contain phonetic Kyrgyz transliterations
+    if target_l == "en":
+        ky_translit_pat = (
+            r"\b(sizderge|menen|zhana|kuldoru|koldoru|tooloru|zharatylyshy|zharatilyshy|"
+            r"keremettuu|keremettüü|taanyshuuga|mumkunchuluk|mümkünchülük|beret|bolosuuzdar|"
+            r"kyrgyzstandyn|kooz|tunuk|shaary|rayonu|oblusu|uchun|keluu|ketuu|korduk|"
+            r"baruu|jolu|kunu|meimankana|meymankana)\b"
+        )
+        if re.search(ky_translit_pat, tr_lower):
+            return True
+    return False
 
 
 def apply_glossary_fixes(text: str, target_lang: str, source_text: str) -> str:
@@ -323,6 +434,28 @@ def apply_glossary_fixes(text: str, target_lang: str, source_text: str) -> str:
                 pattern = re.compile(re.escape(v), re.IGNORECASE)
                 if pattern.search(result):
                     result = pattern.sub(target_term, result)
+
+    # Post-translation structural fixes for common terms
+    if target_lang == "en":
+        result = re.sub(r"\bmeimankana\b", "Hotel", result, flags=re.I)
+        result = re.sub(r"\b([A-Za-z\-]+)\s+shaary\b", r"\1 city", result, flags=re.I)
+        result = re.sub(r"\b([A-Za-z\-]+)\s+rayonu\b", r"\1 district", result, flags=re.I)
+        result = re.sub(r"\b([A-Za-z\-]+)\s+oblusu\b", r"\1 region", result, flags=re.I)
+        if "боз үй" in src_lower or "боз уй" in src_lower:
+            result = re.sub(r"\bgray house\b", "Yurt", result, flags=re.I)
+    elif target_lang == "ru":
+        result = re.sub(r"\bмейманкана\b", "Гостиница", result, flags=re.I)
+        result = re.sub(r"\b([А-Яа-яЁё\-]+)\s+шаары\b", r"город \1", result, flags=re.I)
+        result = re.sub(r"\b([А-Яа-яЁё\-]+)\s+району\b", r"\1 район", result, flags=re.I)
+        if "боз үй" in src_lower or "боз уй" in src_lower:
+            result = re.sub(r"\bсерый дом\b", "Юрта", result, flags=re.I)
+    elif target_lang == "tr":
+        result = re.sub(r"\bmeimankana\b", "Otel", result, flags=re.I)
+        result = re.sub(r"\b([A-Za-z\-]+)\s+shaary\b", r"\1 şehri", result, flags=re.I)
+        result = re.sub(r"\b([A-Za-z\-]+)\s+rayonu\b", r"\1 bölgesi", result, flags=re.I)
+        if "боз үй" in src_lower or "боз уй" in src_lower:
+            result = re.sub(r"\bgri ev\b", "Yurt", result, flags=re.I)
+
     return result
 
 
@@ -345,16 +478,26 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
     if cache_key in _GOOGLE_TRANSLATE_CACHE:
         return _GOOGLE_TRANSLATE_CACHE[cache_key]
 
-    # Google Translate: try the effective/detected language first, then auto as backup
-    sources_to_try = [effective_sl]
+    has_cyrillic = bool(re.search(r"[а-яёөүң]", clean_text, re.IGNORECASE))
+
+    # Build fallback candidates list to avoid transliterations
+    sources_to_try: list[str] = []
+    if source_lang and source_lang != "auto":
+        sources_to_try.append(source_lang)
+    if detected_sl not in sources_to_try:
+        sources_to_try.append(detected_sl)
     if "auto" not in sources_to_try:
         sources_to_try.append("auto")
+    if has_cyrillic:
+        if "ky" not in sources_to_try:
+            sources_to_try.append("ky")
+        if "ru" not in sources_to_try:
+            sources_to_try.append("ru")
 
     ctx = ssl._create_unverified_context()
 
     for sl in sources_to_try:
         # 1. Primary: HTTP POST with urlencoded form body
-        # POST completely avoids URL length limits, handling multi-paragraph tour descriptions cleanly.
         try:
             form_data = urllib.parse.urlencode({
                 "client": "gtx",
@@ -377,9 +520,10 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
                 if isinstance(payload, list) and payload and isinstance(payload[0], list):
                     translated = "".join(part[0] for part in payload[0] if part and part[0])
                     if translated and translated.strip():
-                        res = apply_glossary_fixes(translated.strip(), target_lang, clean_text)
-                        _GOOGLE_TRANSLATE_CACHE[cache_key] = res
-                        return res
+                        if not is_suspicious_translit(translated, target_lang, clean_text):
+                            res = apply_glossary_fixes(translated.strip(), target_lang, clean_text)
+                            _GOOGLE_TRANSLATE_CACHE[cache_key] = res
+                            return res
         except Exception:
             pass
 
@@ -398,9 +542,10 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
                 if isinstance(payload, list) and payload and isinstance(payload[0], list):
                     translated = "".join(part[0] for part in payload[0] if part and part[0])
                     if translated and translated.strip():
-                        res = apply_glossary_fixes(translated.strip(), target_lang, clean_text)
-                        _GOOGLE_TRANSLATE_CACHE[cache_key] = res
-                        return res
+                        if not is_suspicious_translit(translated, target_lang, clean_text):
+                            res = apply_glossary_fixes(translated.strip(), target_lang, clean_text)
+                            _GOOGLE_TRANSLATE_CACHE[cache_key] = res
+                            return res
         except Exception:
             pass
 
@@ -438,12 +583,25 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
                 if mm_tr and mm_tr.strip() and not mm_tr.startswith("MYMEMORY WARNING"):
                     cand = apply_glossary_fixes(mm_tr.strip(), target_lang, clean_text)
                     # Check for Latin transliterated Kyrgyz gibberish leaking into EN
-                    is_translit = target_lang == "en" and bool(re.search(r"\b(sizderge|menen|zhana|kuldoru|tooloru|zharatylyshy|keremettuu|taanyshuuga|mumkunchuluk|beret|bolosuuzdar)\b", cand.lower()))
+                    is_translit = is_suspicious_translit(cand, target_lang, clean_text)
                     if not is_translit:
                         _GOOGLE_TRANSLATE_CACHE[cache_key] = cand
                         return cand
     except Exception:
         pass
+
+    # 5. Bridge fallback for Cyrillic -> EN / TR (ky -> ru -> en / tr)
+    if has_cyrillic and target_lang in ("en", "tr") and effective_sl != "ru":
+        try:
+            ru_inter = google_translate_single(clean_text, target_lang="ru", source_lang="ky")
+            if ru_inter and not is_suspicious_translit(ru_inter, "ru", clean_text):
+                bridge_final = google_translate_single(ru_inter, target_lang=target_lang, source_lang="ru")
+                if bridge_final and not is_suspicious_translit(bridge_final, target_lang, clean_text):
+                    res = apply_glossary_fixes(bridge_final, target_lang, clean_text)
+                    _GOOGLE_TRANSLATE_CACHE[cache_key] = res
+                    return res
+        except Exception:
+            pass
 
     return None
 
@@ -525,6 +683,12 @@ def is_valid_translation_entry(entry: dict, source_text: str) -> bool:
     if src_has_cyrillic and len(source_text.split()) > 3:
         if en_val.lower() == source_text.strip().lower() or tr_val.lower() == source_text.strip().lower():
             return False
+
+    # Check for known transliterations that must be re-translated properly
+    if en_val.lower() == "meimankana" or tr_val.lower() == "meimankana":
+        return False
+    if "shaary" in en_val.lower() or "rayonu" in en_val.lower() or "oblusu" in en_val.lower():
+        return False
 
     return True
 

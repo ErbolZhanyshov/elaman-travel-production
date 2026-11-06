@@ -188,6 +188,69 @@ export const TOURISM_GLOSSARY = [
     tr: 'Kayındı',
     variants: ['кайыңды', 'каинды', 'kaindy', 'kayındı'],
   },
+  {
+    en: 'Hotel',
+    ru: 'Гостиница',
+    ky: 'Мейманкана',
+    tr: 'Otel',
+    variants: ['мейманкана', 'meimankana'],
+  },
+  {
+    en: 'Guesthouse',
+    ru: 'Гостевой дом',
+    ky: 'Конок үйү',
+    tr: 'Konukevi',
+    variants: ['конок үйү', 'конок үй', 'конок уйу', 'конок уй', 'guest house', 'guesthouse'],
+  },
+  {
+    en: 'Yurt',
+    ru: 'Юрта',
+    ky: 'Боз үй',
+    tr: 'Yurt',
+    variants: ['боз үй', 'боз уй', 'yurt', 'юрта'],
+  },
+  {
+    en: 'Yurt camp',
+    ru: 'Юрточный лагерь',
+    ky: 'Боз үй лагери',
+    tr: 'Yurt kampı',
+    variants: ['боз үй лагери', 'боз уй лагери', 'yurt camp', 'юрточный лагерь'],
+  },
+  {
+    en: 'Trekking / Hiking',
+    ru: 'Пеший поход',
+    ky: 'Жөө жүрүш',
+    tr: 'Doğa yürüyüşü',
+    variants: ['жөө жүрүш', 'жөө журуш', 'hiking', 'trekking'],
+  },
+  {
+    en: 'Horseback riding',
+    ru: 'Конная прогулка',
+    ky: 'Ат минүү',
+    tr: 'At binme',
+    variants: ['ат минүү', 'ат минуу', 'horseback riding'],
+  },
+  {
+    en: 'Breakfast',
+    ru: 'Завтрак',
+    ky: 'Таңкы тамак',
+    tr: 'Kahvaltı',
+    variants: ['таңкы тамак', 'танкы тамак'],
+  },
+  {
+    en: 'Lunch',
+    ru: 'Обед',
+    ky: 'Түшкү тамак',
+    tr: 'Öğle yemeği',
+    variants: ['түшкү тамак', 'тушку тамак'],
+  },
+  {
+    en: 'Dinner',
+    ru: 'Ужин',
+    ky: 'Кечки тамак',
+    tr: 'Akşam yemeği',
+    variants: ['кечки тамак'],
+  },
 ]
 
 export function detectSourceLanguage(text) {
@@ -195,10 +258,16 @@ export function detectSourceLanguage(text) {
   if (/[өүң]/.test(s)) return 'ky'
   if (/[ğşıç]/.test(s)) return 'tr'
   if (/[а-яё]/i.test(s)) {
-    if (/(жана|менен|үчүн|шаары|көлү|тоолору|капчыгайы|туру|боюнча|кооз|күн|саякат)/i.test(s)) {
+    if (/(жана|менен|үчүн|шаары|шаар|көлү|көл|тоолору|тоо|капчыгайы|капчыгай|туру|тур|боюнча|кооз|күн|саякат|саякаттоо|мейманкана|конок|боз үй|жайлоо|нарын|талас|баткен|ош|чуй|чүй|тамак|жөө|жүрүш|ат|минүү|айыл|район|району|облус|облусу)/i.test(s)) {
       return 'ky'
     }
-    return 'ru'
+    if (/(кана|дагы|деги|догу|дөгү|шаары|району|облусу|айылы|көлү|капчыгайы|жайлоосу|ашуусу|чокусу)\b/i.test(s)) {
+      return 'ky'
+    }
+    if (/\b(и|в|на|с|по|для|о|об|от|до|из|к|не|что|как|это|город|озеро|горы|ущелье|перевал|район|область|гостиница|отель|завтрак|обед|ужин)\b/i.test(s)) {
+      return 'ru'
+    }
+    return 'ky'
   }
   return 'en'
 }
@@ -223,6 +292,32 @@ export function applyGlossaryFixes(translatedText, targetLang, originalSourceTex
       }
     }
   }
+
+  // Structural tourism terms post-fixes
+  if (targetLang === 'en') {
+    result = result.replace(/\bmeimankana\b/gi, 'Hotel')
+    result = result.replace(/\b([A-Za-z\-]+)\s+shaary\b/gi, '$1 city')
+    result = result.replace(/\b([A-Za-z\-]+)\s+rayonu\b/gi, '$1 district')
+    result = result.replace(/\b([A-Za-z\-]+)\s+oblusu\b/gi, '$1 region')
+    if (srcLower.includes('боз үй') || srcLower.includes('боз уй')) {
+      result = result.replace(/\bgray house\b/gi, 'Yurt')
+    }
+  } else if (targetLang === 'ru') {
+    result = result.replace(/\bмейманкана\b/gi, 'Гостиница')
+    result = result.replace(/\b([А-Яа-яЁё\-]+)\s+шаары\b/gi, 'город $1')
+    result = result.replace(/\b([А-Яа-яЁё\-]+)\s+району\b/gi, '$1 район')
+    if (srcLower.includes('боз үй') || srcLower.includes('боз уй')) {
+      result = result.replace(/\bсерый дом\b/gi, 'Юрта')
+    }
+  } else if (targetLang === 'tr') {
+    result = result.replace(/\bmeimankana\b/gi, 'Otel')
+    result = result.replace(/\b([A-Za-z\-]+)\s+shaary\b/gi, '$1 şehri')
+    result = result.replace(/\b([A-Za-z\-]+)\s+rayonu\b/gi, '$1 bölgesi')
+    if (srcLower.includes('боз үй') || srcLower.includes('боз уй')) {
+      result = result.replace(/\bgri ev\b/gi, 'Yurt')
+    }
+  }
+
   return result
 }
 

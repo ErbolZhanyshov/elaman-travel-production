@@ -322,11 +322,13 @@ export default function AdminLayout({ children }) {
     }
   }
 
-  const currentNav = NAV_ITEMS.find((item) =>
-    item.exact
-      ? location.pathname === item.path
-      : location.pathname.startsWith(item.path) && item.path !== '/admin'
-  ) || NAV_ITEMS[0]
+  const currentPath = (location.pathname || '').replace(/\/+$/, '') || '/admin'
+  const currentNav = NAV_ITEMS.find((item) => {
+    const itemPath = item.path.replace(/\/+$/, '')
+    return item.exact
+      ? currentPath === itemPath
+      : currentPath === itemPath || (itemPath !== '/admin' && currentPath.startsWith(itemPath + '/'))
+  }) || NAV_ITEMS.find((item) => item.path === '/admin') || NAV_ITEMS[0]
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] text-[#111827] flex font-sans-brand">
@@ -407,9 +409,10 @@ export default function AdminLayout({ children }) {
 
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
+            const itemPath = item.path.replace(/\/+$/, '')
             const isActive = item.exact
-              ? location.pathname === item.path
-              : location.pathname.startsWith(item.path) && item.path !== '/admin'
+              ? currentPath === itemPath
+              : currentPath === itemPath || (itemPath !== '/admin' && currentPath.startsWith(itemPath + '/'))
 
             return (
               <NavLink

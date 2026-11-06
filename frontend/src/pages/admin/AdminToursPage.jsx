@@ -232,7 +232,7 @@ export default function AdminToursPage({ defaultViewMode }) {
     setForm({
       ...emptyForm,
       category: viewMode === 'private' ? 'Private Tour' : 'Group Tour',
-      is_discounted: viewMode === 'discounted',
+      is_discounted: false,
     })
     setI18nTitle({ en: '', ru: '', ky: '', tr: '' })
     setI18nDesc({ en: '', ru: '', ky: '', tr: '' })
