@@ -52,6 +52,8 @@ def format_team_member_response(member: TeamMember, lang: Optional[str] = None) 
 
     if lang and isinstance(trans_map, dict):
         target = lang.strip().lower()
+        if target == "kg":
+            target = "ky"
         if target in trans_map and isinstance(trans_map[target], dict):
             lt = trans_map[target]
             if lt.get("name"):
@@ -77,6 +79,96 @@ def format_team_member_response(member: TeamMember, lang: Optional[str] = None) 
         sort_order=member.sort_order,
         is_active=member.is_active,
     )
+
+
+def ensure_all_team_member_translations(data_dict: dict[str, Any]) -> dict[str, Any]:
+    raw_trans = data_dict.get("translations")
+    trans_map = parse_translations(raw_trans)
+
+    needed_langs = ["ky", "ru", "en", "tr"]
+    missing_langs = [l for l in needed_langs if not (trans_map.get(l) and trans_map[l].get("role"))]
+
+    if not missing_langs:
+        data_dict["translations"] = json.dumps(trans_map, ensure_ascii=False)
+        return data_dict
+
+    source_lang = "ky"
+    name = (data_dict.get("name") or "").strip()
+    role = (data_dict.get("role") or "").strip()
+    bio = (data_dict.get("bio") or "").strip()
+    experience = (data_dict.get("experience") or "").strip()
+
+    for l in needed_langs:
+        if trans_map.get(l) and trans_map[l].get("role"):
+            source_lang = l
+            if not name:
+                name = str(trans_map[l].get("name") or "")
+            if not role:
+                role = str(trans_map[l].get("role") or "")
+            if not bio:
+                bio = str(trans_map[l].get("bio") or "")
+            if not experience:
+                experience = str(trans_map[l].get("experience") or "")
+            break
+
+    if not role and not name:
+        data_dict["translations"] = json.dumps(trans_map, ensure_ascii=False)
+        return data_dict
+
+    if source_lang not in trans_map:
+        trans_map[source_lang] = {
+            "name": name,
+            "role": role,
+            "bio": bio,
+            "experience": experience,
+        }
+
+    texts_to_translate = {
+        "name": name,
+        "role": role,
+        "bio": bio,
+        "experience": experience,
+    }
+
+    cache: dict[tuple[str, str], str] = {}
+    tasks = []
+    for field, txt in texts_to_translate.items():
+        if txt and not (txt.startswith("http://") or txt.startswith("https://")):
+            for tl in missing_langs:
+                tasks.append((txt, tl))
+
+    def _worker(task: tuple[str, str]) -> tuple[tuple[str, str], str]:
+        t_text, t_target = task
+        try:
+            translated = google_translate_single(t_text, target_lang=t_target, source_lang=source_lang)
+            if not translated:
+                translated = offline_glossary_translate(t_text, target_lang=t_target, source_lang=source_lang)
+            if translated:
+                translated = apply_glossary_fixes(translated, t_target, t_text)
+            return (task, translated or t_text)
+        except Exception:
+            return (task, t_text)
+
+    if tasks:
+        with ThreadPoolExecutor(max_workers=min(8, len(tasks))) as executor:
+            futs = {executor.submit(_worker, t): t for t in tasks}
+            for fut in as_completed(futs):
+                try:
+                    k, v = fut.result()
+                    cache[k] = v
+                except Exception:
+                    pass
+
+    for tl in missing_langs:
+        trans_map[tl] = {
+            "name": cache.get((name, tl), name),
+            "role": cache.get((role, tl), role),
+            "bio": cache.get((bio, tl), bio),
+            "experience": cache.get((experience, tl), experience),
+        }
+
+    data_dict["translations"] = json.dumps(trans_map, ensure_ascii=False)
+    return data_dict
 
 
 @router.get("/", response_model=list[TeamMemberResponse])
@@ -163,11 +255,7 @@ def auto_translate_team_member(
 @router.post("/", response_model=TeamMemberResponse, status_code=201)
 def create_team_member(data: TeamMemberCreate, db: Session = Depends(get_db), admin: str = Depends(require_admin)):
     data_dict = data.model_dump()
-    if "translations" in data_dict:
-        if isinstance(data_dict["translations"], (dict, list)):
-            data_dict["translations"] = json.dumps(data_dict["translations"], ensure_ascii=False)
-        elif not isinstance(data_dict["translations"], str):
-            data_dict["translations"] = "{}"
+    data_dict = ensure_all_team_member_translations(data_dict)
 
     member = TeamMember(**data_dict)
     db.add(member)
@@ -183,11 +271,16 @@ def update_team_member(member_id: int, data: TeamMemberCreate, db: Session = Dep
         raise HTTPException(status_code=404, detail="Team member not found")
 
     data_dict = data.model_dump()
-    if "translations" in data_dict:
-        if isinstance(data_dict["translations"], (dict, list)):
-            data_dict["translations"] = json.dumps(data_dict["translations"], ensure_ascii=False)
-        elif not isinstance(data_dict["translations"], str):
-            data_dict["translations"] = "{}"
+    merged_data = {
+        "name": data_dict.get("name", member.name),
+        "role": data_dict.get("role", member.role),
+        "bio": data_dict.get("bio", member.bio),
+        "experience": data_dict.get("experience", member.experience),
+        "languages": data_dict.get("languages", member.languages),
+        "translations": data_dict.get("translations", member.translations),
+    }
+    merged_data = ensure_all_team_member_translations(merged_data)
+    data_dict["translations"] = merged_data["translations"]
 
     for key, value in data_dict.items():
         setattr(member, key, value)

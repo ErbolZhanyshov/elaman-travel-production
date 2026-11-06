@@ -2684,12 +2684,75 @@
   </script>
 
   <!-- ELAMAN_TEAM_MEMBERS_DYNAMIC_V1 -->
+<style>
+.review-read-more-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-left: 6px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  display: inline-block;
+  vertical-align: baseline;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+.review-read-more-btn:hover {
+  color: #D97706;
+}
+</style>
 
 <script>
+window.toggleReviewExpand = function(btn, targetId) {
+  if (!btn || !targetId) return;
+  const shortEl = document.getElementById(targetId + '-short');
+  const fullEl = document.getElementById(targetId + '-full');
+  if (!shortEl || !fullEl) return;
+  const isExpanded = fullEl.style.display !== 'none';
+  const moreText = btn.getAttribute('data-more') || 'Read more';
+  const lessText = btn.getAttribute('data-less') || 'Show less';
+  if (isExpanded) {
+    fullEl.style.display = 'none';
+    shortEl.style.display = 'inline';
+    btn.textContent = moreText;
+    btn.setAttribute('aria-expanded', 'false');
+  } else {
+    shortEl.style.display = 'none';
+    fullEl.style.display = 'inline';
+    btn.textContent = lessText;
+    btn.setAttribute('aria-expanded', 'true');
+  }
+};
+
 (function initDynamicTeamAndReviews(){
  const apiBase=(window.ELAMAN_API_URL||'https://api.elamantravel.com').replace(/\/$/, '');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const getActiveLang=()=>((window.currentLanguage||localStorage.getItem('language')||'en')+'').toLowerCase();
+ const getActiveLang=()=>{
+  let lang='en';
+  try {
+   if(window.elamanI18n&&typeof window.elamanI18n.getLanguage==='function'){
+    lang=window.elamanI18n.getLanguage();
+   }else if(document.documentElement&&document.documentElement.lang){
+    lang=document.documentElement.lang;
+   }else{
+    lang=localStorage.getItem('elaman_lang')||localStorage.getItem('language')||'en';
+   }
+  }catch(_){lang='en';}
+  lang=String(lang||'en').trim().toLowerCase();
+  if(lang==='kg') lang='ky';
+  return lang;
+ };
+
+ const READ_MORE_I18N = {
+  ky: { more: 'Көбүрөөк окуу', less: 'Жабуу' },
+  ru: { more: 'Читать дальше', less: 'Свернуть' },
+  en: { more: 'Read more', less: 'Show less' },
+  tr: { more: 'Devamını oku', less: 'Daha az' }
+ };
 
  // ── 1. TEAM MEMBERS ──
  const teamGrid=document.getElementById('teamMembersGrid');
@@ -2705,7 +2768,8 @@
   teamGrid.innerHTML=members.map(m=>{
    const image=resolveImg(m.image_url);
    const img=image?`<img src="${esc(image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.style.display='none'">`:'';
-   const tr=(m.translations&&typeof m.translations==='object'?m.translations[lang]:null)||{};
+   const trMap=(m.translations&&typeof m.translations==='object')?m.translations:{};
+   const tr=trMap[lang] || (lang==='ky'?trMap.kg:null) || (lang==='kg'?trMap.ky:null) || {};
    const name=tr.name||m.name;
    const role=tr.role||m.role;
    const bio=tr.bio||m.bio||'';
@@ -2740,15 +2804,37 @@
   if(!reviewsGrid) return;
   if(!Array.isArray(reviews)||!reviews.length) return;
   const lang=getActiveLang();
+  const labels=READ_MORE_I18N[lang]||READ_MORE_I18N.en;
+
   reviewsGrid.innerHTML=reviews.map((rev,idx)=>{
    const rating=Math.max(1,Math.min(5,Number(rev.rating)||5));
    const stars='★'.repeat(rating)+'☆'.repeat(5-rating);
    const avatar=resolveAvatar(rev.avatar_url||rev.author_avatar,idx);
-   const tr=(rev.translations&&typeof rev.translations==='object'?rev.translations[lang]:null)||{};
+   const trMap=(rev.translations&&typeof rev.translations==='object')?rev.translations:{};
+   const tr=trMap[lang] || (lang==='ky'?trMap.kg:null) || (lang==='kg'?trMap.ky:null) || {};
    const authorName=tr.author_name||rev.author_name;
    const loc=tr.country||tr.tour_name||rev.country||rev.author_location||rev.tour_name||'Verified Traveler';
-   const commentText=tr.comment||rev.comment||rev.text||'';
-   return `<div class="review-box"><div class="review-stars">${stars}</div><p class="review-para">"${esc(commentText)}"</p><div class="review-user"><img src="${esc(avatar)}" alt="${esc(authorName)}" loading="lazy" /><div><strong>${esc(authorName)}</strong><small>${esc(loc)}</small></div></div></div>`;
+   const commentText=(tr.comment||rev.comment||rev.text||'').trim();
+
+   const isLong = commentText.length > 210;
+   let commentHtml = '';
+   if (isLong) {
+     let cutIndex = commentText.lastIndexOf(' ', 190);
+     if (cutIndex < 120) cutIndex = 190;
+     const shortText = commentText.slice(0, cutIndex).trim() + '...';
+     const revDomId = 'rev-box-text-' + (rev.id || idx);
+     commentHtml = `
+       <p class="review-para">
+         <span id="${revDomId}-short" class="review-text-short">"${esc(shortText)}"</span>
+         <span id="${revDomId}-full" class="review-text-full" style="display:none;">"${esc(commentText)}"</span>
+         <button type="button" class="review-read-more-btn" onclick="toggleReviewExpand(this, '${revDomId}')" data-more="${esc(labels.more)}" data-less="${esc(labels.less)}" aria-expanded="false">${esc(labels.more)}</button>
+       </p>
+     `;
+   } else {
+     commentHtml = `<p class="review-para">"${esc(commentText)}"</p>`;
+   }
+
+   return `<div class="review-box"><div class="review-stars">${stars}</div>${commentHtml}<div class="review-user"><img src="${esc(avatar)}" alt="${esc(authorName)}" loading="lazy" /><div><strong>${esc(authorName)}</strong><small>${esc(loc)}</small></div></div></div>`;
   }).join('');
  }
 
@@ -2760,7 +2846,7 @@
  }
 
  // Re-render instantly on language switcher click
- window.addEventListener('languageChanged', ()=>{
+ window.addEventListener('languageChanged', (e)=>{
   if(window.__elamanCachedTeam) renderTeam(window.__elamanCachedTeam);
   if(window.__elamanCachedReviews) renderReviews(window.__elamanCachedReviews);
  });

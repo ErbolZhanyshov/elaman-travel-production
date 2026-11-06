@@ -100,6 +100,7 @@ def _is_production_environment() -> bool:
 
 # Non-destructive schema auto-migration (runs on both dev and production on startup)
 from sqlalchemy import text
+import threading
 
 try:
     Base.metadata.create_all(bind=engine)
@@ -113,6 +114,59 @@ try:
         _conn.commit()
 except Exception as _e:
     print(f"Database schema auto-migration notice: {_e}")
+
+
+def backfill_missing_translations_safely():
+    try:
+        from routers.reviews import ensure_all_review_translations, parse_translations as parse_rev_trans
+        from routers.team_members import ensure_all_team_member_translations, parse_translations as parse_tm_trans
+
+        with SessionLocal() as db:
+            # 1. Backfill reviews missing translations
+            reviews = db.query(Review).all()
+            rev_updated = False
+            for rev in reviews:
+                trans = parse_rev_trans(getattr(rev, "translations", None))
+                missing = [l for l in ["ky", "ru", "en", "tr"] if not (trans.get(l) and trans[l].get("comment"))]
+                if missing:
+                    d = {
+                        "author_name": rev.author_name,
+                        "country": rev.country,
+                        "tour_name": rev.tour_name,
+                        "comment": rev.comment,
+                        "translations": trans,
+                    }
+                    d = ensure_all_review_translations(d)
+                    rev.translations = d["translations"]
+                    db.add(rev)
+                    rev_updated = True
+
+            # 2. Backfill team members missing translations
+            members = db.query(TeamMember).all()
+            tm_updated = False
+            for m in members:
+                trans = parse_tm_trans(getattr(m, "translations", None))
+                missing = [l for l in ["ky", "ru", "en", "tr"] if not (trans.get(l) and trans[l].get("role"))]
+                if missing:
+                    d = {
+                        "name": m.name,
+                        "role": m.role,
+                        "bio": m.bio,
+                        "experience": m.experience,
+                        "languages": m.languages,
+                        "translations": trans,
+                    }
+                    d = ensure_all_team_member_translations(d)
+                    m.translations = d["translations"]
+                    db.add(m)
+                    tm_updated = True
+
+            if rev_updated or tm_updated:
+                db.commit()
+    except Exception as e:
+        print(f"Notice: safe translation backfill: {e}")
+
+threading.Thread(target=backfill_missing_translations_safely, daemon=True).start()
 
 
 def seed_default_faqs():

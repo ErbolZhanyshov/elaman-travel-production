@@ -504,7 +504,11 @@ export default function AdminLayout({ children }) {
               <div className="hidden sm:inline-block tag-pill-light text-[10px] sm:text-[11px] font-semibold text-gray-600 mb-0.5 sm:mb-1">
                 {t('nav_admin_panel', 'Башкаруу панели')}
               </div>
-              <h1 className="text-base sm:text-xl lg:text-2xl font-bold font-heading text-gray-900 leading-tight truncate">
+              <h1
+                key={currentNav.path}
+                data-no-i18n="true"
+                className="text-base sm:text-xl lg:text-2xl font-bold font-heading text-gray-900 leading-tight truncate"
+              >
                 {t(currentNav.labelKey, currentNav.labelKg)}
               </h1>
             </div>

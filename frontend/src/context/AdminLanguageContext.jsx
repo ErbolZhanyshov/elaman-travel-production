@@ -2610,7 +2610,7 @@ export function AdminLanguageProvider({ children }) {
             continue
           }
 
-          if (node._origAdminText === undefined) {
+          if (node._origAdminText === undefined || (node._lastSetTrText !== undefined && node.nodeValue !== node._lastSetTrText)) {
             node._origAdminText = currentVal
           }
 
@@ -2739,10 +2739,12 @@ export function AdminLanguageProvider({ children }) {
             if (node.nodeValue !== nextVal) {
               node.nodeValue = nextVal
               node._adminTranslated = true
+              node._lastSetTrText = nextVal
             }
           } else if (node._adminTranslated && node._origAdminText !== undefined) {
             node.nodeValue = node._origAdminText
             node._adminTranslated = false
+            node._lastSetTrText = node._origAdminText
           }
         }
 

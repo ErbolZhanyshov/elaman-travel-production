@@ -2434,6 +2434,25 @@ button {
   color: #374151;
   margin-bottom: 24px;
 }
+.review-read-more-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-left: 6px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  display: inline-block;
+  vertical-align: baseline;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+.review-read-more-btn:hover {
+  color: #D97706;
+}
 .review-user {
   display: flex;
   align-items: center;
