@@ -1665,6 +1665,8 @@
       const priceMax = priceMaxVal ? parseFloat(priceMaxVal) : Infinity;
       const searchVal = (document.getElementById('tourSearchInput')?.value || '').trim().toLowerCase();
       const sortVal = document.getElementById('allToursSortSelect')?.value || 'featured';
+      const queryParams = new URLSearchParams(window.location.search);
+      const urlDep = queryParams.get('departure') || '';
 
       const grid = document.getElementById('groupCardsGrid');
       if (!grid) return;
@@ -1680,6 +1682,7 @@
         const cDays = parseInt(card.getAttribute('data-days') || card.dataset.days, 10) || 0;
         const cPrice = parseFloat(card.getAttribute('data-effective-price') || card.dataset.effectivePrice || card.getAttribute('data-price') || card.dataset.price) || 0;
         const cTitle = (card.querySelector('.nomads-card-title')?.textContent || '').toLowerCase();
+        const cDep = card.getAttribute('data-dep') || card.dataset.dep || '';
 
         let matchCountry = (countryVal === 'all' || normalizeCountry(cCountry) === normalizeCountry(countryVal));
         let matchCategory = (categoryVal === 'all' || cCategory === categoryVal || cCategory.toLowerCase().includes(categoryVal.toLowerCase()));
@@ -1693,8 +1696,9 @@
 
         let matchPrice = (cPrice >= priceMin && cPrice <= priceMax);
         let matchSearch = !searchVal || cTitle.includes(searchVal) || cCountry.toLowerCase().includes(searchVal);
+        let matchDep = !urlDep || !cDep || (cDep >= urlDep);
 
-        if (matchCountry && matchCategory && matchDiff && matchSeason && matchDur && matchPrice && matchSearch) {
+        if (matchCountry && matchCategory && matchDiff && matchSeason && matchDur && matchPrice && matchSearch && matchDep) {
           card.style.display = 'flex';
           visible++;
         } else {

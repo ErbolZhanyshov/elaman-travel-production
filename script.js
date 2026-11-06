@@ -1086,10 +1086,16 @@ window.closeTourModal = closeTourModal;
 ──────────────────────────────────────────────────────────── */
 
 function handleExploreNow() {
-  const target = document.getElementById('tours-schedule') || document.getElementById('destinations');
-  if (target) {
-    target.scrollIntoView({ behavior: 'smooth' });
-  }
+  const country = document.getElementById('heroWhereTo')?.value || 'all';
+  const departure = document.getElementById('heroDeparture')?.value || '';
+  const returnDate = document.getElementById('heroReturn')?.value || '';
+  const travelers = document.getElementById('heroTraveler')?.value || '01 person';
+  const params = new URLSearchParams();
+  if (country && country !== 'all') params.set('country', country.charAt(0).toUpperCase() + country.slice(1));
+  if (departure) params.set('departure', departure);
+  if (returnDate) params.set('return', returnDate);
+  if (travelers && travelers !== '01 person') params.set('travelers', travelers);
+  window.location.href = `tours.html${params.toString() ? `?${params.toString()}` : ''}`;
 }
 
 window.handleExploreNow = handleExploreNow;
