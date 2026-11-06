@@ -1,0 +1,15 @@
+{
+  "name": "elaman-travel-monorepo",
+  "version": "2.0.0",
+  "description": "Elaman Travel — Tourism Platform & Admin CRM",
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/run_e2e_tests.mjs",
+    "test:e2e": "node scripts/run_e2e_tests.mjs",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm --prefix frontend run build"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

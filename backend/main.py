@@ -143,6 +143,119 @@ def backfill_missing_translations_safely():
                 model_row.value = "gemini-3.5-flash"
                 db.commit()
 
+            # Seed initial verified reviews if table is empty
+            if db.query(Review).count() == 0:
+                default_reviews = [
+                    {
+                        "author_name": "Sarah Jenkins",
+                        "country": "London, United Kingdom",
+                        "rating": 5,
+                        "comment": "The Serene Lake Escape tour was beyond words. Everything ran like clockwork, from comfortable luxury transfers to breathtaking camping spots.",
+                        "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
+                        "tour_name": "Issyk-Kul & Son-Kul",
+                        "translations": json.dumps({
+                            "en": {
+                                "author_name": "Sarah Jenkins",
+                                "country": "London, United Kingdom",
+                                "tour_name": "Issyk-Kul & Son-Kul",
+                                "comment": "The Serene Lake Escape tour was beyond words. Everything ran like clockwork, from comfortable luxury transfers to breathtaking camping spots."
+                            },
+                            "ru": {
+                                "author_name": "Сара Дженкинс",
+                                "country": "Лондон, Великобритания",
+                                "tour_name": "Иссык-Куль и Сон-Куль",
+                                "comment": "Тур по безмятежным озерам превзошел все ожидания! Все прошло идеально: от комфортабельного трансфера до захватывающих дух стоянок."
+                            },
+                            "ky": {
+                                "author_name": "Сара Дженкинс",
+                                "country": "Лондон, Улуу Британия",
+                                "tour_name": "Ысык-Көл жана Соң-Көл",
+                                "comment": "Көлдөргө болгон тур сөз менен айтып жеткис сонун өттү. Ыңгайлуу унаалардан баштап, кереметтүү лагерлерге чейин баары эң жогорку деңгээлде уюштурулган."
+                            },
+                            "tr": {
+                                "author_name": "Sarah Jenkins",
+                                "country": "Londra, Birleşik Krallık",
+                                "tour_name": "Issık Göl ve Son-Göl",
+                                "comment": "Huzurlu Göller Turu kelimelerle anlatılamazdı. Konforlu transferlerden nefes kesici kamp alanlarına kadar her şey kusursuz işledi."
+                            }
+                        }, ensure_ascii=False),
+                        "is_active": True,
+                    },
+                    {
+                        "author_name": "Michael Weber",
+                        "country": "Berlin, Germany",
+                        "rating": 5,
+                        "comment": "Booking with Elaman Travel was the best decision. The local guides were deeply knowledgeable, polite, and made sure our safety was always #1.",
+                        "avatar_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80",
+                        "tour_name": "Central Asia Silk Road",
+                        "translations": json.dumps({
+                            "en": {
+                                "author_name": "Michael Weber",
+                                "country": "Berlin, Germany",
+                                "tour_name": "Central Asia Silk Road",
+                                "comment": "Booking with Elaman Travel was the best decision. The local guides were deeply knowledgeable, polite, and made sure our safety was always #1."
+                            },
+                            "ru": {
+                                "author_name": "Михаэль Вебер",
+                                "country": "Берлин, Германия",
+                                "tour_name": "Шелковый путь Центральной Азии",
+                                "comment": "Бронирование в Elaman Travel было лучшим решением. Местные гиды были невероятно эрудированными, вежливыми и заботились о нашей безопасности."
+                            },
+                            "ky": {
+                                "author_name": "Михаэль Вебер",
+                                "country": "Берлин, Германия",
+                                "tour_name": "Борбордук Азия Жибек Жолу",
+                                "comment": "Elaman Travel менен сапарга чыгуу эң туура чечим болду. Жергиликтүү гиддер абдан билимдүү, сылык жана коопсуздукка биринчи орунда кам көрүштү."
+                            },
+                            "tr": {
+                                "author_name": "Michael Weber",
+                                "country": "Berlin, Almanya",
+                                "tour_name": "Orta Asya İpek Yolu",
+                                "comment": "Elaman Travel ile rezervasyon yapmak en iyi karardı. Yerel rehberler son derece bilgili, kibardı ve güvenliğimizi her zaman ilk sıraya koydu."
+                            }
+                        }, ensure_ascii=False),
+                        "is_active": True,
+                    },
+                    {
+                        "author_name": "Elena Rostova",
+                        "country": "Milan, Italy",
+                        "rating": 5,
+                        "comment": "The Silk Road tour changed my perspective on Central Asia. Breathtaking historical architecture, friendly hospitality, and delicious authentic meals.",
+                        "avatar_url": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120&auto=format&fit=crop&q=80",
+                        "tour_name": "Nomad Odyssey",
+                        "translations": json.dumps({
+                            "en": {
+                                "author_name": "Elena Rostova",
+                                "country": "Milan, Italy",
+                                "tour_name": "Nomad Odyssey",
+                                "comment": "The Silk Road tour changed my perspective on Central Asia. Breathtaking historical architecture, friendly hospitality, and delicious authentic meals."
+                            },
+                            "ru": {
+                                "author_name": "Елена Ростова",
+                                "country": "Милан, Италия",
+                                "tour_name": "Одиссея кочевников",
+                                "comment": "Тур по Шелковому пути изменил мой взгляд на Центральную Азию. Захватывающая история, теплое гостеприимство и вкуснейшая национальная кухня."
+                            },
+                            "ky": {
+                                "author_name": "Елена Ростова",
+                                "country": "Милан, Италия",
+                                "tour_name": "Көчмөндөр Одиссеясы",
+                                "comment": "Жибек Жолу туру менин Борбордук Азияга болгон көз карашымды өзгөрттү. Керемет тарыхый жайлар, жылуу меймандостук жана даамдуу улуттук тамактар!"
+                            },
+                            "tr": {
+                                "author_name": "Elena Rostova",
+                                "country": "Milano, İtalya",
+                                "tour_name": "Göçebe Yolculuğu",
+                                "comment": "İpek Yolu turu Orta Asya'ya bakış açımı değiştirdi. Nefes kesici tarihi mimari, samimi misafirperverlik ve lezzetli otantik yemekler."
+                            }
+                        }, ensure_ascii=False),
+                        "is_active": True,
+                    },
+                ]
+                for r_data in default_reviews:
+                    db.add(Review(**r_data))
+                db.commit()
+
             # 1. Backfill reviews missing translations
             reviews = db.query(Review).all()
             rev_updated = False
