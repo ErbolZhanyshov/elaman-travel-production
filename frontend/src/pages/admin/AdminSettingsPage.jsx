@@ -111,6 +111,7 @@ const TABS = [
   { id: 'faq', label: '8. FAQ', icon: MessageCircle },
   { id: 'contacts', label: '9. Байланыш & Соцтармактар', icon: Phone },
   { id: 'shared_inquiry', label: '10. Байланыш & Сурам (Have Questions)', icon: MessageSquare },
+  { id: 'ai_gemini', label: '11. 🤖 Gemini AI (Авто-которуу)', icon: Sparkles },
 ]
 
 const INQUIRY_LANG_TABS = [
@@ -399,6 +400,10 @@ export default function AdminSettingsPage() {
   const { t, adminLang } = useAdminLang()
   const [activeTab, setActiveTab] = useState('logo')
   const [settings, setSettings] = useState({
+    // Google Gemini AI Studio configuration
+    gemini_api_key: '',
+    gemini_model: 'gemini-2.5-flash',
+
     // 0. Site Logo & Favicon
     site_logo: '',
     site_logo_hide_text: 'false',
@@ -577,7 +582,29 @@ export default function AdminSettingsPage() {
   const [faqItems, setFaqItems] = useState([])
   const [faqDraft, setFaqDraft] = useState(null)
   const [translatingFaq, setTranslatingFaq] = useState(false)
+  const [showGeminiKey, setShowGeminiKey] = useState(false)
+  const [testingGemini, setTestingGemini] = useState(false)
+  const [geminiTestResult, setGeminiTestResult] = useState(null)
   const navigate = useNavigate()
+
+  async function handleTestGemini() {
+    setTestingGemini(true)
+    setGeminiTestResult(null)
+    try {
+      const res = await fetch(`${API_URL}/translations/test-gemini`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ api_key: settings.gemini_api_key || '' }),
+      })
+      const data = await res.json()
+      setGeminiTestResult(data)
+    } catch (e) {
+      setGeminiTestResult({ ok: false, detail: 'Сервер менен байланышуу катасы: ' + (e.message || '') })
+    } finally {
+      setTestingGemini(false)
+    }
+  }
 
   async function handleAutoFetchIg(idx, overrideUrl) {
     const urlKey = `ig_post_${idx}_url`
@@ -4040,8 +4067,158 @@ export default function AdminSettingsPage() {
         )}
 
         {/* ══════════════════════════════════════════
-            TAB 10: SHARED CONTACT & INQUIRY SECTION (HAVE QUESTIONS)
+            TAB 11: GOOGLE GEMINI AI (AUTO-TRANSLATION & CONCIERGE)
         ══════════════════════════════════════════ */}
+        {activeTab === 'ai_gemini' && (
+          <div className="space-y-6">
+            <section className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-xs space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-100">
+                <div>
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="tag-pill-light text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">
+                      <Sparkles size={13} className="text-amber-600" />
+                      Google AI Studio Free Tier
+                    </span>
+                    <span className="tag-pill-light text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      100% Акысыз (Free Tier)
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-bold font-heading text-gray-950">
+                    Google Gemini AI — 4 тилге Авто-которуу & AI Concierge
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-1 max-w-2xl leading-relaxed">
+                    Google AI Studio'дон бекер API ачкыч (Free Tier: күнүнө 1,500 суроо акысыз).
+                    Бул ачкыч сайттагы турларды, программаларды, сын-пикирлерди жана гиддерди 4 тилге (Кыргызча, Орусча, Англисче, Түркчө) туризм сөздүгү менен 100% катасыз жана толук авто-которуу үчүн колдонулат.
+                  </p>
+                </div>
+
+                <a
+                  href="https://aistudio.google.com/app/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pill-dark text-xs py-2.5 px-4 shrink-0 inline-flex items-center gap-1.5"
+                >
+                  <ExternalLink size={13} />
+                  <span>Google'дон бекер ачкыч алуу ↗</span>
+                </a>
+              </div>
+
+              {/* Gemini Key Input */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-800 mb-1.5">
+                    Gemini API Key (Google AI Studio ачкычы)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showGeminiKey ? 'text' : 'password'}
+                      value={settings.gemini_api_key || ''}
+                      onChange={(e) => updateField('gemini_api_key', e.target.value)}
+                      placeholder="AIzaSy..."
+                      className="w-full rounded-2xl border border-gray-200 bg-gray-50/60 p-3.5 pr-24 font-mono text-xs text-gray-900 outline-none focus:border-black focus:bg-white transition"
+                    />
+                    <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowGeminiKey(!showGeminiKey)}
+                        className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-200/60 transition cursor-pointer"
+                        title={showGeminiKey ? 'Жашыруу' : 'Көрсөтүү'}
+                      >
+                        {showGeminiKey ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-gray-400 mt-1.5">
+                    Ачкыч формат: <code className="bg-gray-100 px-1 py-0.5 rounded text-gray-700">AIzaSy...</code> менен башталат. Эч кимге көрсөтүлбөйт жана серверде коопсуз сакталат.
+                  </p>
+                </div>
+
+                {/* Model Selection */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-800 mb-1.5">
+                      AI Модели (Gemini Model)
+                    </label>
+                    <select
+                      value={settings.gemini_model || 'gemini-2.5-flash'}
+                      onChange={(e) => updateField('gemini_model', e.target.value)}
+                      className="w-full rounded-2xl border border-gray-200 bg-gray-50/60 p-3 text-xs font-semibold text-gray-900 outline-none focus:border-black focus:bg-white transition"
+                    >
+                      <option value="gemini-2.5-flash">Gemini 2.5 Flash (Сунушталат — өтө ылдам жана так)</option>
+                      <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                      <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                    </select>
+                  </div>
+
+                  {/* Test Connection Button */}
+                  <div className="flex flex-col justify-end">
+                    <button
+                      type="button"
+                      disabled={testingGemini}
+                      onClick={handleTestGemini}
+                      className="w-full py-3 px-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                    >
+                      <Sparkles size={14} className={testingGemini ? 'animate-spin' : ''} />
+                      {testingGemini ? 'Текшерилүүдө...' : '✨ Байланышты текшерүү (Тест)'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Test Result Message */}
+                {geminiTestResult && (
+                  <div
+                    className={`rounded-2xl p-4 text-xs font-medium border ${
+                      geminiTestResult.ok
+                        ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                        : 'bg-rose-50 text-rose-900 border-rose-200'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 font-bold mb-1">
+                      {geminiTestResult.ok ? (
+                        <>
+                          <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                          <span>{geminiTestResult.message}</span>
+                        </>
+                      ) : (
+                        <>
+                          <HelpCircle size={16} className="text-rose-600 shrink-0" />
+                          <span>{geminiTestResult.detail}</span>
+                        </>
+                      )}
+                    </div>
+                    {geminiTestResult.sample && (
+                      <div className="mt-2 pt-2 border-t border-emerald-200/60 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                        <div><span className="font-bold text-emerald-950">KG:</span> {geminiTestResult.sample.ky}</div>
+                        <div><span className="font-bold text-emerald-950">RU:</span> {geminiTestResult.sample.ru}</div>
+                        <div><span className="font-bold text-emerald-950">EN:</span> {geminiTestResult.sample.en}</div>
+                        <div><span className="font-bold text-emerald-950">TR:</span> {geminiTestResult.sample.tr}</div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* How to get free API key guide */}
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs text-slate-700">
+                  <h4 className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <Info size={14} className="text-slate-500" />
+                    Бекер Google Gemini API ачкычын 1 мүнөттө алуу боюнча колдонмо:
+                  </h4>
+                  <ol className="list-decimal list-inside space-y-1 text-slate-600 pl-1 leading-relaxed">
+                    <li>
+                      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-600 underline">
+                        aistudio.google.com/app/apikey
+                      </a> баракчасын ачыңыз.
+                    </li>
+                    <li>Google (Gmail) аккаунтуңуз менен кириңиз.</li>
+                    <li>Көк түстөгү <strong>«Create API key»</strong> баскычын басыңыз.</li>
+                    <li>Ачылган терезеден чыккан ачкычты көчүрүп алып (Copy), жогорудагы талаага чаптаңыз (Paste).</li>
+                    <li><strong>«Байланышты текшерүү»</strong> баскычын басып, андан кийин ылдыйкы <strong>«Бардыгын сактоо»</strong> баскычын басыңыз.</li>
+                  </ol>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
         {activeTab === 'shared_inquiry' && (
           <div className="space-y-6">
             <section className="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">

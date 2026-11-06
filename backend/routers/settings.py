@@ -49,6 +49,10 @@ def normalize_whatsapp_digits(phone: str) -> str:
     return digits
 
 DEFAULT_SETTINGS = {
+    # ── AI Auto-Translation & Concierge (Google Gemini) ──
+    "gemini_api_key": "",
+    "gemini_model": "gemini-2.5-flash",
+
     # ── Сайттын Логотиби (Site Logo & Favicon) ──
     "site_logo": "",
     "site_logo_hide_text": "false",

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import ssl
 import urllib.parse
 import urllib.request
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple, Any
+import httpx
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -462,6 +464,174 @@ def apply_glossary_fixes(text: str, target_lang: str, source_text: str) -> str:
 _GOOGLE_TRANSLATE_CACHE: Dict[Tuple[str, str, str], str] = {}
 
 
+def get_gemini_api_key(db: Optional[Session] = None) -> Optional[str]:
+    # 1. Environment variable
+    env_k = (os.getenv("GEMINI_API_KEY") or "").strip()
+    # 2. Database setting
+    db_k = None
+    if db is not None:
+        try:
+            row = db.scalar(select(SiteSetting).where(SiteSetting.key == "gemini_api_key"))
+            if row and row.value and row.value.strip():
+                db_k = row.value.strip()
+        except Exception:
+            pass
+    else:
+        try:
+            from database import SessionLocal
+            with SessionLocal() as s:
+                row = s.scalar(select(SiteSetting).where(SiteSetting.key == "gemini_api_key"))
+                if row and row.value and row.value.strip():
+                    db_k = row.value.strip()
+        except Exception:
+            pass
+
+    if db_k and db_k.startswith("AIza"):
+        return db_k
+    if env_k and env_k.startswith("AIza"):
+        return env_k
+    return db_k or env_k or None
+
+
+def translate_batch_with_gemini(
+    texts: List[str],
+    source_lang: Optional[str] = None,
+    api_key: Optional[str] = None,
+) -> Dict[str, Dict[str, str]]:
+    if not texts:
+        return {}
+    key = api_key or get_gemini_api_key()
+    if not key or not key.strip():
+        return {}
+
+    user_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    models_to_try = [user_model]
+    for m in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-flash-latest"]:
+        if m not in models_to_try:
+            models_to_try.append(m)
+
+    system_instruction = (
+        "You are the official senior tourism translator for 'Elaman Travel', Kyrgyzstan's leading travel company.\n"
+        "Your task: Translate every provided input string into exactly 4 languages:\n"
+        "- 'ky': Kyrgyz (Кыргызча)\n"
+        "- 'ru': Russian (Русский)\n"
+        "- 'en': English\n"
+        "- 'tr': Turkish (Türkçe)\n\n"
+        "STRICT TOURISM TERMINOLOGY RULES:\n"
+        "1. Central Asian proper nouns and locations MUST follow canonical forms:\n"
+        "   - Ысык-Көл / Иссык-Куль / Issyk-Kul / Issık Göl\n"
+        "   - Соң-Көл / Сон-Куль / Song-Kul / Son-Göl\n"
+        "   - Сары-Челек / Сары-Челек / Sary-Chelek / Sarı-Çelek\n"
+        "   - Таш-Рабат / Таш-Рабат / Tash-Rabat / Taş-Rabat\n"
+        "   - Ала-Арча / Ала-Арча / Ala-Archa / Ala-Arça\n"
+        "   - Жети-Өгүз / Джети-Огуз / Jeti-Oguz / Ceti-Ögüz\n"
+        "   - Кел-Суу / Кель-Суу / Kel-Suu / Kel-Suu\n"
+        "   - Алтын-Арашан / Алтын-Арашан / Altyn-Arashan / Altın-Araşan\n"
+        "   - Жомок (Сказка) каньону / Каньон Сказка / Skazka Canyon / Masal Kanyonu\n"
+        "   - Бурана / Башня Бурана / Burana Tower / Burana Kulesi\n"
+        "   - Чоң-Кемин / Чон-Кемин / Chon-Kemin / Çon-Kemin\n"
+        "   - Барскоон / Барскоон / Barskoon / Barskoon\n"
+        "   - Каракол / Каракол / Karakol / Karakol\n"
+        "   - боз үй = Yurt / Юрта / Yurt (NEVER 'gray house' or phonetic 'boz uy')\n"
+        "   - мейманкана = Hotel / Гостиница / Otel (NEVER 'meimankana')\n"
+        "   - жайлоо = Jailoo (highland pasture) / Джайлоо / Yayla\n"
+        "   - конок үйү = Guesthouse / Гостевой дом / Konuk evi\n"
+        "   - таңкы тамак = Breakfast / Завтрак / Kahvaltı\n"
+        "   - түшкү тамак = Lunch / Обед / Öğle yemeği\n"
+        "   - кечки тамак = Dinner / Ужин / Akşam yemeği\n"
+        "   - ат минүү = Horseback riding / Верховая езда / At binme\n"
+        "   - жөө жүрүш = Hiking / Пеший поход / Doğa yürüyüşü\n"
+        "2. English and Turkish MUST NEVER contain Cyrillic characters or phonetic Kyrgyz transliterations.\n"
+        "3. Preserve all numbers, distances (км, km, m), quotes, bullet points, and emoji.\n"
+        "4. Return ONLY a single JSON object where the key 'translations' maps each input text to its 4 translations:\n"
+        "{\n"
+        '  "translations": {\n'
+        '    "input_text": { "ky": "...", "ru": "...", "en": "...", "tr": "..." }\n'
+        "  }\n"
+        "}"
+    )
+
+    items_to_translate = [t.strip() for t in texts if t and t.strip()]
+    if not items_to_translate:
+        return {}
+
+    user_prompt = "Translate these texts into 'ky', 'ru', 'en', 'tr':\n" + json.dumps(items_to_translate, ensure_ascii=False)
+
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": system_instruction},
+                    {"text": user_prompt},
+                ]
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.1,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": key.strip(),
+    }
+
+    for model_name in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={key.strip()}"
+        try:
+            with httpx.Client(timeout=30.0) as client:
+                resp = client.post(url, json=payload, headers=headers)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    candidates = data.get("candidates") or []
+                    if candidates:
+                        text_part = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                        clean_text = text_part.strip()
+                        if clean_text.startswith("```"):
+                            clean_text = re.sub(r"^```[a-zA-Z]*\n?", "", clean_text)
+                            clean_text = re.sub(r"\n?```$", "", clean_text).strip()
+                        parsed = json.loads(clean_text)
+                        translations = parsed.get("translations") if isinstance(parsed, dict) and "translations" in parsed else parsed
+                        out: Dict[str, Dict[str, str]] = {}
+                        if isinstance(translations, dict):
+                            for orig in items_to_translate:
+                                entry = translations.get(orig)
+                                if isinstance(entry, dict):
+                                    out[orig] = {
+                                        "ky": apply_glossary_fixes(str(entry.get("ky") or orig).strip(), "ky", orig),
+                                        "ru": apply_glossary_fixes(str(entry.get("ru") or orig).strip(), "ru", orig),
+                                        "en": apply_glossary_fixes(str(entry.get("en") or orig).strip(), "en", orig),
+                                        "tr": apply_glossary_fixes(str(entry.get("tr") or orig).strip(), "tr", orig),
+                                    }
+                            if out:
+                                return out
+                elif resp.status_code == 404:
+                    continue
+                else:
+                    print(f"Gemini API warning ({model_name}): status {resp.status_code} - {resp.text}")
+        except Exception as e:
+            print(f"Gemini translation error ({model_name}): {e}")
+
+    return {}
+
+
+def gemini_translate_single(text: str, target_lang: str, source_lang: str = "auto", api_key: Optional[str] = None) -> Optional[str]:
+    if not text or not text.strip():
+        return text
+    clean_text = text.strip()
+    cache_key = (clean_text, target_lang, "gemini")
+    if cache_key in _GOOGLE_TRANSLATE_CACHE:
+        return _GOOGLE_TRANSLATE_CACHE[cache_key]
+
+    res = translate_batch_with_gemini([clean_text], source_lang=source_lang, api_key=api_key)
+    if res and clean_text in res and res[clean_text].get(target_lang):
+        tr = res[clean_text][target_lang]
+        _GOOGLE_TRANSLATE_CACHE[cache_key] = tr
+        return tr
+    return None
+
+
 def google_translate_single(text: str, target_lang: str, source_lang: str = "auto") -> Optional[str]:
     if not text or not text.strip():
         return text
@@ -477,6 +647,18 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
     cache_key = (clean_text, target_lang, effective_sl)
     if cache_key in _GOOGLE_TRANSLATE_CACHE:
         return _GOOGLE_TRANSLATE_CACHE[cache_key]
+
+    # 0. If Google Gemini API is configured, use it for highest quality tourism translation
+    gemini_key = get_gemini_api_key()
+    if gemini_key:
+        try:
+            gem_tr = gemini_translate_single(clean_text, target_lang, source_lang=effective_sl, api_key=gemini_key)
+            if gem_tr and not is_suspicious_translit(gem_tr, target_lang, clean_text):
+                gem_tr = apply_glossary_fixes(gem_tr, target_lang, clean_text)
+                _GOOGLE_TRANSLATE_CACHE[cache_key] = gem_tr
+                return gem_tr
+        except Exception:
+            pass
 
     has_cyrillic = bool(re.search(r"[а-яёөүң]", clean_text, re.IGNORECASE))
 
@@ -773,6 +955,10 @@ class SaveTranslationsRequest(BaseModel):
     translations: Dict[str, Dict[str, str]]
 
 
+class TestGeminiRequest(BaseModel):
+    api_key: Optional[str] = None
+
+
 @router.get("/custom")
 def get_custom_translations(db: Session = Depends(get_db)):
     return load_custom_translations(db)
@@ -788,12 +974,70 @@ def auto_translate_texts(
     result: Dict[str, Dict[str, str]] = {}
     valid_source = (body.source_lang or "").strip().lower()
     src_lang_param = valid_source if valid_source in ("en", "ru", "ky", "tr") else None
+
+    needed_texts: list[str] = []
     for raw in body.texts:
         clean = (raw or "").strip()
         if not clean:
             continue
-        result[clean] = translate_text_to_all_langs(clean, existing, source_lang=src_lang_param)
+        if clean in existing and is_valid_translation_entry(existing[clean], clean):
+            result[clean] = {
+                "en": existing[clean].get("en", clean),
+                "ru": existing[clean].get("ru", clean),
+                "ky": existing[clean].get("ky", clean),
+                "tr": existing[clean].get("tr", clean),
+            }
+        else:
+            needed_texts.append(clean)
+
+    # 1. Fast Batch Translation via Google Gemini AI Studio if key configured
+    gemini_key = get_gemini_api_key(db)
+    if gemini_key and needed_texts:
+        try:
+            gemini_results = translate_batch_with_gemini(needed_texts, source_lang=src_lang_param, api_key=gemini_key)
+            for clean, trans in gemini_results.items():
+                if trans and any(trans.values()):
+                    result[clean] = trans
+                    existing[clean] = trans
+        except Exception as e:
+            print(f"Notice: Gemini batch translation: {e}")
+
+    # 2. For any remaining texts, fall back to individual translation
+    for clean in needed_texts:
+        if clean not in result or not all(result[clean].get(l) for l in ("en", "ru", "ky", "tr")):
+            res = translate_text_to_all_langs(clean, existing, source_lang=src_lang_param)
+            result[clean] = res
+            existing[clean] = res
+
+    save_custom_translations_to_db(db, existing)
     return {"translations": result}
+
+
+@router.post("/test-gemini")
+def test_gemini_connection(
+    body: Optional[TestGeminiRequest] = None,
+    db: Session = Depends(get_db),
+    admin: str = Depends(require_admin),
+):
+    key = (body.api_key if body else None) or get_gemini_api_key(db)
+    if not key or not key.strip():
+        return {
+            "ok": False,
+            "detail": "Gemini API ачкычы киргизиле элек. Google AI Studio'дон акысыз ачкыч (AIzaSy...) алып, бул жерге жазыңыз.",
+        }
+
+    test_phrase = "Ысык-Көлгө жана Соң-Көлгө кош келиңиздер! Боз үйдө түнөп, керемет жаратылышка күбө болуңуз."
+    res = translate_batch_with_gemini([test_phrase], source_lang="ky", api_key=key.strip())
+    if res and test_phrase in res and all(res[test_phrase].get(l) for l in ("ky", "ru", "en", "tr")):
+        return {
+            "ok": True,
+            "message": "Gemini AI ийгиликтүү байланышты! 4 тилге тең өтө жогорку деңгээлде авто-которуу даяр.",
+            "sample": res[test_phrase],
+        }
+    return {
+        "ok": False,
+        "detail": "Gemini API ачкычы менен байланыш ишке ашкан жок. Ачкычты текшерип, aistudio.google.com сайтынан кайра көчүрүп көрүңүз.",
+    }
 
 
 @router.post("/save")
