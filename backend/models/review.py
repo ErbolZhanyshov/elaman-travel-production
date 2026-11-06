@@ -19,7 +19,7 @@ class Review(Base):
     comment: Mapped[str] = mapped_column(Text, nullable=False)
     avatar_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     tour_name: Mapped[Optional[str]] = mapped_column(String(150), nullable=True)
-    translations: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    translations: Mapped[Optional[str]] = mapped_column(Text, default="{}", nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime,

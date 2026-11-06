@@ -98,20 +98,21 @@ def _is_production_environment() -> bool:
     return (os.getenv("ENVIRONMENT") or "development").strip().lower() == "production"
 
 
-if not _is_production_environment():
+# Non-destructive schema auto-migration (runs on both dev and production on startup)
+from sqlalchemy import text
+
+try:
     Base.metadata.create_all(bind=engine)
-
-    from sqlalchemy import text
-
-    try:
-        with engine.connect() as _conn:
-            _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;"))
-            _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;"))
-            _conn.execute(text("ALTER TABLE reviews ADD COLUMN IF NOT EXISTS translations TEXT DEFAULT '{}';"))
-            _conn.execute(text("ALTER TABLE team_members ADD COLUMN IF NOT EXISTS translations TEXT DEFAULT '{}';"))
-            _conn.commit()
-    except Exception as _e:
-        print(f"Table columns verify notice: {_e}")
+    with engine.connect() as _conn:
+        _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;"))
+        _conn.execute(text("ALTER TABLE tour_locations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;"))
+        _conn.execute(text("ALTER TABLE reviews ADD COLUMN IF NOT EXISTS translations TEXT DEFAULT '{}';"))
+        _conn.execute(text("ALTER TABLE team_members ADD COLUMN IF NOT EXISTS translations TEXT DEFAULT '{}';"))
+        _conn.execute(text("ALTER TABLE tours ADD COLUMN IF NOT EXISTS is_discounted BOOLEAN DEFAULT FALSE;"))
+        _conn.execute(text("ALTER TABLE tours ADD COLUMN IF NOT EXISTS discount_percent INTEGER DEFAULT 0;"))
+        _conn.commit()
+except Exception as _e:
+    print(f"Database schema auto-migration notice: {_e}")
 
 
 def seed_default_faqs():
