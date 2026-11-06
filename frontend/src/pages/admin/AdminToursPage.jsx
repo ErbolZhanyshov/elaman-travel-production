@@ -22,6 +22,8 @@ import {
   Sparkles,
   Globe,
   Loader2,
+  MapPin,
+  ArrowRight,
 } from 'lucide-react'
 import { exportToursToExcel } from '../../utils/excelExport'
 import {
@@ -1019,6 +1021,29 @@ export default function AdminToursPage({ defaultViewMode }) {
                 />
                 {t('form_active_publish', 'Тур сайтта активдүү жарыялансын')}
               </label>
+
+              {editingId && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 text-sm text-indigo-950">
+                  <div className="flex items-start sm:items-center gap-2.5">
+                    <MapPin className="text-indigo-600 shrink-0 mt-0.5 sm:mt-0" size={20} />
+                    <div>
+                      <div className="font-bold text-slate-900">
+                        {t('form_route_details_hint_title', 'Турдун маршруту жана токтоочу чекиттери')}
+                      </div>
+                      <div className="text-xs text-slate-600 mt-0.5">
+                        {t('form_route_details_hint_desc', 'Токтоочу жайлардын тизмесин (мисалы: «Кыргызстан → Ысык-Көл облусу...») жана күндөрдүн сыпаттамасын оңдоо үчүн «Маршрут жана деталдар» барагын колдонуңуз.')}
+                      </div>
+                    </div>
+                  </div>
+                  <Link
+                    to={`/admin/tours/details?tourId=${editingId}`}
+                    className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition shadow-sm"
+                  >
+                    <span>{t('form_route_details_hint_btn', 'Маршрут & Деталдарга өтүү')}</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-100">
                 <button

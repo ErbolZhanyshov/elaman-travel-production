@@ -59,6 +59,7 @@
 
   <link rel="stylesheet" href="style.css?v=55.0" />
   <script src="public-config.js?v=1.0"></script>
+  <script src="translations.js?v=44.0"></script>
   <script src="attractions-data.js?v=29.0"></script>
   <script src="shared-logo.js?v=8.0"></script>
 </head>
@@ -1908,6 +1909,51 @@
         return resolveTourImage(customImg, fallback);
       };
 
+      function translateArrowChain(raw, lang) {
+        if (!raw || !/→|->|➔/.test(raw)) return raw;
+        const l = (lang || document.documentElement.lang || localStorage.getItem('elaman_lang') || 'en').toLowerCase();
+        if (typeof window.__elamanTranslateLocation === 'function') {
+          const res = window.__elamanTranslateLocation(raw, l);
+          if (res) return res;
+        }
+        const dict = {
+          "кыргызстан": { en: "Kyrgyzstan", ru: "Кыргызстан", tr: "Kırgızistan", ky: "Кыргызстан" },
+          "ысык-көл": { en: "Issyk-Kul", ru: "Иссык-Куль", tr: "Isık-Göl", ky: "Ысык-Көл" },
+          "ысык-көл облусу": { en: "Issyk-Kul region", ru: "Иссык-Кульская область", tr: "Isık-Göl bölgesi", ky: "Ысык-Көл облусу" },
+          "ысык-көл району": { en: "Issyk-Kul district", ru: "Иссык-Кульский район", tr: "Isık-Göl ilçesi", ky: "Ысык-Көл району" },
+          "кочкор району": { en: "Kochkor district", ru: "Кочкорский район", tr: "Koçkor ilçesi", ky: "Кочкор району" },
+          "нарын облусу": { en: "Naryn region", ru: "Нарынская область", tr: "Narın bölgesi", ky: "Нарын облусу" },
+          "нарын району": { en: "Naryn district", ru: "Нарынский район", tr: "Narın ilçesi", ky: "Нарын району" },
+          "чуй облусу": { en: "Chuy region", ru: "Чуйская область", tr: "Çuy bölgesi", ky: "Чүй облусу" },
+          "бишкек шаары": { en: "Bishkek city", ru: "город Бишкек", tr: "Bişkek şehri", ky: "Бишкек шаары" },
+          "ош шаары": { en: "Osh city", ru: "город Ош", tr: "Oş şehri", ky: "Ош шаары" }
+        };
+        const parts = raw.split(/\s*(?:→|->|➔)\s*/);
+        const translated = parts.map(p => {
+          const clean = p.trim();
+          const lower = clean.toLowerCase();
+          if (dict[lower] && dict[lower][l]) return dict[lower][l];
+          if (lower.endsWith(' облусу')) {
+            const stem = lower.replace(/\s+облусу$/i, '');
+            const stemTr = dict[stem] ? dict[stem][l] : clean.replace(/\s+облусу$/i, '');
+            if (l === 'en') return `${stemTr} region`;
+            if (l === 'ru') return `${stemTr} область`;
+            if (l === 'tr') return `${stemTr} bölgesi`;
+            return clean;
+          }
+          if (lower.endsWith(' району')) {
+            const stem = lower.replace(/\s+району$/i, '');
+            const stemTr = dict[stem] ? dict[stem][l] : clean.replace(/\s+району$/i, '');
+            if (l === 'en') return `${stemTr} district`;
+            if (l === 'ru') return `${stemTr} район`;
+            if (l === 'tr') return `${stemTr} ilçesi`;
+            return clean;
+          }
+          return clean;
+        });
+        return translated.join(' → ');
+      }
+
       function getTourLocation(tour) {
         const lang = (document.documentElement.lang || localStorage.getItem('elaman_lang') || 'en').toLowerCase();
         let raw = '';
@@ -1926,10 +1972,7 @@
           else if (t.includes('kyrgyzstan')) raw = 'Tien Shan Highlands';
           else raw = 'Central Asia Expedition';
         }
-        if (raw && typeof window.__elamanTranslateLocation === 'function') {
-          return window.__elamanTranslateLocation(raw, lang);
-        }
-        return raw;
+        return translateArrowChain(raw, lang);
       }
 
       function getTourCountry(tour) {
@@ -2043,6 +2086,7 @@
           const normalTours = tours
             .filter((tour) => tour.is_active !== false && !tour.is_discounted && Number(tour.discount_percent || 0) === 0)
             .slice(0, 6);
+          window.__cachedUpcomingTours = normalTours;
           if (normalTours.length) {
             container.innerHTML = normalTours.map(renderTour).join("");
           } else {
@@ -2101,6 +2145,13 @@
 
       fetchTours();
       fetchTopSellingDestinations();
+
+      window.addEventListener('languageChanged', function() {
+        if (window.__cachedUpcomingTours && window.__cachedUpcomingTours.length && container) {
+          container.innerHTML = window.__cachedUpcomingTours.map(renderTour).join("");
+        }
+        fetchTopSellingDestinations();
+      });
     })();
   </script>
   <script>
@@ -2162,7 +2213,6 @@
       load();
     })();
   </script>
-  <script src="translations.js?v=43.0"></script>
   <script src="script.js?v=27.0"></script>
   <script>
     // Bulletproof Hero Custom Select Dropdowns
