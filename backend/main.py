@@ -120,8 +120,29 @@ def backfill_missing_translations_safely():
     try:
         from routers.reviews import ensure_all_review_translations, parse_translations as parse_rev_trans
         from routers.team_members import ensure_all_team_member_translations, parse_translations as parse_tm_trans
+        from models.setting import SiteSetting
 
         with SessionLocal() as db:
+            # 0. Sync GEMINI_API_KEY and model to site_settings if available in env
+            env_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+            if env_key:
+                row = db.query(SiteSetting).filter(SiteSetting.key == "gemini_api_key").first()
+                if not row:
+                    db.add(SiteSetting(key="gemini_api_key", value=env_key))
+                    db.commit()
+                elif not row.value or row.value != env_key:
+                    row.value = env_key
+                    db.commit()
+
+            # Ensure gemini_model defaults to supported gemini-3.5-flash
+            model_row = db.query(SiteSetting).filter(SiteSetting.key == "gemini_model").first()
+            if not model_row:
+                db.add(SiteSetting(key="gemini_model", value="gemini-3.5-flash"))
+                db.commit()
+            elif model_row.value in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
+                model_row.value = "gemini-3.5-flash"
+                db.commit()
+
             # 1. Backfill reviews missing translations
             reviews = db.query(Review).all()
             rev_updated = False

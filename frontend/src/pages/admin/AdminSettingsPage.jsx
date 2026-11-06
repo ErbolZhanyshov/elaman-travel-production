@@ -4140,13 +4140,13 @@ export default function AdminSettingsPage() {
                       AI Модели (Gemini Model)
                     </label>
                     <select
-                      value={settings.gemini_model || 'gemini-2.5-flash'}
+                      value={settings.gemini_model || 'gemini-3.5-flash'}
                       onChange={(e) => updateField('gemini_model', e.target.value)}
                       className="w-full rounded-2xl border border-gray-200 bg-gray-50/60 p-3 text-xs font-semibold text-gray-900 outline-none focus:border-black focus:bg-white transition"
                     >
-                      <option value="gemini-2.5-flash">Gemini 2.5 Flash (Сунушталат — өтө ылдам жана так)</option>
-                      <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-                      <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                      <option value="gemini-3.5-flash">Gemini 3.5 Flash (Сунушталат — өтө ылдам жана так)</option>
+                      <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+                      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
                     </select>
                   </div>
 

@@ -486,27 +486,50 @@ def get_gemini_api_key(db: Optional[Session] = None) -> Optional[str]:
         except Exception:
             pass
 
-    if db_k and db_k.startswith("AIza"):
+    if db_k:
         return db_k
-    if env_k and env_k.startswith("AIza"):
+    if env_k:
         return env_k
-    return db_k or env_k or None
+    return None
+
+
+def get_gemini_model(db: Optional[Session] = None) -> str:
+    env_m = (os.getenv("GEMINI_MODEL") or "").strip()
+    db_m = ""
+    if db is not None:
+        try:
+            row = db.scalar(select(SiteSetting).where(SiteSetting.key == "gemini_model"))
+            if row and row.value and row.value.strip():
+                db_m = row.value.strip()
+        except Exception:
+            pass
+    else:
+        try:
+            from database import SessionLocal
+            with SessionLocal() as s:
+                row = s.scalar(select(SiteSetting).where(SiteSetting.key == "gemini_model"))
+                if row and row.value and row.value.strip():
+                    db_m = row.value.strip()
+        except Exception:
+            pass
+    return db_m or env_m or "gemini-3.5-flash"
 
 
 def translate_batch_with_gemini(
     texts: List[str],
     source_lang: Optional[str] = None,
     api_key: Optional[str] = None,
+    db: Optional[Session] = None,
 ) -> Dict[str, Dict[str, str]]:
     if not texts:
         return {}
-    key = api_key or get_gemini_api_key()
+    key = api_key or get_gemini_api_key(db)
     if not key or not key.strip():
         return {}
 
-    user_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    user_model = get_gemini_model(db)
     models_to_try = [user_model]
-    for m in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-flash-latest"]:
+    for m in ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]:
         if m not in models_to_try:
             models_to_try.append(m)
 
@@ -994,7 +1017,7 @@ def auto_translate_texts(
     gemini_key = get_gemini_api_key(db)
     if gemini_key and needed_texts:
         try:
-            gemini_results = translate_batch_with_gemini(needed_texts, source_lang=src_lang_param, api_key=gemini_key)
+            gemini_results = translate_batch_with_gemini(needed_texts, source_lang=src_lang_param, api_key=gemini_key, db=db)
             for clean, trans in gemini_results.items():
                 if trans and any(trans.values()):
                     result[clean] = trans
@@ -1023,11 +1046,11 @@ def test_gemini_connection(
     if not key or not key.strip():
         return {
             "ok": False,
-            "detail": "Gemini API ачкычы киргизиле элек. Google AI Studio'дон акысыз ачкыч (AIzaSy...) алып, бул жерге жазыңыз.",
+            "detail": "Gemini API ачкычы киргизиле элек. Google AI Studio'дон ачкыч алып, бул жерге жазыңыз.",
         }
 
     test_phrase = "Ысык-Көлгө жана Соң-Көлгө кош келиңиздер! Боз үйдө түнөп, керемет жаратылышка күбө болуңуз."
-    res = translate_batch_with_gemini([test_phrase], source_lang="ky", api_key=key.strip())
+    res = translate_batch_with_gemini([test_phrase], source_lang="ky", api_key=key.strip(), db=db)
     if res and test_phrase in res and all(res[test_phrase].get(l) for l in ("ky", "ru", "en", "tr")):
         return {
             "ok": True,
