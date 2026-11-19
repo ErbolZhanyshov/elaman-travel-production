@@ -2761,6 +2761,25 @@
 .review-read-more-btn:hover {
   color: #D97706;
 }
+.team-read-more-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-top: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #D97706;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  display: inline-block;
+  align-self: flex-start;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+.team-read-more-btn:hover {
+  color: #B45309;
+}
 </style>
 
 <script>
@@ -2783,6 +2802,17 @@ window.toggleReviewExpand = function(btn, targetId) {
     btn.textContent = lessText;
     btn.setAttribute('aria-expanded', 'true');
   }
+};
+
+window.toggleTeamBio = function(btn, targetId) {
+  if (!btn || !targetId) return;
+  const bioEl = document.getElementById(targetId);
+  if (!bioEl) return;
+  const isExpanded = bioEl.classList.toggle('is-expanded');
+  const moreText = btn.getAttribute('data-more') || 'Read more';
+  const lessText = btn.getAttribute('data-less') || 'Show less';
+  btn.textContent = isExpanded ? lessText : moreText;
+  btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
 };
 
 (function initDynamicTeamAndReviews(){
@@ -2815,6 +2845,21 @@ window.toggleReviewExpand = function(btn, targetId) {
  const teamGrid=document.getElementById('teamMembersGrid');
  const resolveImg=raw=>{const v=String(raw||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(v.startsWith('/media/'))return`${apiBase}${v}`;return`${apiBase}/media/images/${v.replace(/^\/+/,'').split('/').map(encodeURIComponent).join('/')}`};
 
+ function updateTeamOverflowButtons(){
+  if(!teamGrid) return;
+  const bios = teamGrid.querySelectorAll('.team-bio');
+  bios.forEach(bioEl=>{
+   const btn = document.getElementById(bioEl.id + '-btn');
+   if(!btn) return;
+   if(bioEl.classList.contains('is-expanded')){
+    btn.style.display = 'inline-block';
+    return;
+   }
+   const isTruncated = bioEl.clientHeight > 0 && (bioEl.scrollHeight > bioEl.clientHeight + 1);
+   btn.style.display = isTruncated ? 'inline-block' : 'none';
+  });
+ }
+
  function renderTeam(members){
   if(!teamGrid) return;
   if(!Array.isArray(members)||!members.length){
@@ -2822,17 +2867,37 @@ window.toggleReviewExpand = function(btn, targetId) {
    return;
   }
   const lang=getActiveLang();
-  teamGrid.innerHTML=members.map(m=>{
+  const labels=READ_MORE_I18N[lang]||READ_MORE_I18N.en;
+  teamGrid.innerHTML=members.map((m, idx)=>{
    const image=resolveImg(m.image_url);
    const img=image?`<img src="${esc(image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.style.display='none'">`:'';
    const trMap=(m.translations&&typeof m.translations==='object')?m.translations:{};
    const tr=trMap[lang] || (lang==='ky'?trMap.kg:null) || (lang==='kg'?trMap.ky:null) || {};
    const name=tr.name||m.name;
    const role=tr.role||m.role;
-   const bio=tr.bio||m.bio||'';
+   const bio=(tr.bio||m.bio||'').trim();
    const exp=tr.experience||m.experience||'';
-   return `<article class="team-card"><div class="team-card__thumb">${img}${exp?`<span class="team-exp-badge">${esc(exp)}</span>`:''}</div><div class="team-card__body"><span class="team-role-pill">${esc(role)}</span><h3 class="team-name">${esc(name)}</h3>${bio?`<p class="team-bio">${esc(bio)}</p>`:''}${m.languages?`<div class="team-meta-footer"><span>Languages:</span><span class="team-lang-list">${esc(m.languages)}</span></div>`:''}</div></article>`;
+   const bioId = 'team-bio-' + (m.id || idx);
+
+   const bioHtml = bio ? `
+    <div class="team-bio-wrap">
+      <p class="team-bio" id="${bioId}">${esc(bio)}</p>
+      <button type="button" class="team-read-more-btn" id="${bioId}-btn" onclick="toggleTeamBio(this, '${bioId}')" data-more="${esc(labels.more)}" data-less="${esc(labels.less)}" aria-expanded="false" style="display:none;">${esc(labels.more)}</button>
+    </div>
+   ` : '<div class="team-bio-wrap"></div>';
+
+   return `<article class="team-card"><div class="team-card__thumb">${img}${exp?`<span class="team-exp-badge">${esc(exp)}</span>`:''}</div><div class="team-card__body"><div class="team-card__meta"><span class="team-role-pill">${esc(role)}</span><h3 class="team-name">${esc(name)}</h3></div>${bioHtml}${m.languages?`<div class="team-meta-footer"><span>Languages:</span><span class="team-lang-list">${esc(m.languages)}</span></div>`:''}</div></article>`;
   }).join('');
+
+  updateTeamOverflowButtons();
+  if(typeof requestAnimationFrame === 'function'){
+   requestAnimationFrame(updateTeamOverflowButtons);
+  }
+ }
+
+ window.addEventListener('resize', updateTeamOverflowButtons, { passive: true });
+ if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(updateTeamOverflowButtons).catch(()=>{});
  }
 
  if(teamGrid){
