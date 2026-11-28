@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
 import { API_BASE_URL } from '../../config/api'
-import { ArrowLeft, Plus, Pencil, Trash2, RefreshCw, Users, X, Award, Globe, Check, Sparkles, SlidersHorizontal, Upload, Camera, CheckCircle } from 'lucide-react'
+import { ArrowLeft, Plus, Pencil, Trash2, RefreshCw, Users, X, Award, Globe, Check, Sparkles, SlidersHorizontal, Upload, Camera, CheckCircle, Link2 } from 'lucide-react'
 
 const API_URL = API_BASE_URL
 
@@ -93,6 +93,7 @@ export default function AdminTeamPage() {
   const [form, setForm] = useState({ ...emptyForm })
   const [translations, setTranslations] = useState(emptyTranslations)
   const [activeLangTab, setActiveLangTab] = useState('ky')
+  const [imageTab, setImageTab] = useState('file')
 
   // Interactive Experience State
   const [expYears, setExpYears] = useState(10)
@@ -595,59 +596,123 @@ export default function AdminTeamPage() {
                   )}
                 </div>
 
-                <label className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white p-5 text-center transition-all hover:border-black hover:bg-slate-50 shadow-2xs">
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={uploadImage}
-                    disabled={uploadingImage}
-                    className="hidden"
-                  />
+                <div className="flex items-center gap-1 p-0.5 bg-slate-200/70 rounded-lg w-fit">
+                  <button
+                    type="button"
+                    onClick={() => setImageTab('file')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                      imageTab === 'file'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Upload size={12} />
+                    Файл жүктөө
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImageTab('url')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                      imageTab === 'url'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Link2 size={12} />
+                    URL шилтеме
+                  </button>
+                </div>
 
-                  {form.image_url ? (
-                    <div className="w-full flex flex-col sm:flex-row items-center gap-4">
-                      <div className="relative group/img overflow-hidden rounded-2xl border border-slate-200 w-28 h-28 flex-shrink-0 bg-slate-100 shadow-xs">
-                        <img
-                          src={form.image_url}
-                          alt="Тандалган сүрөт"
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
-                          <Upload size={14} /> Алмаштыруу
+                {imageTab === 'file' ? (
+                  <label className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white p-5 text-center transition-all hover:border-black hover:bg-slate-50 shadow-2xs">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={uploadImage}
+                      disabled={uploadingImage}
+                      className="hidden"
+                    />
+
+                    {form.image_url ? (
+                      <div className="w-full flex flex-col sm:flex-row items-center gap-4">
+                        <div className="relative group/img overflow-hidden rounded-2xl border border-slate-200 w-28 h-28 flex-shrink-0 bg-slate-100 shadow-xs">
+                          <img
+                            src={form.image_url}
+                            alt="Тандалган сүрөт"
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
+                            <Upload size={14} /> Алмаштыруу
+                          </div>
+                        </div>
+                        <div className="text-left flex-1 space-y-1">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <CheckCircle size={11} /> Сүрөт жүктөлдү
+                          </span>
+                          <p className="text-xs font-bold text-slate-800">
+                            {uploadingImage ? 'Жаңы сүрөт жүктөлүүдө...' : 'Башка сүрөт коюу үчүн ушул жерди басыңыз'}
+                          </p>
+                          <p className="text-[11px] text-slate-400">JPEG, PNG же WebP · Компьютерден тандоо</p>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline">
+                            <Upload size={11} /> Сүрөт файл тандоо (Басыңыз)
+                          </span>
                         </div>
                       </div>
-                      <div className="text-left flex-1 space-y-1">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle size={11} /> Сүрөт жүктөлдү
+                    ) : (
+                      <div className="py-2 flex flex-col items-center gap-2">
+                        <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition-all shadow-xs">
+                          <Upload size={20} className={uploadingImage ? 'animate-bounce' : ''} />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-slate-900 group-hover:text-black">
+                            {uploadingImage ? 'Сүрөт жүктөлүүдө, күтө туруңуз...' : 'Кызматкердин сүрөтүн жүктөө үчүн бул жерди басыңыз'}
+                          </p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            Файлды сүйрөп келиңиз же басып компьютерден тандаңыз (10 MB чейин)
+                          </p>
+                        </div>
+                        <span className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-slate-700 transition">
+                          <Upload size={13} /> 📁 Компьютерден сүрөт тандоо
                         </span>
-                        <p className="text-xs font-bold text-slate-800">
-                          {uploadingImage ? 'Жаңы сүрөт жүктөлүүдө...' : 'Башка сүрөт коюу үчүн ушул жерди басыңыз'}
-                        </p>
-                        <p className="text-[11px] text-slate-400">JPEG, PNG же WebP · Компьютерден тандоо</p>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline">
-                          <Upload size={11} /> Сүрөт файл тандоо (Басыңыз)
-                        </span>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="py-2 flex flex-col items-center gap-2">
-                      <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition-all shadow-xs">
-                        <Upload size={20} className={uploadingImage ? 'animate-bounce' : ''} />
+                    )}
+                  </label>
+                ) : (
+                  <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+                    <input
+                      type="url"
+                      value={form.image_url || ''}
+                      onChange={(e) => setForm((prev) => ({ ...prev, image_url: e.target.value }))}
+                      placeholder="https://... сүрөт URL шилтемесин коюңуз"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs outline-none focus:border-black focus:bg-white font-mono text-slate-800 transition"
+                    />
+                    {form.image_url ? (
+                      <div className="flex flex-col sm:flex-row items-center gap-4 pt-1">
+                        <div className="relative overflow-hidden rounded-2xl border border-slate-200 w-28 h-28 flex-shrink-0 bg-slate-100 shadow-xs">
+                          <img
+                            src={form.image_url}
+                            alt="Аватар алдын ала көрүнүшү"
+                            className="w-full h-full object-cover"
+                            onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
+                            onLoad={(e) => { e.currentTarget.style.opacity = '1' }}
+                          />
+                        </div>
+                        <div className="text-left flex-1 space-y-1">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <CheckCircle size={11} /> URL боюнча сүрөт коюлду
+                          </span>
+                          <p className="text-xs text-slate-500 font-mono break-all line-clamp-2">
+                            {form.image_url}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-black">
-                          {uploadingImage ? 'Сүрөт жүктөлүүдө, күтө туруңуз...' : 'Кызматкердин сүрөтүн жүктөө үчүн бул жерди басыңыз'}
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Файлды сүйрөп келиңиз же басып компьютерден тандаңыз (10 MB чейин)
-                        </p>
-                      </div>
-                      <span className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-slate-700 transition">
-                        <Upload size={13} /> 📁 Компьютерден сүрөт тандоо
-                      </span>
-                    </div>
-                  )}
-                </label>
+                    ) : (
+                      <p className="text-xs text-slate-400">
+                        Интернеттеги сүрөттүн толук шилтемесин (https://...) жогорудагы талаага коюңуз.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* ══════════════════════════════════════════════════════

@@ -5,7 +5,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAdminLang } from '../../context/AdminLanguageContext'
 
-import { ArrowLeft, Plus, Trash2, Save, RefreshCw, Upload, ChevronLeft, ChevronRight, X, Navigation, Globe, Check, Sparkles } from 'lucide-react'
+import { ArrowLeft, Plus, Trash2, Save, RefreshCw, Upload, ChevronLeft, ChevronRight, X, Navigation, Globe, Check, Sparkles, Link2 } from 'lucide-react'
 import {
   LANG_TABS,
   autoTranslateBatch,
@@ -212,6 +212,10 @@ export default function AdminTourDetailsPage() {
   const [loadingDepartures, setLoadingDepartures] = useState(false)
   const [savingDepartures, setSavingDepartures] = useState(false)
   const [expandedCoords, setExpandedCoords] = useState({})
+  const [heroImageTab, setHeroImageTab] = useState('file')
+  const [overviewImageTab, setOverviewImageTab] = useState('file')
+  const [dayImageTabs, setDayImageTabs] = useState({})
+  const [dayUrlInputs, setDayUrlInputs] = useState({})
 
   // Hybrid 4-Language Auto-Translate + Manual Review State for Tour Details
   const [activeLangTab, setActiveLangTab] = useState(adminLang === 'ru' || adminLang === 'tr' ? adminLang : 'ky')
@@ -988,6 +992,38 @@ export default function AdminTourDetailsPage() {
     await uploadFilesForDay(dayNumber, files)
   }
 
+  function handleAddDayImageUrl(dayNumber) {
+    const url = (dayUrlInputs[dayNumber] || '').trim()
+    if (!url) return
+    if (!/^https?:\/\//i.test(url)) {
+      alert(
+        adminLang === 'ru'
+          ? 'Введите корректный URL (начинающийся с http:// или https://)'
+          : adminLang === 'tr'
+          ? 'Lütfen geçerli bir URL girin (http:// veya https:// ile başlayan)'
+          : 'Сураныч, http:// же https:// менен башталган туура URL шилтеме жазыңыз.'
+      )
+      return
+    }
+    setDetails((previous) => ({
+      ...previous,
+      days: previous.days.map((d) => {
+        if (Number(d.day_number) !== Number(dayNumber)) return d
+        const currentImages = Array.isArray(d.image_urls) ? d.image_urls : []
+        if (currentImages.length >= 10) return d
+        return { ...d, image_urls: [...currentImages, url] }
+      }),
+    }))
+    setDayUrlInputs((prev) => ({ ...prev, [dayNumber]: '' }))
+    setNotice(
+      adminLang === 'ru'
+        ? 'Фото добавлено по URL. Чтобы сохранить изменения, нажмите «Сохранить детали».'
+        : adminLang === 'tr'
+        ? 'Fotoğraf URL ile eklendi. Değişiklikleri kalıcı yapmak için “Detayları kaydet” düğmesine basın.'
+        : 'Сүрөт URL аркылуу кошулду. Өзгөртүүлөрдү сактоо үчүн «Деталдарды сактоо» баскычын басыңыз.'
+    )
+  }
+
   async function deleteDayImage(dayNumber, imageKey) {
     const confirmed = window.confirm(
       adminLang === 'ru'
@@ -995,6 +1031,26 @@ export default function AdminTourDetailsPage() {
         : 'Бул сүрөттү чын эле өчүргүңүз келеби?'
     )
     if (!confirmed) return
+
+    if (/^https?:\/\//i.test(imageKey)) {
+      setDetails((previous) => ({
+        ...previous,
+        days: previous.days.map((day) => {
+          if (Number(day.day_number) !== Number(dayNumber)) return day
+          const images = (Array.isArray(day.image_urls) ? day.image_urls : []).filter((k) => k !== imageKey)
+          return { ...day, image_urls: images }
+        }),
+      }))
+      setNotice(
+        adminLang === 'ru'
+          ? 'Фото удалено из списка. Чтобы сохранить изменения, нажмите «Сохранить детали».'
+          : adminLang === 'tr'
+          ? 'Fotoğraf listeden kaldırıldı. Değişiklikleri kalıcı yapmak için “Detayları kaydet” düğmesine basın.'
+          : 'Сүрөт тизмеден өчүрүлдү. Өзгөртүүлөрдү сактоо үчүн «Деталдарды сактоо» баскычын басыңыз.'
+      )
+      return
+    }
+
     setDeletingImage(`${dayNumber}:${imageKey}`)
     setError('')
     setNotice('')
@@ -1505,63 +1561,127 @@ export default function AdminTourDetailsPage() {
                       )}
                     </div>
 
-                    <label className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white p-5 text-center transition-all hover:border-black hover:bg-gray-50/80 shadow-2xs">
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        disabled={uploadingDetailImage !== ''}
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          if (file) uploadDetailImage('hero', file);
-                          event.target.value = '';
-                        }}
-                        className="hidden"
-                      />
+                    <div className="flex items-center gap-1 p-0.5 bg-gray-200/70 rounded-lg w-fit">
+                      <button
+                        type="button"
+                        onClick={() => setHeroImageTab('file')}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                          heroImageTab === 'file'
+                            ? 'bg-white text-gray-900 shadow-xs'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      >
+                        <Upload size={12} />
+                        {adminLang === 'ru' ? 'Загрузить файл' : adminLang === 'tr' ? 'Dosya yükle' : 'Файл жүктөө'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHeroImageTab('url')}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                          heroImageTab === 'url'
+                            ? 'bg-white text-gray-900 shadow-xs'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      >
+                        <Link2 size={12} />
+                        {adminLang === 'ru' ? 'Вставить URL' : adminLang === 'tr' ? 'URL gir' : 'URL шилтеме'}
+                      </button>
+                    </div>
 
-                      {details.hero_image ? (
-                        <div className="w-full flex flex-col sm:flex-row items-center gap-4">
-                          <div className="relative group/img overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
-                            <img
-                              src={imageSource(details.hero_image)}
-                              alt="Башкы сүрөт"
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
-                              <Upload size={14} /> Алмаштыруу
+                    {heroImageTab === 'file' ? (
+                      <label className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white p-5 text-center transition-all hover:border-black hover:bg-gray-50/80 shadow-2xs">
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={uploadingDetailImage !== ''}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file) uploadDetailImage('hero', file);
+                            event.target.value = '';
+                          }}
+                          className="hidden"
+                        />
+
+                        {details.hero_image ? (
+                          <div className="w-full flex flex-col sm:flex-row items-center gap-4">
+                            <div className="relative group/img overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
+                              <img
+                                src={imageSource(details.hero_image)}
+                                alt="Башкы сүрөт"
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
+                                <Upload size={14} /> Алмаштыруу
+                              </div>
+                            </div>
+                            <div className="text-left flex-1 space-y-1">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <Check size={11} /> Сүрөт жүктөлдү
+                              </span>
+                              <p className="text-xs font-bold text-gray-800">
+                                {uploadingDetailImage === 'hero' ? 'Жүктөлүүдө...' : 'Башка сүрөт коюу үчүн басыңыз'}
+                              </p>
+                              <p className="text-[11px] text-gray-400">JPG, PNG же WebP · Компьютерден тандоо</p>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline">
+                                <Upload size={11} /> Файл тандоо (Басыңыз)
+                              </span>
                             </div>
                           </div>
-                          <div className="text-left flex-1 space-y-1">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <Check size={11} /> Сүрөт жүктөлдү
+                        ) : (
+                          <div className="py-2 flex flex-col items-center gap-2">
+                            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition-all shadow-xs">
+                              <Upload size={20} className={uploadingDetailImage === 'hero' ? 'animate-bounce' : ''} />
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-gray-900 group-hover:text-black">
+                                {uploadingDetailImage === 'hero' ? 'Сүрөт жүктөлүүдө, күтө туруңуз...' : 'Башкы сүрөт жүктөө үчүн бул жерди басыңыз'}
+                              </p>
+                              <p className="text-[11px] text-gray-400 mt-0.5">
+                                Файлды сүйрөп келиңиз же басып тандаңыз (10 MB чейин)
+                              </p>
+                            </div>
+                            <span className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gray-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-gray-700 transition">
+                              <Upload size={13} /> 📁 Башкы сүрөт тандоо
                             </span>
-                            <p className="text-xs font-bold text-gray-800">
-                              {uploadingDetailImage === 'hero' ? 'Жүктөлүүдө...' : 'Башка сүрөт коюу үчүн басыңыз'}
-                            </p>
-                            <p className="text-[11px] text-gray-400">JPG, PNG же WebP · Компьютерден тандоо</p>
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline">
-                              <Upload size={11} /> Файл тандоо (Басыңыз)
-                            </span>
                           </div>
-                        </div>
-                      ) : (
-                        <div className="py-2 flex flex-col items-center gap-2">
-                          <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition-all shadow-xs">
-                            <Upload size={20} className={uploadingDetailImage === 'hero' ? 'animate-bounce' : ''} />
+                        )}
+                      </label>
+                    ) : (
+                      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs">
+                        <input
+                          type="url"
+                          value={details.hero_image || ''}
+                          onChange={(e) => update('hero_image', e.target.value)}
+                          placeholder="https://... сүрөт URL шилтемесин коюңуз"
+                          className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-xs outline-none focus:border-black focus:bg-white font-mono text-gray-800 transition"
+                        />
+                        {details.hero_image ? (
+                          <div className="flex flex-col sm:flex-row items-center gap-4 pt-1">
+                            <div className="relative overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
+                              <img
+                                src={imageSource(details.hero_image)}
+                                alt="Башкы сүрөт алдын ала көрүнүшү"
+                                className="w-full h-full object-cover"
+                                onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
+                                onLoad={(e) => { e.currentTarget.style.opacity = '1' }}
+                              />
+                            </div>
+                            <div className="text-left flex-1 space-y-1">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <Check size={11} /> URL боюнча сүрөт коюлду
+                              </span>
+                              <p className="text-xs text-gray-500 font-mono break-all line-clamp-2">
+                                {details.hero_image}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-xs font-bold text-gray-900 group-hover:text-black">
-                              {uploadingDetailImage === 'hero' ? 'Сүрөт жүктөлүүдө, күтө туруңуз...' : 'Башкы сүрөт жүктөө үчүн бул жерди басыңыз'}
-                            </p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">
-                              Файлды сүйрөп келиңиз же басып тандаңыз (10 MB чейин)
-                            </p>
-                          </div>
-                          <span className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gray-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-gray-700 transition">
-                            <Upload size={13} /> 📁 Башкы сүрөт тандоо
-                          </span>
-                        </div>
-                      )}
-                    </label>
+                        ) : (
+                          <p className="text-xs text-gray-400">
+                            {adminLang === 'ru' ? 'Вставьте полную ссылку на изображение (https://...)' : 'Интернеттеги сүрөттүн толук шилтемесин (https://...) жогорудагы талаага коюңуз.'}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-3 rounded-2xl border border-gray-200 p-4 bg-gray-50/40">
@@ -1581,63 +1701,127 @@ export default function AdminTourDetailsPage() {
                       )}
                     </div>
 
-                    <label className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white p-5 text-center transition-all hover:border-black hover:bg-gray-50/80 shadow-2xs">
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        disabled={uploadingDetailImage !== ''}
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          if (file) uploadDetailImage('overview', file);
-                          event.target.value = '';
-                        }}
-                        className="hidden"
-                      />
+                    <div className="flex items-center gap-1 p-0.5 bg-gray-200/70 rounded-lg w-fit">
+                      <button
+                        type="button"
+                        onClick={() => setOverviewImageTab('file')}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                          overviewImageTab === 'file'
+                            ? 'bg-white text-gray-900 shadow-xs'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      >
+                        <Upload size={12} />
+                        {adminLang === 'ru' ? 'Загрузить файл' : adminLang === 'tr' ? 'Dosya yükle' : 'Файл жүктөө'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOverviewImageTab('url')}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                          overviewImageTab === 'url'
+                            ? 'bg-white text-gray-900 shadow-xs'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      >
+                        <Link2 size={12} />
+                        {adminLang === 'ru' ? 'Вставить URL' : adminLang === 'tr' ? 'URL gir' : 'URL шилтеме'}
+                      </button>
+                    </div>
 
-                      {details.overview_image ? (
-                        <div className="w-full flex flex-col sm:flex-row items-center gap-4">
-                          <div className="relative group/img overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
-                            <img
-                              src={imageSource(details.overview_image)}
-                              alt="Жалпы сүрөт"
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
-                              <Upload size={14} /> Алмаштыруу
+                    {overviewImageTab === 'file' ? (
+                      <label className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white p-5 text-center transition-all hover:border-black hover:bg-gray-50/80 shadow-2xs">
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={uploadingDetailImage !== ''}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file) uploadDetailImage('overview', file);
+                            event.target.value = '';
+                          }}
+                          className="hidden"
+                        />
+
+                        {details.overview_image ? (
+                          <div className="w-full flex flex-col sm:flex-row items-center gap-4">
+                            <div className="relative group/img overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
+                              <img
+                                src={imageSource(details.overview_image)}
+                                alt="Жалпы сүрөт"
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5">
+                                <Upload size={14} /> Алмаштыруу
+                              </div>
+                            </div>
+                            <div className="text-left flex-1 space-y-1">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <Check size={11} /> Сүрөт жүктөлдү
+                              </span>
+                              <p className="text-xs font-bold text-gray-800">
+                                {uploadingDetailImage === 'overview' ? 'Жүктөлүүдө...' : 'Башка сүрөт коюу үчүн басыңыз'}
+                              </p>
+                              <p className="text-[11px] text-gray-400">JPG, PNG же WebP · Компьютерден тандоо</p>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline">
+                                <Upload size={11} /> Файл тандоо (Басыңыз)
+                              </span>
                             </div>
                           </div>
-                          <div className="text-left flex-1 space-y-1">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <Check size={11} /> Сүрөт жүктөлдү
+                        ) : (
+                          <div className="py-2 flex flex-col items-center gap-2">
+                            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition-all shadow-xs">
+                              <Upload size={20} className={uploadingDetailImage === 'overview' ? 'animate-bounce' : ''} />
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-gray-900 group-hover:text-black">
+                                {uploadingDetailImage === 'overview' ? 'Сүрөт жүктөлүүдө, күтө туруңуз...' : 'Жалпы көрүнүш сүрөтүн жүктөө үчүн бул жерди басыңыз'}
+                              </p>
+                              <p className="text-[11px] text-gray-400 mt-0.5">
+                                Файлды сүйрөп келиңиз же басып тандаңыз (10 MB чейин)
+                              </p>
+                            </div>
+                            <span className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gray-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-gray-700 transition">
+                              <Upload size={13} /> 📁 Сүрөт тандоо
                             </span>
-                            <p className="text-xs font-bold text-gray-800">
-                              {uploadingDetailImage === 'overview' ? 'Жүктөлүүдө...' : 'Башка сүрөт коюу үчүн басыңыз'}
-                            </p>
-                            <p className="text-[11px] text-gray-400">JPG, PNG же WebP · Компьютерден тандоо</p>
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline">
-                              <Upload size={11} /> Файл тандоо (Басыңыз)
-                            </span>
                           </div>
-                        </div>
-                      ) : (
-                        <div className="py-2 flex flex-col items-center gap-2">
-                          <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition-all shadow-xs">
-                            <Upload size={20} className={uploadingDetailImage === 'overview' ? 'animate-bounce' : ''} />
+                        )}
+                      </label>
+                    ) : (
+                      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs">
+                        <input
+                          type="url"
+                          value={details.overview_image || ''}
+                          onChange={(e) => update('overview_image', e.target.value)}
+                          placeholder="https://... сүрөт URL шилтемесин коюңуз"
+                          className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-xs outline-none focus:border-black focus:bg-white font-mono text-gray-800 transition"
+                        />
+                        {details.overview_image ? (
+                          <div className="flex flex-col sm:flex-row items-center gap-4 pt-1">
+                            <div className="relative overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
+                              <img
+                                src={imageSource(details.overview_image)}
+                                alt="Жалпы сүрөт алдын ала көрүнүшү"
+                                className="w-full h-full object-cover"
+                                onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
+                                onLoad={(e) => { e.currentTarget.style.opacity = '1' }}
+                              />
+                            </div>
+                            <div className="text-left flex-1 space-y-1">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <Check size={11} /> URL боюнча сүрөт коюлду
+                              </span>
+                              <p className="text-xs text-gray-500 font-mono break-all line-clamp-2">
+                                {details.overview_image}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-xs font-bold text-gray-900 group-hover:text-black">
-                              {uploadingDetailImage === 'overview' ? 'Сүрөт жүктөлүүдө, күтө туруңуз...' : 'Жалпы көрүнүш сүрөтүн жүктөө үчүн бул жерди басыңыз'}
-                            </p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">
-                              Файлды сүйрөп келиңиз же басып тандаңыз (10 MB чейин)
-                            </p>
-                          </div>
-                          <span className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gray-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-gray-700 transition">
-                            <Upload size={13} /> 📁 Сүрөт тандоо
-                          </span>
-                        </div>
-                      )}
-                    </label>
+                        ) : (
+                          <p className="text-xs text-gray-400">
+                            {adminLang === 'ru' ? 'Вставьте полную ссылку на изображение (https://...)' : 'Интернеттеги сүрөттүн толук шилтемесин (https://...) жогорудагы талаага коюңуз.'}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                 </div>
@@ -1697,44 +1881,98 @@ export default function AdminTourDetailsPage() {
                         </div>
                       </div>
 
-                      {/* Prominent Clickable Day Photos Dropzone */}
-                      <label className="cursor-pointer group flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl border-2 border-dashed border-gray-300 bg-white hover:border-black hover:bg-gray-50/80 transition shadow-2xs">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition">
-                            <Upload size={18} />
+                      <div className="flex items-center gap-1 p-0.5 bg-gray-200/70 rounded-lg w-fit">
+                        <button
+                          type="button"
+                          onClick={() => setDayImageTabs((prev) => ({ ...prev, [day.day_number]: 'file' }))}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                            (dayImageTabs[day.day_number] || 'file') === 'file'
+                              ? 'bg-white text-gray-900 shadow-xs'
+                              : 'text-gray-600 hover:text-gray-900'
+                          }`}
+                        >
+                          <Upload size={12} />
+                          {adminLang === 'ru' ? 'Загрузить файлы' : adminLang === 'tr' ? 'Dosya yükle' : 'Файл жүктөө'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDayImageTabs((prev) => ({ ...prev, [day.day_number]: 'url' }))}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                            dayImageTabs[day.day_number] === 'url'
+                              ? 'bg-white text-gray-900 shadow-xs'
+                              : 'text-gray-600 hover:text-gray-900'
+                          }`}
+                        >
+                          <Link2 size={12} />
+                          {adminLang === 'ru' ? 'Добавить по URL' : adminLang === 'tr' ? 'URL ile ekle' : 'URL шилтеме'}
+                        </button>
+                      </div>
+
+                      {(dayImageTabs[day.day_number] || 'file') === 'file' ? (
+                        <label className="cursor-pointer group flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl border-2 border-dashed border-gray-300 bg-white hover:border-black hover:bg-gray-50/80 transition shadow-2xs">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition">
+                              <Upload size={18} />
+                            </div>
+                            <div className="text-left">
+                              <p className="text-xs font-bold text-gray-900 group-hover:text-black">
+                                {adminLang === 'ru'
+                                  ? 'Нажмите сюда, чтобы добавить фото для этого дня'
+                                  : adminLang === 'tr'
+                                  ? 'Bu güne fotoğraf eklemek için buraya tıklayın'
+                                  : 'Бул күнгө сүрөт кошуу үчүн бул жерди басыңыз'}
+                              </p>
+                              <p className="text-[11px] text-gray-400">
+                                {adminLang === 'ru'
+                                  ? 'Можно выбрать сразу несколько фото (с компьютера)'
+                                  : adminLang === 'tr'
+                                  ? 'Aynı anda birden fazla fotoğraf seçebilirsiniz (Bilgisayardan)'
+                                  : 'Бир эле учурда бир нече сүрөт тандасаңыз болот (Компьютерден тандоо)'}
+                              </p>
+                            </div>
                           </div>
-                          <div className="text-left">
-                            <p className="text-xs font-bold text-gray-900 group-hover:text-black">
-                              {adminLang === 'ru'
-                                ? 'Нажмите сюда, чтобы добавить фото для этого дня'
-                                : adminLang === 'tr'
-                                ? 'Bu güne fotoğraf eklemek için buraya tıklayın'
-                                : 'Бул күнгө сүрөт кошуу үчүн бул жерди басыңыз'}
-                            </p>
-                            <p className="text-[11px] text-gray-400">
-                              {adminLang === 'ru'
-                                ? 'Можно выбрать сразу несколько фото (с компьютера)'
-                                : adminLang === 'tr'
-                                ? 'Aynı anda birden fazla fotoğraf seçebilirsiniz (Bilgisayardan)'
-                                : 'Бир эле учурда бир нече сүрөт тандасаңыз болот (Компьютерден тандоо)'}
-                            </p>
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-gray-800 transition">
+                            <Upload size={13} /> {adminLang === 'ru' ? '📁 Выбрать фото' : adminLang === 'tr' ? '📁 Fotoğraf seç' : '📁 Сүрөттөрдү тандоо'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple
+                            className="hidden"
+                            disabled={uploadingDay !== null || (day.image_urls?.length || 0) >= 10}
+                            onChange={(event) => {
+                              handleFileSelection(day.day_number, event.target.files)
+                              event.target.value = ''
+                            }}
+                          />
+                        </label>
+                      ) : (
+                        <div className="rounded-2xl border border-gray-200 bg-white p-4 space-y-2">
+                          <div className="flex flex-col sm:flex-row items-center gap-2">
+                            <input
+                              type="url"
+                              placeholder={adminLang === 'ru' ? 'Вставьте URL изображения (https://...)' : 'Сүрөттүн интернеттеги шилтемесин (URL) коюңуз...'}
+                              value={dayUrlInputs[day.day_number] || ''}
+                              onChange={(e) => setDayUrlInputs((prev) => ({ ...prev, [day.day_number]: e.target.value }))}
+                              disabled={(day.image_urls?.length || 0) >= 10}
+                              className="flex-1 w-full px-3 py-2 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-mono outline-none focus:border-black focus:bg-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleAddDayImageUrl(day.day_number)}
+                              disabled={!dayUrlInputs[day.day_number]?.trim() || (day.image_urls?.length || 0) >= 10}
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-xl text-xs transition disabled:opacity-40"
+                            >
+                              <Plus size={14} /> {adminLang === 'ru' ? 'Добавить' : adminLang === 'tr' ? 'Ekle' : 'Кошуу'}
+                            </button>
                           </div>
+                          <p className="text-[11px] text-gray-400">
+                            {(day.image_urls?.length || 0) >= 10
+                              ? (adminLang === 'ru' ? 'Максимум 10 фото уже добавлено.' : 'Максималдуу 10 сүрөт кошулду.')
+                              : (adminLang === 'ru' ? 'Вставьте URL изображения и нажмите «Добавить». Затем сохраните детали тура.' : 'URL шилтемесин коюп «Кошуу» баскычын басыңыз. Сактоо үчүн «Деталдарды сактоо» баскычын басыңыз.')}
+                          </p>
                         </div>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 group-hover:bg-black group-hover:text-white text-xs font-bold text-gray-800 transition">
-                          <Upload size={13} /> {adminLang === 'ru' ? '📁 Выбрать фото' : adminLang === 'tr' ? '📁 Fotoğraf seç' : '📁 Сүрөттөрдү тандоо'}
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          multiple
-                          className="hidden"
-                          disabled={uploadingDay !== null || (day.image_urls?.length || 0) >= 10}
-                          onChange={(event) => {
-                            handleFileSelection(day.day_number, event.target.files)
-                            event.target.value = ''
-                          }}
-                        />
-                      </label>
+                      )}
 
                       {(day.image_urls || []).length > 0 && (
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
