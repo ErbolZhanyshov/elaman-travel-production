@@ -65,7 +65,7 @@
 
   <link rel="stylesheet" href="style.css?v=57.0" />
   <script src="public-config.js?v=2.0"></script>
-  <script src="translations.js?v=44.0"></script>
+  <script src="translations.js?v=45.0"></script>
   <script src="attractions-data.js?v=29.0" defer></script>
   <script src="shared-logo.js?v=10.0" defer></script>
 </head>
@@ -3378,7 +3378,7 @@
 
       // ── 1. TEAM MEMBERS ──
       const teamGrid = document.getElementById('teamMembersGrid');
-      const resolveImg = raw => { const v = String(raw || '').trim(); if (!v) return ''; if (/^https?:\/\//i.test(v)) return v; if (v.startsWith('/media/')) return `${apiBase}${v}`; return `${apiBase}/media/images/${v.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/')}` };
+      const resolveImg = raw => { const v = String(raw || '').trim(); if (!v) return ''; let out = /^https?:\/\//i.test(v) ? v : (v.startsWith('/media/') ? `${apiBase}${v}` : `${apiBase}/media/images/${v.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/')}`); if (out.includes('/media/images/') && !out.includes('?')) out += '?v=2'; return out; };
 
       function updateTeamOverflowButtons() {
         if (!teamGrid) return;

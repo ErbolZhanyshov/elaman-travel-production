@@ -8374,14 +8374,25 @@
     if (!cleanUrl) return '';
     const host = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : 'localhost';
     cleanUrl = cleanUrl.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/i, `http://${host}:8000`);
-    if (/^(https?|file):\/\//i.test(cleanUrl) || cleanUrl.startsWith('data:')) return cleanUrl;
-    const clean = cleanUrl.replace(/^\/+/, '').replace(/^media\/images\//, '');
-    const prefix = (base || (isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com')).replace(/\/+$/, '');
-    return `${prefix}/media/images/${clean.split('/').map(encodeURIComponent).join('/')}`;
+    let resolved = '';
+    if (/^(https?|file):\/\//i.test(cleanUrl) || cleanUrl.startsWith('data:')) {
+      resolved = cleanUrl;
+    } else {
+      const clean = cleanUrl.replace(/^\/+/, '').replace(/^media\/images\//, '');
+      const prefix = (base || (isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com')).replace(/\/+$/, '');
+      resolved = `${prefix}/media/images/${clean.split('/').map(encodeURIComponent).join('/')}`;
+    }
+    if (resolved.includes('/media/images/') && !resolved.includes('?')) {
+      resolved += '?v=2';
+    }
+    return resolved;
   }
 
   function updateAllLogosOnPage(logoUrl, hideText) {
-    const url = (logoUrl !== undefined && logoUrl !== null) ? String(logoUrl).trim() : activeLogo;
+    let url = (logoUrl !== undefined && logoUrl !== null) ? String(logoUrl).trim() : activeLogo;
+    if (url && url.includes('/media/images/') && !url.includes('?')) {
+      url += '?v=2';
+    }
     const hide = (hideText !== undefined && hideText !== null) ? (hideText === true || String(hideText) === 'true') : activeHideLogoText;
 
     const logoElements = document.querySelectorAll('.navbar__logo');

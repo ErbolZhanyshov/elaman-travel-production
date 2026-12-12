@@ -38,16 +38,19 @@
       val = val.replace(/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?/, getApiUrl());
     }
 
+    let resolved = '';
     if (/^https?:\/\//i.test(val)) {
-      return val;
+      resolved = val;
+    } else if (val.startsWith('/media/')) {
+      resolved = getApiUrl() + val;
+    } else {
+      const key = val.replace(/^\/+/, '').replace(/^media\/images\//, '');
+      resolved = getApiUrl() + '/media/images/' + key.split('/').map(encodeURIComponent).join('/');
     }
-
-    if (val.startsWith('/media/')) {
-      return getApiUrl() + val;
+    if (resolved.includes('/media/images/') && !resolved.includes('?')) {
+      resolved += '?v=2';
     }
-
-    const key = val.replace(/^\/+/, '').replace(/^media\/images\//, '');
-    return getApiUrl() + '/media/images/' + key.split('/').map(encodeURIComponent).join('/');
+    return resolved;
   }
 
   function getCurrentLanguage() {

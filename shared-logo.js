@@ -111,7 +111,10 @@
   } catch (_) {}
 
   function applySiteLogo(logoUrl, hideText) {
-    const url = (logoUrl !== undefined && logoUrl !== null) ? String(logoUrl).trim() : activeLogo;
+    let url = (logoUrl !== undefined && logoUrl !== null) ? String(logoUrl).trim() : activeLogo;
+    if (url && url.includes('/media/images/') && !url.includes('?')) {
+      url += '?v=2';
+    }
     const shouldHide = (hideText !== undefined && hideText !== null) ? (hideText === true || String(hideText) === 'true') : activeHideText;
 
     // Browser tab favicon should always be dedicated favicon (never wide banner logo)
