@@ -392,36 +392,35 @@ WhatsApp: {catalog["contacts"]["whatsapp"]} | Phone: {catalog["contacts"]["phone
         models_to_try: List[str] = []
         if _WORKING_GEMINI_MODEL:
             models_to_try.append(_WORKING_GEMINI_MODEL)
-        # Prioritize real, fast production Gemini Flash models first to avoid 404 round-trips
-        for candidate in ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]:
+        # Prioritize fastest production Gemini Flash models first
+        for candidate in ["gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
             if candidate not in models_to_try:
                 models_to_try.append(candidate)
-        user_model = (os.getenv("GEMINI_MODEL") or "").strip()
-        if user_model and user_model not in models_to_try:
-            models_to_try.append(user_model)
-
-        payload = {
-            "contents": [
-                {
-                    "parts": [
-                        {"text": system_prompt},
-                        {"text": f"User inquiry: {user_query}"},
-                    ]
-                }
-            ],
-            "generationConfig": {
-                "temperature": 0.2,
-                "responseMimeType": "application/json",
-            },
-        }
 
         headers = {
             "Content-Type": "application/json",
             "x-goog-api-key": gemini_key,
         }
 
-        async with httpx.AsyncClient(timeout=12.0) as client:
+        async with httpx.AsyncClient(timeout=15.0) as client:
             for model_name in models_to_try:
+                gen_cfg: Dict[str, Any] = {
+                    "temperature": 0.2,
+                    "responseMimeType": "application/json",
+                }
+                if "2.5" in model_name:
+                    gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+                payload = {
+                    "contents": [
+                        {
+                            "parts": [
+                                {"text": system_prompt},
+                                {"text": f"User inquiry: {user_query}"},
+                            ]
+                        }
+                    ],
+                    "generationConfig": gen_cfg,
+                }
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
                 try:
                     res = await client.post(url, json=payload, headers=headers)
@@ -438,8 +437,8 @@ WhatsApp: {catalog["contacts"]["whatsapp"]} | Phone: {catalog["contacts"]["phone
                             _WORKING_GEMINI_MODEL = model_name
                             logger.info(f"Successfully received answer from Gemini ({model_name})")
                             return parsed
-                    elif res.status_code == 404:
-                        logger.warning(f"Gemini model '{model_name}' returned 404, attempting next model...")
+                    elif res.status_code in (404, 400):
+                        logger.warning(f"Gemini model '{model_name}' returned {res.status_code}, attempting next model...")
                         continue
                     else:
                         logger.warning(f"Gemini API ({model_name}) returned status {res.status_code}")
