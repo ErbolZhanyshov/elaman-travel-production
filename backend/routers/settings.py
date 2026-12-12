@@ -300,11 +300,12 @@ def update_settings_bulk(
             "message": "Жөндөөлөр ийгиликтүү сакталды",
             "whatsapp_clean": settings_dict.get("whatsapp_clean", ""),
         }
-    except Exception as e:
+    except Exception:
         db.rollback()
+        logger.exception("Failed to save bulk settings")
         raise HTTPException(
             status_code=500,
-            detail=f"Жөндөөлөрдү сактоодо ката кетти: {str(e)}",
+            detail="Жөндөөлөрдү сактоодо ички ката кетти. Кайра аракет кылыңыз.",
         )
 
 
@@ -364,8 +365,9 @@ def fetch_instagram_post(
     try:
         with urllib.request.urlopen(req, context=ctx, timeout=10) as resp:
             page_html = resp.read().decode("utf-8", errors="ignore")
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Инстаграмга туташуу оңунан чыккан жок: {str(e)}")
+    except Exception:
+        logger.exception("Failed to fetch Instagram post metadata")
+        raise HTTPException(status_code=502, detail="Инстаграмга туташуу оңунан чыккан жок.")
 
     # Extract og:description
     descs = re.findall(

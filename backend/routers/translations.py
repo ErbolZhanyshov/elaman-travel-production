@@ -699,7 +699,7 @@ def google_translate_single(text: str, target_lang: str, source_lang: str = "aut
         if "ru" not in sources_to_try:
             sources_to_try.append("ru")
 
-    ctx = ssl._create_unverified_context()
+    ctx = ssl.create_default_context()
 
     for sl in sources_to_try:
         # 1. Primary: HTTP POST with urlencoded form body

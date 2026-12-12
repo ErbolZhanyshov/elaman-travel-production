@@ -251,7 +251,10 @@ def list_faqs(
 
 
 @router.get("/all", response_model=FAQListResponse)
-def list_all_faqs(db: Session = Depends(get_db)):
+def list_all_faqs(
+    db: Session = Depends(get_db),
+    admin: str = Depends(require_admin),
+):
     items = db.scalars(select(FAQ).order_by(FAQ.sort_order.asc(), FAQ.id.asc())).all()
     return FAQListResponse(items=[serialize_faq(item) for item in items])
 

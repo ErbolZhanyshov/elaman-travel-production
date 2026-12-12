@@ -599,15 +599,35 @@ app.add_middleware(
 )
 
 
+from fastapi.responses import JSONResponse
+
+_MAX_JSON_BODY_BYTES = 2 * 1024 * 1024  # 2 MB cap for non-media API requests
+_SENSITIVE_NOSTORE_PREFIXES = ("/admin/", "/bookings/", "/private-inquiries/", "/settings/admin", "/faqs/all")
+
+
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
+    # Reject oversized non-upload payloads early (DoS protection)
+    if request.method.upper() in {"POST", "PUT", "PATCH"} and not request.url.path.startswith("/media/"):
+        cl_header = request.headers.get("content-length")
+        if cl_header:
+            try:
+                if int(cl_header) > _MAX_JSON_BODY_BYTES:
+                    return JSONResponse(status_code=413, content={"detail": "Payload too large"})
+            except ValueError:
+                pass
+
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
     response.headers.setdefault("X-XSS-Protection", "1; mode=block")
     if _is_prod:
-        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
+    if request.url.path.startswith(_SENSITIVE_NOSTORE_PREFIXES):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+        response.headers["Pragma"] = "no-cache"
     return response
 
 

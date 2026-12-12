@@ -156,12 +156,38 @@ def is_admin_session(request: Request) -> bool:
 
 
 def require_admin(request: Request) -> str:
-    """Yalnızca geçerli admin oturumu olan kullanıcılara izin ver."""
+    """Yalnızca geçerli admin oturumu olan kullanıcılara izin ver + CSRF Origin/Referer koruma."""
     if not is_admin_session(request):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Admin login required",
         )
+
+    # Enforce strict Origin/Referer CSRF validation on all state-changing admin requests
+    if request.method.upper() in {"POST", "PUT", "PATCH", "DELETE"}:
+        origin = request.headers.get("origin")
+        if origin:
+            if not is_allowed_origin(origin):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Invalid request origin",
+                )
+        else:
+            referer = request.headers.get("referer")
+            if referer:
+                from urllib.parse import urlparse
+                parsed = urlparse(referer)
+                ref_origin = f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else ""
+                if not is_allowed_origin(ref_origin):
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Invalid request referer",
+                    )
+            elif (os.getenv("ENVIRONMENT") or "development").strip().lower() == "production":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Missing origin header",
+                )
 
     return settings.admin_username
 

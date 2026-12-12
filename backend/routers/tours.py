@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from datetime import date
+import logging
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 from database import get_db
 from models.booking import Booking
@@ -418,11 +421,12 @@ def delete_tour(
 
         db.delete(tour)
         db.commit()
-    except Exception as e:
+    except Exception:
         db.rollback()
+        logger.exception("Failed to delete tour id=%s", tour_id)
         raise HTTPException(
             status_code=500,
-            detail=f"Турду өчүрүүдө ката чыкты: {str(e)}",
+            detail="Турду өчүрүүдө ички ката чыкты.",
         )
 
     return {"message": "Tour deleted successfully", "id": tour_id}
