@@ -103,6 +103,54 @@ def detect_query_language(text: str, client_lang: Optional[str] = None) -> str:
 # ════════════════════════════════════════════════════════════════════════════════
 # DATABASE SNAPSHOT & CONTEXT BUILDER
 # ════════════════════════════════════════════════════════════════════════════════
+_WORKING_GEMINI_MODEL: Optional[str] = None
+_DEFAULT_TOUR_FALLBACK_IMG = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80"
+_ALLOWED_HTML_TAGS = {"strong", "b", "em", "i", "br", "p", "ul", "ol", "li"}
+
+
+def _sanitize_ai_reply_html(raw_html: str) -> str:
+    """Strictly allow only safe formatting tags with zero attributes to prevent Prompt-Injection XSS."""
+    if not raw_html:
+        return ""
+    # Strip dangerous blocks including their contents
+    cleaned = re.sub(
+        r"<\s*(script|style|iframe|object|embed|svg|math)\b[^>]*>.*?<\s*/\s*\1\s*>",
+        "",
+        str(raw_html),
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    def _filter_tag(match: re.Match) -> str:
+        is_close = bool(match.group(1))
+        tag = match.group(2).lower()
+        if tag not in _ALLOWED_HTML_TAGS:
+            return ""
+        if tag == "br":
+            return "<br/>"
+        return f"</{tag}>" if is_close else f"<{tag}>"
+
+    cleaned = re.sub(r"<\s*(/?)\s*([a-zA-Z0-9]+)\b[^>]*>", _filter_tag, cleaned)
+    return cleaned
+
+
+def _resolve_tour_image_url(raw_img: str) -> str:
+    val = (raw_img or "").strip()
+    if not val or val.startswith("images/"):
+        return _DEFAULT_TOUR_FALLBACK_IMG
+    if val.startswith(("http://", "https://")):
+        if "/media/images/" in val and "?" not in val:
+            return f"{val}?v=2"
+        return val
+    api_base = (os.getenv("PUBLIC_API_URL") or "https://api.elamantravel.com").strip().rstrip("/")
+    if val.startswith("/media/"):
+        out = f"{api_base}{val}"
+        return f"{out}?v=2" if "?" not in out else out
+    clean = val.lstrip("/")
+    if clean.startswith("media/images/"):
+        clean = clean[len("media/images/"):]
+    return f"{api_base}/media/images/{clean}?v=2"
+
+
 def get_live_database_catalog(db: Session) -> Dict[str, Any]:
     """Reads all active tours, details, route stops, destinations, and settings from DB."""
     # 1. Active tours
@@ -180,8 +228,11 @@ def get_live_database_catalog(db: Session) -> Dict[str, Any]:
         hero_img = ""
         if dt:
             hero_img = dt.hero_image or dt.overview_image or ""
-        if not hero_img:
-            hero_img = "images/kyrgyzstan_main.jpg"
+        if not hero_img and days_list:
+            first_day_with_img = next((d for d in days if d.tour_id == t.id and d.image_url), None)
+            if first_day_with_img:
+                hero_img = first_day_with_img.image_url or ""
+        hero_img = _resolve_tour_image_url(hero_img)
 
         tours_catalog.append(
             {
@@ -224,14 +275,30 @@ def get_live_database_catalog(db: Session) -> Dict[str, Any]:
         for d in destinations
     ]
 
-    # 3. Settings (contacts)
+    # 3. Settings (contacts + fallback Gemini key)
     settings = db.scalars(select(SiteSetting)).all()
     setting_map = {s.key: s.value for s in settings}
 
-    whatsapp_num = setting_map.get("company_whatsapp", "+996 700 123 456")
-    phone_num = setting_map.get("company_phone", "+996 700 123 456")
-    email_addr = setting_map.get("company_email", "info@elaman-travel.kg")
-    address = setting_map.get("company_address", "Bishkek, Kyrgyzstan")
+    whatsapp_num = (
+        setting_map.get("whatsapp")
+        or setting_map.get("company_whatsapp")
+        or "+996 506 170 770"
+    ).strip()
+    phone_num = (
+        setting_map.get("phone")
+        or setting_map.get("company_phone")
+        or whatsapp_num
+    ).strip()
+    email_addr = (
+        setting_map.get("email")
+        or setting_map.get("company_email")
+        or "info@elamantravel.com"
+    ).strip()
+    address = (
+        setting_map.get("address")
+        or setting_map.get("company_address")
+        or "Bishkek, Kyrgyzstan"
+    ).strip()
 
     return {
         "tours": tours_catalog,
@@ -242,6 +309,7 @@ def get_live_database_catalog(db: Session) -> Dict[str, Any]:
             "email": email_addr,
             "address": address,
         },
+        "gemini_api_key": (setting_map.get("gemini_api_key") or "").strip(),
     }
 
 
@@ -253,9 +321,10 @@ async def call_external_llm(
     target_lang: str,
     catalog: Dict[str, Any],
 ) -> Optional[Dict[str, Any]]:
-    """Calls Gemini or OpenAI if API key is present in environment."""
-    gemini_key = os.getenv("GEMINI_API_KEY")
-    openai_key = os.getenv("OPENAI_API_KEY")
+    """Calls Gemini or OpenAI if API key is present in environment or site settings."""
+    global _WORKING_GEMINI_MODEL
+    gemini_key = (os.getenv("GEMINI_API_KEY") or catalog.get("gemini_api_key") or "").strip()
+    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
 
     if not gemini_key and not openai_key:
         return None
@@ -320,11 +389,16 @@ WhatsApp: {catalog["contacts"]["whatsapp"]} | Phone: {catalog["contacts"]["phone
 
     # Try Google Gemini first if key available
     if gemini_key:
-        user_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip()
-        models_to_try = [user_model]
-        for fallback in ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]:
-            if fallback not in models_to_try:
-                models_to_try.append(fallback)
+        models_to_try: List[str] = []
+        if _WORKING_GEMINI_MODEL:
+            models_to_try.append(_WORKING_GEMINI_MODEL)
+        # Prioritize real, fast production Gemini Flash models first to avoid 404 round-trips
+        for candidate in ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]:
+            if candidate not in models_to_try:
+                models_to_try.append(candidate)
+        user_model = (os.getenv("GEMINI_MODEL") or "").strip()
+        if user_model and user_model not in models_to_try:
+            models_to_try.append(user_model)
 
         payload = {
             "contents": [
@@ -346,10 +420,10 @@ WhatsApp: {catalog["contacts"]["whatsapp"]} | Phone: {catalog["contacts"]["phone
             "x-goog-api-key": gemini_key,
         }
 
-        for model_name in models_to_try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gemini_key}"
-            try:
-                async with httpx.AsyncClient(timeout=12.0) as client:
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            for model_name in models_to_try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+                try:
                     res = await client.post(url, json=payload, headers=headers)
                     if res.status_code == 200:
                         data = res.json()
@@ -361,15 +435,16 @@ WhatsApp: {catalog["contacts"]["whatsapp"]} | Phone: {catalog["contacts"]["phone
                                 clean_text = re.sub(r"^```[a-zA-Z]*\n?", "", clean_text)
                                 clean_text = re.sub(r"\n?```$", "", clean_text).strip()
                             parsed = json.loads(clean_text)
+                            _WORKING_GEMINI_MODEL = model_name
                             logger.info(f"Successfully received answer from Gemini ({model_name})")
                             return parsed
                     elif res.status_code == 404:
-                        logger.warning(f"Gemini model '{model_name}' returned 404: {res.text}, attempting next model...")
+                        logger.warning(f"Gemini model '{model_name}' returned 404, attempting next model...")
                         continue
                     else:
-                        logger.warning(f"Gemini API ({model_name}) returned status {res.status_code}: {res.text}")
-            except Exception as e:
-                logger.warning(f"Gemini API call ({model_name}) failed: {e}")
+                        logger.warning(f"Gemini API ({model_name}) returned status {res.status_code}")
+                except Exception as e:
+                    logger.warning(f"Gemini API call ({model_name}) failed: {e}")
 
     # Fallback to OpenAI if key available
     if openai_key:
@@ -863,7 +938,7 @@ async def ai_concierge_endpoint(
     used_llm = False
 
     if llm_result and "reply_html" in llm_result:
-        reply_html = llm_result.get("reply_html", "")
+        reply_html = _sanitize_ai_reply_html(llm_result.get("reply_html", ""))
         reply_text = llm_result.get("reply_text", "")
         rec_id = llm_result.get("recommended_tour_id")
         used_llm = True

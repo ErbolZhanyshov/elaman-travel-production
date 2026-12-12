@@ -1442,13 +1442,13 @@ async function sendAiMessage(userText) {
         waCustomMsg = `Здравствуйте! ИИ-ассистент Elaman Travel порекомендовал мне тур «${tourTitle}» (${tourPrice}). Хочу узнать подробнее и забронировать!`;
       }
     }
-    const waUrl = typeof buildWhatsAppLink === 'function' ? buildWhatsAppLink(waCustomMsg) : `https://wa.me/996700123456?text=${encodeURIComponent(waCustomMsg)}`;
+    const waUrl = typeof buildWhatsAppLink === 'function' ? buildWhatsAppLink(waCustomMsg) : `https://wa.me/996506170770?text=${encodeURIComponent(waCustomMsg)}`;
 
     cardHtml = `
       <div class="ai-tour-rec-card">
         <div class="ai-tour-rec-card__inner">
           <div class="ai-tour-rec-thumb">
-            <img src="${tourImage}" alt="${escapeHtml(tourTitle)}" />
+            <img src="${escapeHtml(tourImage)}" alt="${escapeHtml(tourTitle)}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80';" />
           </div>
           <div class="ai-tour-rec-info">
             <h5>${escapeHtml(tourTitle)}</h5>
@@ -1457,8 +1457,8 @@ async function sendAiMessage(userText) {
           </div>
         </div>
         <div class="ai-tour-rec-actions">
-          <a href="${tourLink}" class="ai-tour-btn-link">${activeBtnLabels.details}</a>
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="ai-tour-btn-wa">${activeBtnLabels.wa}</a>
+          <a href="${escapeHtml(tourLink)}" class="ai-tour-btn-link">${activeBtnLabels.details}</a>
+          <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="ai-tour-btn-wa">${activeBtnLabels.wa}</a>
         </div>
       </div>
     `;
