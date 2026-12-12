@@ -136,4 +136,5 @@ def get_bucket_name():
 
 def get_r2_public_url() -> str:
     """Optional Cloudflare R2 public/custom CDN domain (e.g. https://media.elamantravel.com)."""
-    return (os.getenv("R2_PUBLIC_URL") or "").strip().rstrip("/")
+    raw = os.getenv("R2_PUBLIC_URL") or os.getenv("R2_PUBLIC_BASE_URL") or ""
+    return raw.strip().rstrip("/")
