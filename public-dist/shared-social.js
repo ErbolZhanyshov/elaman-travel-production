@@ -145,6 +145,16 @@
     if (/^https?:\/\//i.test(u)) return u;
 
     const p = (platform || '').toLowerCase();
+    if (p === 'whatsapp') {
+      if (/^(www\.)?(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)/i.test(u)) {
+        return 'https://' + u.replace(/^https?:\/\//i, '');
+      }
+      const digits = u.replace(/\D/g, '');
+      if (digits.length >= 7) {
+        return `https://wa.me/${digits}`;
+      }
+      return '';
+    }
     if (u.startsWith('@')) {
       const handle = u.slice(1);
       if (p === 'telegram') return `https://t.me/${handle}`;

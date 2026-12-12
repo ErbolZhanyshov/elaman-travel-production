@@ -4,6 +4,7 @@ import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from database import Base, engine, SessionLocal
@@ -414,6 +415,8 @@ app = FastAPI(
 )
 
 session_https_only, session_same_site = _get_session_cookie_settings()
+
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 app.add_middleware(
     SessionMiddleware,

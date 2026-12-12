@@ -132,7 +132,7 @@
           customImg.onerror = function () {
             console.warn('[SiteLogo] Logo image failed to load from:', this.src);
             this.dataset.failedSrc = this.src;
-            this.style.display = 'none';
+            this.style.setProperty('display', 'none', 'important');
             if (iconEl) iconEl.style.display = '';
             if (textEl) textEl.style.display = '';
           };
