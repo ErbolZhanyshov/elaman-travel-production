@@ -299,7 +299,7 @@ def backfill_missing_translations_safely():
             # 3. Backfill location_summary translations into custom_translations
             try:
                 from routers.translations import load_custom_translations, save_custom_translations_to_db, translate_text_to_all_langs
-                from models.tour_detail import TourLocation
+                from models.tour_details import TourLocation
                 locations = db.query(TourLocation).order_by(TourLocation.tour_id, TourLocation.sort_order).all()
                 loc_map: dict[int, list[str]] = {}
                 for loc in locations:
@@ -336,6 +336,163 @@ def backfill_missing_translations_safely():
                     save_custom_translations_to_db(db, custom_trans)
             except Exception as e:
                 print(f"Notice: location summary backfill: {e}")
+
+            # 4. Non-destructive surgical repair of known corrupted test/auto-translate strings
+            try:
+                # 4a. Destinations page config (only fix exact known corrupted Nov-5 test values)
+                dest_row = db.query(SiteSetting).filter(SiteSetting.key == "destinations_page_config").first()
+                if dest_row and dest_row.value:
+                    dest_cfg = json.loads(dest_row.value)
+                    active = dest_cfg.get("active") if isinstance(dest_cfg, dict) else None
+                    dest_changed = False
+                    if isinstance(active, dict):
+                        benefit_repairs = {
+                            "3 Benzersiz Ülke/": {
+                                "text": "3 Unique Countries",
+                                "translations": {
+                                    "en": "3 Unique Countries",
+                                    "ru": "3 уникальные страны",
+                                    "ky": "3 өзгөчө өлкө",
+                                    "tr": "3 Benzersiz Ülke",
+                                },
+                            },
+                            "Yerel Uzman Rehberler'": {
+                                "text": "Local Native Guides",
+                                "translations": {
+                                    "en": "Local Native Guides",
+                                    "ru": "Местные опытные гиды",
+                                    "ky": "Жергиликтүү эксперт гиддер",
+                                    "tr": "Yerel Uzman Rehberler",
+                                },
+                            },
+                            'Vize ve Sınır Desteği"': {
+                                "text": "Visa & Border Support",
+                                "translations": {
+                                    "en": "Visa & Border Support",
+                                    "ru": "Визовая и пограничная поддержка",
+                                    "ky": "Виза жана чек ара колдоосу",
+                                    "tr": "Vize ve Sınır Desteği",
+                                },
+                            },
+                            "Sınır Ötesi Seferler;;;": {
+                                "text": "Cross-Border Expeditions",
+                                "translations": {
+                                    "en": "Cross-Border Expeditions",
+                                    "ru": "Трансграничные экспедиции",
+                                    "ky": "Өлкөлөр аралык экспедициялар",
+                                    "tr": "Sınır Ötesi Seferler",
+                                },
+                            },
+                        }
+                        for ben in active.get("benefits") or []:
+                            if isinstance(ben, dict) and ben.get("text") in benefit_repairs:
+                                fix = benefit_repairs[ben["text"]]
+                                ben["text"] = fix["text"]
+                                ben["translations"] = dict(fix["translations"])
+                                dest_changed = True
+
+                        tr_block = active.get("translations")
+                        if isinstance(tr_block, dict):
+                            if isinstance(tr_block.get("en"), dict) and tr_block["en"].get("title") == "Destinasyonlar":
+                                tr_block["en"]["title"] = "Destinations"
+                                dest_changed = True
+                            if isinstance(tr_block.get("ru"), dict) and tr_block["ru"].get("title") == "Destinasyonlar":
+                                tr_block["ru"]["title"] = "Направления"
+                                dest_changed = True
+                            if isinstance(tr_block.get("ky"), dict) and tr_block["ky"].get("title") == "Destinasyonlar":
+                                tr_block["ky"]["badge"] = "Борбордук Азиянын багыттары"
+                                tr_block["ky"]["title"] = "Багыттар"
+                                tr_block["ky"]["description"] = "Өлкөнү тандап, Борбордук Азиянын укмуштуудай ар түрдүүлүгүн ачыңыз — бийик тоо ашууларынан байыркы Жибек Жолунун оазистерине чейин."
+                                tr_block["ky"]["section_badge"] = "Өзгөчө аймактар"
+                                tr_block["ky"]["section_title"] = "Сиздин саякатыңыз кайда алып барат?"
+                                dest_changed = True
+
+                        if active.get("title") == "Destinasyonlar" and dest_changed:
+                            active["badge"] = "Central Asia Destinations"
+                            active["title"] = "Destinations"
+                            active["description"] = "Choose a country and discover the incredible diversity of Central Asia — from high mountain passes to ancient Silk Road oases."
+
+                    if dest_changed:
+                        dest_row.value = json.dumps(dest_cfg, ensure_ascii=False)
+                        db.add(dest_row)
+                        db.commit()
+
+                # 4b. Social media config (fix demo phone +996 700 123 456 and broken old machine-translations only)
+                sm_row = db.query(SiteSetting).filter(SiteSetting.key == "social_media_config").first()
+                wa_row = db.query(SiteSetting).filter(SiteSetting.key == "whatsapp").first()
+                real_wa = (wa_row.value or "").strip() if wa_row else ""
+                if sm_row and sm_row.value:
+                    sm_cfg = json.loads(sm_row.value)
+                    sm_changed = False
+                    if isinstance(sm_cfg, dict):
+                        if real_wa and real_wa != "+996 700 123 456":
+                            for card in sm_cfg.get("cards") or []:
+                                if isinstance(card, dict) and card.get("platform") == "whatsapp" and card.get("title") == "+996 700 123 456":
+                                    card["title"] = real_wa
+                                    sm_changed = True
+
+                        tr_map = sm_cfg.get("translations")
+                        if isinstance(tr_map, dict):
+                            # Fix broken exact phrases per language without touching user-customized content
+                            exact_badge_fixes = {
+                                "en": ("Sotsialdyk Tarmaktar", "Social Media"),
+                                "tr": ("Sotsialdyk Tarmaktar", "Sosyal Medya"),
+                                "ru": ("Социалдык тармактар", "Социальные сети"),
+                            }
+                            for lang_code, (bad, good) in exact_badge_fixes.items():
+                                lang_obj = tr_map.get(lang_code)
+                                if isinstance(lang_obj, dict) and lang_obj.get("badge") == bad:
+                                    lang_obj["badge"] = good
+                                    sm_changed = True
+
+                            card_phrase_fixes = {
+                                "en": {
+                                    "instagram_1": {"button_text": ("Instagramdan zhazyluu", "Follow on Instagram")},
+                                    "youtube_1": {"subtitle": ("4K formatsandagy expedition tasmalara", "4K Expedition Films")},
+                                    "telegram_1": {"button_text": ("Kanalga Koshuluu", "Join Channel")},
+                                },
+                                "tr": {
+                                    "instagram_1": {"button_text": ("Instagramdan zhazyluu", "Instagram'da Takip Et")},
+                                    "youtube_1": {"subtitle": ("4K formatsandagy expedition tasmalara", "4K Keşif Filmleri")},
+                                    "telegram_1": {"button_text": ("Kanalga Koshuluu", "Kanala Katıl")},
+                                },
+                                "ru": {
+                                    "instagram_1": {
+                                        "subtitle": ("Ежедневные события и барабаны", "Ежедневные сторис и Reels"),
+                                        "button_text": ("Инстаграмдан жазылуу", "Подписаться в Instagram"),
+                                    },
+                                    "youtube_1": {
+                                        "subtitle": ("4K форматындагы экспедиция тасмалары", "Фильмы экспедиций в 4K"),
+                                    },
+                                    "telegram_1": {
+                                        "button_text": ("Каналга кошулуу", "Присоединиться к каналу"),
+                                    },
+                                },
+                            }
+                            for lang_code, card_fixes in card_phrase_fixes.items():
+                                lang_obj = tr_map.get(lang_code)
+                                cards_tr = lang_obj.get("cards") if isinstance(lang_obj, dict) else None
+                                if not isinstance(cards_tr, dict):
+                                    continue
+                                for cid, field_map in card_fixes.items():
+                                    c_obj = cards_tr.get(cid)
+                                    if isinstance(c_obj, dict):
+                                        for fld, (bad, good) in field_map.items():
+                                            if c_obj.get(fld) == bad:
+                                                c_obj[fld] = good
+                                                sm_changed = True
+                                if real_wa and real_wa != "+996 700 123 456":
+                                    wa_tr = cards_tr.get("whatsapp_1")
+                                    if isinstance(wa_tr, dict) and wa_tr.get("title") == "+996 700 123 456":
+                                        wa_tr["title"] = real_wa
+                                        sm_changed = True
+
+                    if sm_changed:
+                        sm_row.value = json.dumps(sm_cfg, ensure_ascii=False)
+                        db.add(sm_row)
+                        db.commit()
+            except Exception as e:
+                print(f"Notice: safe content translation repair: {e}")
 
             if rev_updated or tm_updated:
                 db.commit()

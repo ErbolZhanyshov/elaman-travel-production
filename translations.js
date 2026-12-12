@@ -6604,7 +6604,13 @@
         "tr": "\"Elaman Travel'ı bir zamanlar olduğumuz gezginler için kurduk —<br>meraklı, bütçe dostu ve gerçekten değer veren insanlarla<br>otantik maceralar arayanlar için.\""
     },
     "Top #01 destinations<br>traveler's love": {
-        "en": "Top #01 destinations<br>traveler's love",
+        "en": "Top #01 destinations<br>travelers love",
+        "ru": "Популярные направления,<br>которые любят туристы",
+        "ky": "Саякатчылар сүйгөн<br>эң мыкты багыттар",
+        "tr": "Gezginlerin En Sevdiği<br>Gözde Destinasyonlar"
+    },
+    "Top #01 destinations<br>travelers love": {
+        "en": "Top #01 destinations<br>travelers love",
         "ru": "Популярные направления,<br>которые любят туристы",
         "ky": "Саякатчылар сүйгөн<br>эң мыкты багыттар",
         "tr": "Gezginlerin En Sevdiği<br>Gözde Destinasyonlar"
@@ -8500,16 +8506,26 @@
 
   function updateFooterContactsOnPage(data) {
     if (!data || typeof document === 'undefined') return;
-    const setText = (id, val) => {
+    let needsRefresh = false;
+    const setText = (id, val, translatable) => {
       const el = document.getElementById(id);
       if (el && val !== undefined && val !== null && String(val).trim()) {
-        el.textContent = String(val).trim();
+        const nextVal = String(val).trim();
+        el.textContent = nextVal;
+        if (translatable) {
+          el._origHtml = undefined;
+          el._lastTranslatedHtml = undefined;
+          needsRefresh = true;
+        }
       }
     };
-    setText('footerPhone', data.phone);
-    setText('footerEmail', data.email);
-    setText('footerAddress', data.address);
-    setText('footerHours', data.work_hours);
+    setText('footerPhone', data.phone, false);
+    setText('footerEmail', data.email, false);
+    setText('footerAddress', data.address, true);
+    setText('footerHours', data.work_hours, true);
+    if (needsRefresh && window.elamanI18n && typeof window.elamanI18n.refresh === 'function') {
+      window.elamanI18n.refresh();
+    }
   }
 
   function updateAllSocialLinksOnPage(data) {

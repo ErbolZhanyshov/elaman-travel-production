@@ -237,7 +237,10 @@
             if (!linkUrl) return;
 
             const badgeLabel = ct.badge_label || card.badge_label || card.platform || 'Social';
-            const cardTitle = ct.title || card.title || '';
+            let cardTitle = ct.title || card.title || '';
+            if (platform === 'whatsapp' && cardTitle === '+996 700 123 456' && siteSocial.whatsapp && siteSocial.whatsapp !== '+996 700 123 456') {
+              cardTitle = siteSocial.whatsapp;
+            }
             const cardSubtitle = ct.subtitle || card.subtitle || '';
             const btnText = ct.button_text || card.button_text || 'Follow';
             const imageUrl = resolveSocialImage(card.image_url, 'https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?w=800&auto=format&fit=crop&q=80');
