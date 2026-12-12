@@ -9,6 +9,7 @@ import {
   Crosshair,
   MapPin,
   Upload,
+  Link2,
   Check,
   AlertCircle,
   Save,
@@ -79,6 +80,7 @@ export default function AdminRouteMapBuilder({
     calculating: false,
   })
   const [statusNotice, setStatusNotice] = useState('')
+  const [locImageTabs, setLocImageTabs] = useState({})
 
   const showNotice = useCallback((text) => {
     setStatusNotice(text)
@@ -1259,59 +1261,123 @@ export default function AdminRouteMapBuilder({
                         )}
                       </div>
 
-                      <label className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white p-4 text-center transition-all hover:border-black hover:bg-gray-50 shadow-2xs">
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          disabled={uploadingDetailImage !== ''}
-                          onChange={(e) => {
-                            const file = e.target.files?.[0]
-                            if (file && uploadDetailImage) {
-                              uploadDetailImage('location', file, index)
-                            }
-                            e.target.value = ''
-                          }}
-                          className="hidden"
-                        />
+                      <div className="flex items-center gap-1 p-0.5 bg-gray-200/70 rounded-lg w-fit">
+                        <button
+                          type="button"
+                          onClick={() => setLocImageTabs((prev) => ({ ...prev, [index]: 'file' }))}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                            (locImageTabs[index] || 'file') === 'file'
+                              ? 'bg-white text-gray-900 shadow-xs'
+                              : 'text-gray-600 hover:text-gray-900'
+                          }`}
+                        >
+                          <Upload size={12} />
+                          Файл жүктөө
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLocImageTabs((prev) => ({ ...prev, [index]: 'url' }))}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition ${
+                            locImageTabs[index] === 'url'
+                              ? 'bg-white text-gray-900 shadow-xs'
+                              : 'text-gray-600 hover:text-gray-900'
+                          }`}
+                        >
+                          <Link2 size={12} />
+                          URL шилтеме
+                        </button>
+                      </div>
 
-                        {location.image_url ? (
-                          <div className="w-full flex flex-col sm:flex-row items-center gap-4">
-                            <div className="relative overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
-                              <img
-                                src={imageSource ? imageSource(location.image_url) : location.image_url}
-                                alt={location.name || 'Сүрөт'}
-                                className="w-full h-full object-cover"
-                              />
+                      {(locImageTabs[index] || 'file') === 'file' ? (
+                        <label className="cursor-pointer group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white p-4 text-center transition-all hover:border-black hover:bg-gray-50 shadow-2xs">
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            disabled={uploadingDetailImage !== ''}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0]
+                              if (file && uploadDetailImage) {
+                                uploadDetailImage('location', file, index)
+                              }
+                              e.target.value = ''
+                            }}
+                            className="hidden"
+                          />
+
+                          {location.image_url ? (
+                            <div className="w-full flex flex-col sm:flex-row items-center gap-4">
+                              <div className="relative overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
+                                <img
+                                  src={imageSource ? imageSource(location.image_url) : location.image_url}
+                                  alt={location.name || 'Сүрөт'}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <div className="text-left flex-1 space-y-1">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <Check size={11} /> Сүрөт жүктөлдү
+                                </span>
+                                <p className="text-xs font-bold text-gray-800">
+                                  {uploadingDetailImage === `location-${index}`
+                                    ? 'Жүктөлүүдө...'
+                                    : 'Башка сүрөт коюу үчүн басыңыз'}
+                                </p>
+                                <p className="text-[11px] text-gray-400">JPG, PNG же WebP · 10 MB чейин</p>
+                              </div>
                             </div>
-                            <div className="text-left flex-1 space-y-1">
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <Check size={11} /> Сүрөт жүктөлдү
-                              </span>
+                          ) : (
+                            <div className="py-2 flex flex-col items-center gap-2">
+                              <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition-all shadow-xs">
+                                <Upload
+                                  size={18}
+                                  className={uploadingDetailImage === `location-${index}` ? 'animate-bounce' : ''}
+                                />
+                              </div>
                               <p className="text-xs font-bold text-gray-800">
                                 {uploadingDetailImage === `location-${index}`
-                                  ? 'Жүктөлүүдө...'
-                                  : 'Башка сүрөт коюу үчүн басыңыз'}
+                                  ? 'Сүрөт жүктөлүүдө...'
+                                  : 'Локациянын сүрөтүн жүктөө үчүн басыңыз'}
                               </p>
-                              <p className="text-[11px] text-gray-400">JPG, PNG же WebP · 10 MB чейин</p>
+                              <span className="text-[11px] text-gray-400">Файлды тандаңыз (JPG, PNG, WebP)</span>
                             </div>
-                          </div>
-                        ) : (
-                          <div className="py-2 flex flex-col items-center gap-2">
-                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 group-hover:scale-110 group-hover:bg-black group-hover:text-white transition-all shadow-xs">
-                              <Upload
-                                size={18}
-                                className={uploadingDetailImage === `location-${index}` ? 'animate-bounce' : ''}
-                              />
+                          )}
+                        </label>
+                      ) : (
+                        <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs">
+                          <input
+                            type="url"
+                            value={location.image_url || ''}
+                            onChange={(e) => updateLocationField(index, 'image_url', e.target.value)}
+                            placeholder="https://... сүрөт URL шилтемесин коюңуз"
+                            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-xs outline-none focus:border-black focus:bg-white font-mono text-gray-800 transition"
+                          />
+                          {location.image_url ? (
+                            <div className="flex flex-col sm:flex-row items-center gap-4 pt-1">
+                              <div className="relative overflow-hidden rounded-xl border border-gray-200 w-full sm:w-44 h-28 flex-shrink-0 bg-gray-100">
+                                <img
+                                  src={imageSource ? imageSource(location.image_url) : location.image_url}
+                                  alt={location.name || 'Сүрөт'}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
+                                  onLoad={(e) => { e.currentTarget.style.opacity = '1' }}
+                                />
+                              </div>
+                              <div className="text-left flex-1 space-y-1">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <Check size={11} /> URL боюнча сүрөт коюлду
+                                </span>
+                                <p className="text-xs text-gray-500 font-mono break-all line-clamp-2">
+                                  {location.image_url}
+                                </p>
+                              </div>
                             </div>
-                            <p className="text-xs font-bold text-gray-800">
-                              {uploadingDetailImage === `location-${index}`
-                                ? 'Сүрөт жүктөлүүдө...'
-                                : 'Локациянын сүрөтүн жүктөө үчүн басыңыз'}
+                          ) : (
+                            <p className="text-xs text-gray-400">
+                              Интернеттеги сүрөттүн толук шилтемесин (https://...) жогорудагы талаага коюңуз.
                             </p>
-                            <span className="text-[11px] text-gray-400">Файлды тандаңыз (JPG, PNG, WebP)</span>
-                          </div>
-                        )}
-                      </label>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* Bottom Save Button (if unsaved) */}

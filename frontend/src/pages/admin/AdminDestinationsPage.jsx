@@ -1937,6 +1937,13 @@ export default function AdminDestinationsPage() {
                     </button>
                   )}
                 </div>
+                <input
+                  type="text"
+                  value={hubFormData.image_url}
+                  onChange={(e) => setHubFormData((p) => ({ ...p, image_url: e.target.value }))}
+                  placeholder="же сүрөттүн интернеттеги шилтемеси (URL)..."
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                />
                 {hubUploadingImage && <p className="text-xs text-blue-600 animate-pulse">Сүрөт жүктөлүүдө...</p>}
               </div>
 
