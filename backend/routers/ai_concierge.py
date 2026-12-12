@@ -392,8 +392,14 @@ WhatsApp: {catalog["contacts"]["whatsapp"]} | Phone: {catalog["contacts"]["phone
         models_to_try: List[str] = []
         if _WORKING_GEMINI_MODEL:
             models_to_try.append(_WORKING_GEMINI_MODEL)
-        # Prioritize fastest production Gemini Flash models first
-        for candidate in ["gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
+        # Prioritize proven working Gemini Flash models first; cache first 200 model
+        for candidate in [
+            "gemini-flash-latest",
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-2.5-flash",
+        ]:
             if candidate not in models_to_try:
                 models_to_try.append(candidate)
 
@@ -402,25 +408,23 @@ WhatsApp: {catalog["contacts"]["whatsapp"]} | Phone: {catalog["contacts"]["phone
             "x-goog-api-key": gemini_key,
         }
 
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": system_prompt},
+                        {"text": f"User inquiry: {user_query}"},
+                    ]
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0.2,
+                "responseMimeType": "application/json",
+            },
+        }
+
+        async with httpx.AsyncClient(timeout=20.0) as client:
             for model_name in models_to_try:
-                gen_cfg: Dict[str, Any] = {
-                    "temperature": 0.2,
-                    "responseMimeType": "application/json",
-                }
-                if "2.5" in model_name:
-                    gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
-                payload = {
-                    "contents": [
-                        {
-                            "parts": [
-                                {"text": system_prompt},
-                                {"text": f"User inquiry: {user_query}"},
-                            ]
-                        }
-                    ],
-                    "generationConfig": gen_cfg,
-                }
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
                 try:
                     res = await client.post(url, json=payload, headers=headers)
@@ -543,10 +547,9 @@ def execute_database_rag(
     # --------------------------------------------------------------------------
     # 1. PRICE / BUDGET INQUIRIES (e.g. "600$ altı turlar", "under 500", "до 600")
     # --------------------------------------------------------------------------
-    price_match = re.search(r"(\d{2,4})\s*(\$|usd|доллар|сом|usd)?", q)
+    price_match = re.search(r"(\d{2,4})\s*(\$|usd|доллар|сом)", q)
     is_budget_query = (
         bool(re.search(r"\b(бюджет|дешев|недорог|цена|стоимост|скидк|арзан|баа|баасы|fiyat|fiyatı|bütçe|ucuz|indirim|budget|cheap|price|under|below|до)\b", q))
-        or "600" in q
     )
 
     if is_budget_query and tours:
@@ -556,8 +559,32 @@ def execute_database_rag(
                 max_budget = float(price_match.group(1))
             except ValueError:
                 pass
+
+        # If user asked general prices without naming a budget limit, show all active tours cleanly
         if max_budget is None or max_budget < 50:
-            max_budget = 600.0
+            sorted_tours = sorted(tours, key=lambda x: x["effective_price"])
+            rec_tour = sorted_tours[0]
+            items = "".join(
+                f"• <strong>{t['title']}</strong> — <strong>${int(t['effective_price'])} {t['currency']}</strong> ({t['duration_days']}d)<br/>"
+                for t in sorted_tours[:6]
+            )
+            if target_lang == "ky":
+                intro = f"💰 <strong>Учурдагы активдүү турларыбыздын баалары:</strong><br/><br/>{items}<br/>WhatsApp: <strong>{contacts['whatsapp']}</strong>"
+                txt = f"Учурдагы турлар ${int(rec_tour['effective_price'])} USD башталат. WhatsApp: {contacts['whatsapp']}"
+            elif target_lang == "tr":
+                intro = f"💰 <strong>Aktif turlarımızın güncel fiyatları:</strong><br/><br/>{items}<br/>WhatsApp: <strong>{contacts['whatsapp']}</strong>"
+                txt = f"Aktif turlarımız ${int(rec_tour['effective_price'])} USD'den başlamaktadır. WhatsApp: {contacts['whatsapp']}"
+            elif target_lang == "en":
+                intro = f"💰 <strong>Current active tour prices:</strong><br/><br/>{items}<br/>WhatsApp: <strong>{contacts['whatsapp']}</strong>"
+                txt = f"Our active tours start from ${int(rec_tour['effective_price'])} USD. WhatsApp: {contacts['whatsapp']}"
+            else:
+                intro = f"💰 <strong>Актуальные цены на наши активные туры:</strong><br/><br/>{items}<br/>WhatsApp: <strong>{contacts['whatsapp']}</strong>"
+                txt = f"Наши активные туры начинаются от ${int(rec_tour['effective_price'])} USD. WhatsApp: {contacts['whatsapp']}"
+            return {
+                "reply_html": intro,
+                "reply_text": txt,
+                "recommended_tour_id": rec_tour["id"],
+            }
 
         affordable = [t for t in tours if t["effective_price"] <= max_budget]
         affordable.sort(key=lambda x: x["effective_price"])
