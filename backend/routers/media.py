@@ -25,9 +25,13 @@ logger = logging.getLogger(__name__)
 # Bounded thread-safe in-memory LRU cache for optimized images (avoids repeat R2 round-trips)
 _IMAGE_CACHE: "OrderedDict[str, tuple[bytes, str]]" = OrderedDict()
 _IMAGE_CACHE_BYTES = 0
-_IMAGE_CACHE_MAX_BYTES = 40 * 1024 * 1024  # 40 MB cap
-_IMAGE_CACHE_MAX_ITEMS = 120
+_IMAGE_CACHE_MAX_BYTES = 15 * 1024 * 1024  # 15 MB cap (safe for 512 MB Render tier)
+_IMAGE_CACHE_MAX_ITEMS = 60
 _IMAGE_CACHE_LOCK = threading.Lock()
+_OPTIMIZE_SEMAPHORE = threading.Semaphore(1)
+
+_R2_CLIENT_SINGLETON = None
+_R2_CLIENT_LOCK = threading.Lock()
 
 
 def _cache_get_image(cache_key: str) -> tuple[bytes, str] | None:
@@ -41,7 +45,7 @@ def _cache_get_image(cache_key: str) -> tuple[bytes, str] | None:
 def _cache_put_image(cache_key: str, data: bytes, media_type: str) -> None:
     global _IMAGE_CACHE_BYTES
     size = len(data)
-    if size > 5 * 1024 * 1024:
+    if size > 2 * 1024 * 1024:
         return
     with _IMAGE_CACHE_LOCK:
         if cache_key in _IMAGE_CACHE:
@@ -58,8 +62,8 @@ def _cache_put_image(cache_key: str, data: bytes, media_type: str) -> None:
 
 
 def _optimize_image_bytes(raw: bytes, media_type: str, prefer_webp: bool) -> tuple[bytes, str]:
-    """Compress & resize large raster images (>180 KB) for fast web delivery; falls back safely."""
-    if not raw or len(raw) < 180_000:
+    """Compress & resize large raster images (>180 KB) sequentially to avoid RAM spikes on 512 MB hosts."""
+    if not raw or len(raw) < 180_000 or len(raw) > 8 * 1024 * 1024:
         return raw, media_type
     if media_type in ("image/svg+xml", "image/x-icon", "image/vnd.microsoft.icon", "image/ico"):
         return raw, media_type
@@ -68,37 +72,40 @@ def _optimize_image_bytes(raw: bytes, media_type: str, prefer_webp: bool) -> tup
     except ImportError:
         return raw, media_type
 
-    try:
-        with Image.open(io.BytesIO(raw)) as img:
-            img = ImageOps.exif_transpose(img)
-            max_dim = 1920
-            if img.width > max_dim or img.height > max_dim:
-                img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+    with _OPTIMIZE_SEMAPHORE:
+        try:
+            with Image.open(io.BytesIO(raw)) as img:
+                max_dim = 1600
+                if img.format == "JPEG":
+                    img.draft("RGB", (max_dim, max_dim))
+                img = ImageOps.exif_transpose(img)
+                if img.width > max_dim or img.height > max_dim:
+                    img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
 
-            out = io.BytesIO()
-            if prefer_webp:
-                if img.mode not in ("RGB", "RGBA"):
-                    img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
-                img.save(out, format="WEBP", quality=82, method=4)
-                opt = out.getvalue()
-                if len(opt) < len(raw):
-                    return opt, "image/webp"
-            else:
-                has_alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
-                if has_alpha:
-                    img.save(out, format="PNG", optimize=True)
+                out = io.BytesIO()
+                if prefer_webp:
+                    if img.mode not in ("RGB", "RGBA"):
+                        img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+                    img.save(out, format="WEBP", quality=80, method=2)
                     opt = out.getvalue()
                     if len(opt) < len(raw):
-                        return opt, "image/png"
+                        return opt, "image/webp"
                 else:
-                    if img.mode != "RGB":
-                        img = img.convert("RGB")
-                    img.save(out, format="JPEG", quality=82, optimize=True, progressive=True)
-                    opt = out.getvalue()
-                    if len(opt) < len(raw):
-                        return opt, "image/jpeg"
-    except Exception:
-        logger.debug("Image optimization skipped for %s", media_type, exc_info=True)
+                    has_alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
+                    if has_alpha:
+                        img.save(out, format="PNG", optimize=True)
+                        opt = out.getvalue()
+                        if len(opt) < len(raw):
+                            return opt, "image/png"
+                    else:
+                        if img.mode != "RGB":
+                            img = img.convert("RGB")
+                        img.save(out, format="JPEG", quality=80, optimize=True, progressive=True)
+                        opt = out.getvalue()
+                        if len(opt) < len(raw):
+                            return opt, "image/jpeg"
+        except Exception:
+            logger.debug("Image optimization skipped for %s", media_type, exc_info=True)
     return raw, media_type
 
 MAX_IMAGE_SIZE = 10 * 1024 * 1024
@@ -133,7 +140,12 @@ IMAGE_SIGNATURES = {
 
 
 def get_r2_client():
-    return create_r2_client()
+    global _R2_CLIENT_SINGLETON
+    if _R2_CLIENT_SINGLETON is None:
+        with _R2_CLIENT_LOCK:
+            if _R2_CLIENT_SINGLETON is None:
+                _R2_CLIENT_SINGLETON = create_r2_client()
+    return _R2_CLIENT_SINGLETON
 
 
 def make_day_image_key(tour_id: int, day_number: int, extension: str) -> str:
