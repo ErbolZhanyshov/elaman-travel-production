@@ -142,19 +142,21 @@
     if (!rawUrl) return '';
     let u = String(rawUrl).trim();
     if (!u || u === '#' || !isSafeUrl(u)) return '';
-    if (/^https?:\/\//i.test(u)) return u;
 
     const p = (platform || '').toLowerCase();
     if (p === 'whatsapp') {
-      if (/^(www\.)?(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)/i.test(u)) {
-        return 'https://' + u.replace(/^https?:\/\//i, '');
+      const stripped = u.replace(/^https?:\/\//i, '').trim();
+      if (/^(www\.)?(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)/i.test(stripped)) {
+        return 'https://' + stripped;
       }
-      const digits = u.replace(/\D/g, '');
+      const digits = stripped.replace(/\D/g, '');
       if (digits.length >= 7) {
         return `https://wa.me/${digits}`;
       }
       return '';
     }
+
+    if (/^https?:\/\//i.test(u)) return u;
     if (u.startsWith('@')) {
       const handle = u.slice(1);
       if (p === 'telegram') return `https://t.me/${handle}`;

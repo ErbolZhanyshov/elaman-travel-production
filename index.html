@@ -67,7 +67,7 @@
   <script src="public-config.js?v=2.0"></script>
   <script src="translations.js?v=44.0"></script>
   <script src="attractions-data.js?v=29.0" defer></script>
-  <script src="shared-logo.js?v=9.0" defer></script>
+  <script src="shared-logo.js?v=10.0" defer></script>
 </head>
 
 <body>
@@ -2855,8 +2855,11 @@
       function resolveMediaSrc(val) {
         if (!isSafeUrl(val)) return '';
         const v = String(val).trim();
-        if (v.startsWith('/media/')) return `${primaryApi}${v}`;
-        return v;
+        let resolved = v.startsWith('/media/') ? `${primaryApi}${v}` : v;
+        if (resolved.includes('/media/images/') && !resolved.includes('?')) {
+          resolved = `${resolved}?v=2`;
+        }
+        return resolved;
       }
 
       function applySettings(s) {

@@ -36,11 +36,14 @@
     const isLocalDev = ['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
     url = url.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/i, isLocalDev ? 'http://localhost:8000' : 'https://api.elamantravel.com');
     if (/^(https?|file):\/\//i.test(url) || url.startsWith('data:')) {
+      if (url.includes('/media/images/') && !url.includes('?')) {
+        return `${url}?v=2`;
+      }
       return url;
     }
     const clean = url.replace(/^\/+/, '').replace(/^media\/images\//, '');
     const prefix = (apiBase || 'https://api.elamantravel.com').replace(/\/+$/, '');
-    return `${prefix}/media/images/${clean.split('/').map(encodeURIComponent).join('/')}`;
+    return `${prefix}/media/images/${clean.split('/').map(encodeURIComponent).join('/')}?v=2`;
   }
 
   function updateFavicon(iconUrl) {
