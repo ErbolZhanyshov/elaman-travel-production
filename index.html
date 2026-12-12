@@ -63,7 +63,7 @@
   <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png?v=2.0" />
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png?v=2.0" />
 
-  <link rel="stylesheet" href="style.css?v=56.0" />
+  <link rel="stylesheet" href="style.css?v=57.0" />
   <script src="public-config.js?v=2.0"></script>
   <script src="translations.js?v=44.0"></script>
   <script src="attractions-data.js?v=29.0" defer></script>
@@ -439,8 +439,24 @@
           <!-- Right Column: Interactive Video Preview Card -->
           <div class="about-video-card" onclick="openElamanVideoModal()">
             <img id="aboutVideoCover"
-              src="https://images.unsplash.com/photo-1596793393989-9a1ac5a66574?w=1200&auto=format&fit=crop&q=80"
-              alt="Central Asia Travel Video" />
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+              alt="Central Asia Travel Video"
+              decoding="async"
+              style="opacity: 0; transition: opacity 0.3s ease;" />
+            <script>
+              (function () {
+                try {
+                  var cached = localStorage.getItem('elaman_about_video_cover');
+                  var img = document.getElementById('aboutVideoCover');
+                  if (cached && img) {
+                    img.onload = function () { img.style.opacity = '1'; };
+                    img.src = cached;
+                    img.setAttribute('data-loaded-src', cached);
+                    if (img.complete && img.naturalWidth > 0) img.style.opacity = '1';
+                  }
+                } catch (_) {}
+              })();
+            </script>
             <button type="button" class="video-play-btn" aria-label="Play video">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3" />
@@ -2924,7 +2940,29 @@
         setTxt('aboutStat2Label', s.about_stat_2_label);
         setTxt('aboutStat3Num', s.about_stat_3_num);
         setTxt('aboutStat3Label', s.about_stat_3_label);
-        setSrc('aboutVideoCover', s.about_video_cover);
+        (function updateAboutVideoCover(coverVal) {
+          const el = document.getElementById('aboutVideoCover');
+          if (!el) return;
+          const safe = resolveMediaSrc(coverVal) || 'https://images.unsplash.com/photo-1596793393989-9a1ac5a66574?w=1200&auto=format&fit=crop&q=80';
+          const currentSrc = el.getAttribute('data-loaded-src') || '';
+          if (currentSrc && currentSrc === safe && el.src === safe) {
+            el.style.opacity = '1';
+            return;
+          }
+          const preloader = new Image();
+          preloader.onload = function () {
+            el.src = safe;
+            el.style.opacity = '1';
+            el.setAttribute('data-loaded-src', safe);
+            try {
+              localStorage.setItem('elaman_about_video_cover', safe);
+            } catch (_) {}
+          };
+          preloader.onerror = function () {
+            el.style.opacity = '1';
+          };
+          preloader.src = safe;
+        })(s.about_video_cover);
         if (s.about_video_title) {
           const b = document.getElementById('aboutVideoBadge');
           if (b) b.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg> ${escHtml(s.about_video_title)}`;
