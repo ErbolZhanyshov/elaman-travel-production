@@ -2286,7 +2286,7 @@ function renderTourPage(tourOverride = null) {
 
   incList.innerHTML = tour.included.map(item => `
 
-    <li><span class="bullet">✓</span> ${item}</li>
+    <li><span class="bullet">✓</span> ${escapeHtml(item)}</li>
 
   `).join('');
 
@@ -2294,7 +2294,7 @@ function renderTourPage(tourOverride = null) {
 
   notIncList.innerHTML = tour.notIncluded.map(item => `
 
-    <li><span class="bullet">✕</span> ${item}</li>
+    <li><span class="bullet">✕</span> ${escapeHtml(item)}</li>
   `).join('');
 
   // Render Tour Route Map (Real Road Route & Interactive Navigation)

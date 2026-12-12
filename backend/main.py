@@ -402,10 +402,15 @@ if not _is_production_environment():
         seed_default_attractions(db)
 
 
+_is_prod = _is_production_environment()
+
 app = FastAPI(
     title="Elaman Travel API",
     description="Kyrgyzstan tourism platform backend",
     version="1.0.0",
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
+    openapi_url=None if _is_prod else "/openapi.json",
 )
 
 session_https_only, session_same_site = _get_session_cookie_settings()
@@ -421,7 +426,7 @@ app.add_middleware(
 
 cors_allowed_origins = _get_cors_allowed_origins()
 allow_origin_regex = None
-if (os.getenv("ENVIRONMENT") or "development").strip().lower() != "production":
+if not _is_prod:
     allow_origin_regex = r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$"
 
 app.add_middleware(
@@ -429,8 +434,8 @@ app.add_middleware(
     allow_origins=cors_allowed_origins,
     allow_origin_regex=allow_origin_regex,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "Accept", "Accept-Language", "X-Requested-With"],
 )
 
 
@@ -441,6 +446,8 @@ async def add_security_headers(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("X-XSS-Protection", "1; mode=block")
+    if _is_prod:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
 
 

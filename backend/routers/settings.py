@@ -15,6 +15,30 @@ from database import get_db
 from models.setting import SiteSetting
 from schemas.setting import SettingsBulkUpdate
 from security import require_admin
+
+SENSITIVE_SETTING_KEYS = {
+    "gemini_api_key",
+    "openai_api_key",
+    "smtp_password",
+    "r2_secret_access_key",
+    "session_secret_key",
+}
+
+
+def _is_sensitive_setting_key(key: str) -> bool:
+    normalized = (key or "").strip().lower()
+    if normalized in SENSITIVE_SETTING_KEYS:
+        return True
+    return any(marker in normalized for marker in ("api_key", "secret", "password", "private_key"))
+
+
+def _mask_secret(value: str) -> str:
+    clean = (value or "").strip()
+    if not clean:
+        return ""
+    if len(clean) <= 8:
+        return "••••••••"
+    return f"{clean[:4]}••••••••{clean[-4:]}"
 from routers.translations import (
     google_translate_single,
     offline_glossary_translate,
@@ -181,11 +205,37 @@ DEFAULT_SETTINGS = {
 @router.get("/")
 def get_settings(db: Session = Depends(get_db)):
     rows = db.scalars(select(SiteSetting)).all()
-    data = {**DEFAULT_SETTINGS}
+    data = {k: v for k, v in DEFAULT_SETTINGS.items() if not _is_sensitive_setting_key(k)}
     for row in rows:
+        if _is_sensitive_setting_key(row.key):
+            continue
         data[row.key] = row.value
     data["whatsapp_clean"] = normalize_whatsapp_digits(data.get("whatsapp"))
     logger.info("GET /settings/ -> site_logo=%r, site_logo_hide_text=%r", data.get("site_logo"), data.get("site_logo_hide_text"))
+    return data
+
+
+@router.get("/admin")
+def get_admin_settings(
+    db: Session = Depends(get_db),
+    admin: str = Depends(require_admin),
+):
+    rows = db.scalars(select(SiteSetting)).all()
+    data = {k: v for k, v in DEFAULT_SETTINGS.items() if not _is_sensitive_setting_key(k)}
+    raw_gemini_key = ""
+    for row in rows:
+        if row.key == "gemini_api_key":
+            raw_gemini_key = (row.value or "").strip()
+            continue
+        if _is_sensitive_setting_key(row.key):
+            continue
+        data[row.key] = row.value
+    if not raw_gemini_key:
+        raw_gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    data["gemini_api_key"] = ""
+    data["gemini_api_key_configured"] = bool(raw_gemini_key)
+    data["gemini_api_key_masked"] = _mask_secret(raw_gemini_key)
+    data["whatsapp_clean"] = normalize_whatsapp_digits(data.get("whatsapp"))
     return data
 
 
@@ -197,6 +247,10 @@ def update_settings_bulk(
 ):
     try:
         settings_dict = dict(body.settings)
+        # Never persist UI-only computed status fields
+        settings_dict.pop("gemini_api_key_configured", None)
+        settings_dict.pop("gemini_api_key_masked", None)
+
         if "whatsapp" in settings_dict:
             settings_dict["whatsapp_clean"] = normalize_whatsapp_digits(settings_dict.get("whatsapp"))
 
@@ -206,6 +260,9 @@ def update_settings_bulk(
 
         for key, val in settings_dict.items():
             str_val = "" if val is None else str(val).strip()
+            # Keep existing secret key if admin saved other settings with blank/masked input
+            if _is_sensitive_setting_key(key) and (not str_val or "••••" in str_val):
+                continue
             if key in existing_map:
                 existing_map[key].value = str_val
             else:
@@ -302,7 +359,7 @@ def fetch_instagram_post(
         "Upgrade-Insecure-Requests": "1",
     }
 
-    ctx = ssl._create_unverified_context()
+    ctx = ssl.create_default_context()
     req = urllib.request.Request(clean_url, headers=headers)
     try:
         with urllib.request.urlopen(req, context=ctx, timeout=10) as resp:

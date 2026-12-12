@@ -11,6 +11,15 @@
 **/*.pyc
 backend
 frontend
+public-dist
+scripts
+docker-compose.yml
+Dockerfile.web
+README.md
+start.sh
+push_to_github.sh
+package.json
+package-lock.json
 .DS_Store
 *.db
 *.sqlite

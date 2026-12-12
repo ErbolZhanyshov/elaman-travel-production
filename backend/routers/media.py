@@ -5,14 +5,14 @@ import uuid
 
 from botocore.exceptions import ClientError
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from database import get_db
 from models.tour import Tour
 from models.tour_details import TourDay
-from r2_storage import create_r2_client, get_bucket_name
+from r2_storage import create_r2_client, get_bucket_name, get_r2_public_url
 from security import require_admin
 
 
@@ -66,6 +66,33 @@ def make_details_image_key(
     return f"tours/{tour_id}/details/{image_type}/{uuid.uuid4().hex}{extension}"
 
 
+def sanitize_svg_bytes(content: bytes) -> bytes:
+    """Strip active content (scripts, event handlers, foreignObject, javascript: URIs) from SVG."""
+    try:
+        text = content.decode("utf-8", errors="ignore")
+    except Exception:
+        raise HTTPException(status_code=415, detail="Жараксыз SVG файлы")
+
+    # Remove dangerous elements and their bodies
+    text = re.sub(
+        r"<\s*(script|foreignObject|iframe|object|embed|applet)\b[^>]*>.*?<\s*/\s*\1\s*>",
+        "",
+        text,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    text = re.sub(
+        r"<\s*(script|foreignObject|iframe|object|embed|applet)\b[^>]*/?\s*>",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    # Remove inline event handlers (onload=, onclick=, onerror=, etc.)
+    text = re.sub(r"\s+on[a-zA-Z0-9_-]+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", "", text, flags=re.IGNORECASE)
+    # Neutralize javascript: and vbscript: URIs
+    text = re.sub(r"(?:javascript|vbscript)\s*:", "blocked:", text, flags=re.IGNORECASE)
+    return text.encode("utf-8")
+
+
 async def read_validated_image(file: UploadFile) -> tuple[bytes, str, str]:
     """Validate image MIME type, size, and file signature."""
     content_type = file.content_type or ""
@@ -94,6 +121,9 @@ async def read_validated_image(file: UploadFile) -> tuple[bytes, str, str]:
             status_code=415,
             detail="Файлдын мазмуну сүрөт форматына дал келбейт",
         )
+
+    if content_type == "image/svg+xml":
+        content = sanitize_svg_bytes(content)
 
     return content, content_type, extension
 
@@ -582,15 +612,34 @@ def get_image(key: str):
     if not (valid_day_key or valid_details_key or valid_team_key or valid_setting_key or valid_attraction_key or valid_destination_key):
         raise HTTPException(status_code=404, detail="Image not found")
 
+    # Offload image delivery directly to Cloudflare R2 CDN when R2_PUBLIC_URL is configured
+    r2_public_url = get_r2_public_url()
+    if r2_public_url and not key.lower().endswith(".svg"):
+        return RedirectResponse(
+            url=f"{r2_public_url}/{key}",
+            status_code=302,
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
+    def _build_image_headers(media_type: str) -> dict[str, str]:
+        headers = {
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        }
+        if media_type == "image/svg+xml" or key.lower().endswith(".svg"):
+            headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'"
+        return headers
+
     try:
         obj = get_r2_client().get_object(
             Bucket=get_bucket_name(),
             Key=key,
         )
+        media_type = obj.get("ContentType", "application/octet-stream")
         return StreamingResponse(
             obj["Body"],
-            media_type=obj.get("ContentType", "application/octet-stream"),
-            headers={"Cache-Control": "public, max-age=86400"},
+            media_type=media_type,
+            headers=_build_image_headers(media_type),
         )
     except Exception as exc:
         # Check if local storage copy exists
@@ -599,7 +648,7 @@ def get_image(key: str):
         if str(local_path).startswith(str(BASE_UPLOAD_DIR.resolve())) and local_path.exists() and local_path.is_file():
             import mimetypes
             content_type = mimetypes.guess_type(str(local_path))[0] or "application/octet-stream"
-            return FileResponse(local_path, media_type=content_type, headers={"Cache-Control": "public, max-age=86400"})
+            return FileResponse(local_path, media_type=content_type, headers=_build_image_headers(content_type))
 
         if isinstance(exc, ClientError):
             code = exc.response.get("Error", {}).get("Code", "")

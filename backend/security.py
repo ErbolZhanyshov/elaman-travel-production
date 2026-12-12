@@ -98,12 +98,24 @@ def is_allowed_origin(origin: str | None) -> bool:
 
 
 def get_client_ip(request: Request) -> str:
+    # Prefer trusted edge headers (Cloudflare / reverse proxy) over spoofable leftmost XFF
+    cf_ip = request.headers.get("cf-connecting-ip")
+    if cf_ip:
+        return cf_ip.strip()
+    true_client_ip = request.headers.get("true-client-ip")
+    if true_client_ip:
+        return true_client_ip.strip()
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+        if parts:
+            return parts[-1]
     if request.client and request.client.host:
         return request.client.host
     return "unknown"
+
+
+_MAX_RATE_LIMIT_KEYS = 10000
 
 
 def check_rate_limit(
@@ -114,6 +126,11 @@ def check_rate_limit(
 ) -> None:
     """Enforce a sliding-window rate limit for brute-force & spam protection."""
     now = time.monotonic()
+    if len(_RATE_LIMIT_BUCKETS) > _MAX_RATE_LIMIT_KEYS:
+        # Prune stale keys to prevent unbounded memory growth
+        stale_keys = [k for k, vals in _RATE_LIMIT_BUCKETS.items() if not vals or vals[-1] < now - 3600]
+        for k in stale_keys:
+            _RATE_LIMIT_BUCKETS.pop(k, None)
     cutoff = now - window_seconds
     bucket = [t for t in _RATE_LIMIT_BUCKETS[key] if t > cutoff]
     if len(bucket) >= max_requests:

@@ -1336,7 +1336,13 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     async function loadSettings() {
       try {
-        const response = await fetch(`${API_URL}/settings/`)
+        const response = await fetch(`${API_URL}/settings/admin`, {
+          credentials: 'include',
+        })
+        if (response.status === 401) {
+          navigate('/admin/login', { replace: true })
+          return
+        }
         if (response.ok) {
           const data = await response.json()
           setSettings((prev) => ({ ...prev, ...data }))
@@ -4114,7 +4120,11 @@ export default function AdminSettingsPage() {
                       type={showGeminiKey ? 'text' : 'password'}
                       value={settings.gemini_api_key || ''}
                       onChange={(e) => updateField('gemini_api_key', e.target.value)}
-                      placeholder="AIzaSy..."
+                      placeholder={
+                        settings.gemini_api_key_configured
+                          ? `Сакталган (${settings.gemini_api_key_masked || 'AIza••••••••'}) — жаңыртуу үчүн жаңысын жазыңыз`
+                          : 'AIzaSy...'
+                      }
                       className="w-full rounded-2xl border border-gray-200 bg-gray-50/60 p-3.5 pr-24 font-mono text-xs text-gray-900 outline-none focus:border-black focus:bg-white transition"
                     />
                     <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">

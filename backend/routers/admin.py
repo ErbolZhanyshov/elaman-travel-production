@@ -71,13 +71,23 @@ def admin_logout(request: Request, response: Response):
     if origin and not is_allowed_origin(origin):
         raise HTTPException(status_code=403, detail="Invalid origin")
 
+    import os
+    env_name = (os.getenv("ENVIRONMENT") or "development").strip().lower()
+    https_only = (os.getenv("SESSION_HTTPS_ONLY") or ("true" if env_name == "production" else "false")).strip().lower() in {"1", "true", "yes", "on"}
+    same_site = (os.getenv("SESSION_SAME_SITE") or "lax").strip().lower()
+    if same_site not in {"lax", "strict", "none"}:
+        same_site = "lax"
+    if same_site == "none" and not https_only:
+        same_site = "lax"
+
     require_admin(request)
     request.session.clear()
     response.delete_cookie(
         key="session",
         path="/",
         httponly=True,
-        samesite="lax",
+        secure=https_only,
+        samesite=same_site,
     )
     return {"message": "Çıkış başarılı"}
 

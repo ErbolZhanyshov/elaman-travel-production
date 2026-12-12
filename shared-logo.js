@@ -197,6 +197,34 @@
 
   async function fetchAndApplyLogo() {
     const apiBase = getApiBase();
+    const applyFromData = (data, base) => {
+      if (data && (data.site_logo !== undefined || data.site_favicon !== undefined)) {
+        const resolved = data.site_logo ? resolveLogoUrl(data.site_logo, base) : '';
+        const resolvedFav = data.site_favicon ? resolveLogoUrl(data.site_favicon, base) : '';
+        const hide = String(data.site_logo_hide_text) === 'true';
+        activeLogo = resolved;
+        activeFavicon = resolvedFav;
+        activeHideText = hide;
+        try {
+          localStorage.setItem('elaman_site_logo', resolved);
+          if (resolvedFav) localStorage.setItem('elaman_site_favicon', resolvedFav);
+          else localStorage.removeItem('elaman_site_favicon');
+          localStorage.setItem('elaman_site_logo_hide_text', hide ? 'true' : 'false');
+        } catch (_) {}
+        updateFavicon(resolvedFav || 'favicon.png');
+        applySiteLogo(resolved, hide);
+        return true;
+      }
+      return false;
+    };
+
+    if (typeof window !== 'undefined' && typeof window.getElamanSettings === 'function') {
+      try {
+        const sharedData = await window.getElamanSettings();
+        if (applyFromData(sharedData, apiBase)) return;
+      } catch (_) {}
+    }
+
     const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname)
       ? String(window.location.hostname).toLowerCase()
       : 'elamantravel.com';
@@ -205,26 +233,10 @@
 
     for (const base of candidates) {
       try {
-        const res = await fetch(`${base}/settings/`, { cache: 'no-cache' });
+        const res = await fetch(`${base}/settings/`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (data && (data.site_logo !== undefined || data.site_favicon !== undefined)) {
-            const resolved = data.site_logo ? resolveLogoUrl(data.site_logo, base) : '';
-            const resolvedFav = data.site_favicon ? resolveLogoUrl(data.site_favicon, base) : '';
-            const hide = String(data.site_logo_hide_text) === 'true';
-            activeLogo = resolved;
-            activeFavicon = resolvedFav;
-            activeHideText = hide;
-            try {
-              localStorage.setItem('elaman_site_logo', resolved);
-              if (resolvedFav) localStorage.setItem('elaman_site_favicon', resolvedFav);
-              else localStorage.removeItem('elaman_site_favicon');
-              localStorage.setItem('elaman_site_logo_hide_text', hide ? 'true' : 'false');
-            } catch (_) {}
-            updateFavicon(resolvedFav || 'favicon.png');
-            applySiteLogo(resolved, hide);
-            return;
-          }
+          if (applyFromData(data, base)) return;
         }
       } catch (_) {
         // next candidate

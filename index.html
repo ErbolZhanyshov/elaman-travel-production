@@ -46,8 +46,19 @@
   }
   </script>
   
+  <link rel="preconnect" href="https://api.elamantravel.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>
+    .elaman-img-loading {
+      background: linear-gradient(110deg, #e5e7eb 8%, #f3f4f6 18%, #e5e7eb 33%);
+      background-size: 200% 100%;
+      animation: elamanShimmer 1.3s linear infinite;
+    }
+    @keyframes elamanShimmer {
+      to { background-position-x: -200%; }
+    }
+  </style>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -57,11 +68,11 @@
   <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png?v=2.0" />
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png?v=2.0" />
 
-  <link rel="stylesheet" href="style.css?v=55.0" />
-  <script src="public-config.js?v=1.0"></script>
+  <link rel="stylesheet" href="style.css?v=56.0" />
+  <script src="public-config.js?v=2.0"></script>
   <script src="translations.js?v=44.0"></script>
-  <script src="attractions-data.js?v=29.0"></script>
-  <script src="shared-logo.js?v=8.0"></script>
+  <script src="attractions-data.js?v=29.0" defer></script>
+  <script src="shared-logo.js?v=9.0" defer></script>
 </head>
 <body>
 
@@ -171,9 +182,12 @@
         <div class="hero-card">
           <img
             id="heroCardBg"
-            src="https://images.unsplash.com/photo-1610720684893-619cd7a5cde5?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E"
+            data-fallback-src="https://images.unsplash.com/photo-1610720684893-619cd7a5cde5?q=80&w=1600&auto=format&fit=crop"
             alt="Scenic mountain lake travel adventure"
-            class="hero-card__bg"
+            class="hero-card__bg elaman-img-loading"
+            fetchpriority="high"
+            decoding="async"
           />
           <div class="hero-card__overlay"></div>
 
@@ -321,22 +335,22 @@
         <div class="why-fanned-cards-wrap">
           <!-- Card 1: Misty Pine Forest -->
           <div class="why-fanned-card why-fanned-card--1">
-            <img id="historyCard1Img" src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80" alt="Mountain nature" />
+            <img id="historyCard1Img" class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80" alt="Mountain nature" loading="lazy" decoding="async" />
           </div>
 
           <!-- Card 2: Majestic Mountains -->
           <div class="why-fanned-card why-fanned-card--2">
-            <img id="historyCard2Img" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=80" alt="Mountain valley" />
+            <img id="historyCard2Img" class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=80" alt="Mountain valley" loading="lazy" decoding="async" />
           </div>
 
           <!-- Card 3: Modern Architecture -->
           <div class="why-fanned-card why-fanned-card--3">
-            <img id="historyCard3Img" src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&auto=format&fit=crop&q=80" alt="Modern architecture" />
+            <img id="historyCard3Img" class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&auto=format&fit=crop&q=80" alt="Modern architecture" loading="lazy" decoding="async" />
           </div>
 
           <!-- Card 4: Sunset Beach / Shore -->
           <div class="why-fanned-card why-fanned-card--4">
-            <img id="historyCard4Img" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Sunset beach" />
+            <img id="historyCard4Img" class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Sunset beach" loading="lazy" decoding="async" />
           </div>
         </div>
 
@@ -381,7 +395,7 @@
 
           <!-- Right Column: Interactive Video Preview Card -->
           <div class="about-video-card" onclick="openElamanVideoModal()">
-            <img id="aboutVideoCover" src="https://images.unsplash.com/photo-1596793393989-9a1ac5a66574?w=1200&auto=format&fit=crop&q=80" alt="Central Asia Travel Video" />
+            <img id="aboutVideoCover" class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1596793393989-9a1ac5a66574?w=1200&auto=format&fit=crop&q=80" alt="Central Asia Travel Video" loading="lazy" decoding="async" />
             <button type="button" class="video-play-btn" aria-label="Play video">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3"/>
@@ -1556,7 +1570,7 @@
 
           <!-- Post 2 -->
           <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard2" aria-label="View Instagram post 2">
-            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 2" id="igPostImg2" loading="lazy" />
+            <img class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 2" id="igPostImg2" loading="lazy" decoding="async" />
             <div class="social-photo-overlay">
               <div class="social-photo-stats" id="igPostStats2">
                 <span class="ig-stat-item" title="Лайк">
@@ -1581,7 +1595,7 @@
 
           <!-- Post 3 -->
           <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard3" aria-label="View Instagram post 3">
-            <img src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 3" id="igPostImg3" loading="lazy" />
+            <img class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 3" id="igPostImg3" loading="lazy" decoding="async" />
             <div class="social-photo-overlay">
               <div class="social-photo-stats" id="igPostStats3">
                 <span class="ig-stat-item" title="Лайк">
@@ -1606,7 +1620,7 @@
 
           <!-- Post 4 -->
           <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard4" aria-label="View Instagram post 4">
-            <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 4" id="igPostImg4" loading="lazy" />
+            <img class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 4" id="igPostImg4" loading="lazy" decoding="async" />
             <div class="social-photo-overlay">
               <div class="social-photo-stats" id="igPostStats4">
                 <span class="ig-stat-item" title="Лайк">
@@ -1631,7 +1645,7 @@
 
           <!-- Post 5 -->
           <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard5" aria-label="View Instagram post 5">
-            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 5" id="igPostImg5" loading="lazy" />
+            <img class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 5" id="igPostImg5" loading="lazy" decoding="async" />
             <div class="social-photo-overlay">
               <div class="social-photo-stats" id="igPostStats5">
                 <span class="ig-stat-item" title="Лайк">
@@ -1656,7 +1670,7 @@
 
           <!-- Post 6 -->
           <a href="https://www.instagram.com/elaman_travel_kg/" target="_blank" rel="noopener noreferrer" class="social-photo-card" id="igPostCard6" aria-label="View Instagram post 6">
-            <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 6" id="igPostImg6" loading="lazy" />
+            <img class="elaman-img-loading" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E" data-fallback-src="https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800&auto=format&fit=crop&q=80" alt="Instagram Post 6" id="igPostImg6" loading="lazy" decoding="async" />
             <div class="social-photo-overlay">
               <div class="social-photo-stats" id="igPostStats6">
                 <span class="ig-stat-item" title="Лайк">
@@ -2331,21 +2345,41 @@
     };
 
     function fetchSettings(url) {
-      return fetch(`${url}/settings/`).then(r => r.ok ? r.json() : null);
+      return fetch(`${url}/settings/`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    }
+
+    function applyFallbackImages() {
+      document.querySelectorAll('img[data-fallback-src]').forEach(function(img) {
+        if (img.classList.contains('elaman-img-loading') && img.dataset.fallbackSrc) {
+          img.onload = function() { img.classList.remove('elaman-img-loading'); };
+          img.src = img.dataset.fallbackSrc;
+        }
+      });
     }
 
     const primaryApi = getApiHost();
-    fetchSettings(primaryApi)
+    const initialPromise = (typeof window.getElamanSettings === 'function')
+      ? window.getElamanSettings()
+      : fetchSettings(primaryApi);
+
+    initialPromise
       .then(s => {
         if (s) return s;
         return fetchSettings('https://api.elamantravel.com');
       })
       .catch(() => fetchSettings('https://api.elamantravel.com'))
       .then(s => {
-        if (!s) return;
+        if (!s) {
+          applyFallbackImages();
+          return;
+        }
         applySettings(s);
+        applyFallbackImages();
       })
-      .catch(err => console.debug('Settings dynamic loader:', err));
+      .catch(err => {
+        applyFallbackImages();
+        console.debug('Settings dynamic loader:', err);
+      });
 
     const escHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -2398,7 +2432,22 @@
           el._lastTranslatedHtml = undefined;
         }
       };
-      const setSrc = (id, val) => { const el = document.getElementById(id); const safe = resolveMediaSrc(val); if (el && safe) el.src = safe; };
+      const setSrc = (id, val) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const safe = resolveMediaSrc(val);
+        const finalSrc = safe || el.dataset.fallbackSrc || '';
+        if (finalSrc) {
+          el.onload = function() { el.classList.remove('elaman-img-loading'); };
+          el.onerror = function() {
+            if (el.dataset.fallbackSrc && el.src !== el.dataset.fallbackSrc) {
+              el.src = el.dataset.fallbackSrc;
+            }
+            el.classList.remove('elaman-img-loading');
+          };
+          el.src = finalSrc;
+        }
+      };
       const setHref = (id, val) => { const el = document.getElementById(id); if (el && isSafeUrl(val)) el.href = val; };
 
       // 0. Site Logo
@@ -2625,9 +2674,7 @@
         };
 
         if (postImg && postImg.trim()) {
-          const img = document.getElementById(`igPostImg${i}`);
-          const safeImg = resolveMediaSrc(postImg.trim());
-          if (img && safeImg) img.src = safeImg;
+          setSrc(`igPostImg${i}`, postImg.trim());
         }
 
         if (likes !== undefined || comments !== undefined || shares !== undefined) {

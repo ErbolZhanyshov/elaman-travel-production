@@ -132,3 +132,8 @@ def create_r2_client():
 
 def get_bucket_name():
     return os.getenv("R2_BUCKET_NAME") or "elaman-media"
+
+
+def get_r2_public_url() -> str:
+    """Optional Cloudflare R2 public/custom CDN domain (e.g. https://media.elamantravel.com)."""
+    return (os.getenv("R2_PUBLIC_URL") or "").strip().rstrip("/")

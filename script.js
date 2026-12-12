@@ -245,30 +245,35 @@ async function loadSiteSettings() {
 
   const activeLang = getCurrentSiteLanguage();
 
+  // 1. Fetch site settings via shared single-flight loader (no duplicate /settings/ requests)
+  const settingsPromise = (typeof window.getElamanSettings === 'function')
+    ? window.getElamanSettings()
+    : fetch(`${(apiCandidates[0] || 'https://api.elamantravel.com').replace(/\/$/, '')}/settings/`, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+
+  settingsPromise
+    .then((settings) => {
+      if (settings) {
+        if (settings.whatsapp) {
+          window.ELAMAN_SITE_WHATSAPP = settings.whatsapp;
+          updateWhatsAppLinks();
+        }
+        if (typeof window.updateAllSocialLinksOnPage === 'function') {
+          window.updateAllSocialLinksOnPage(settings);
+        }
+        if (typeof window.updateFooterContactsOnPage === 'function') {
+          window.updateFooterContactsOnPage(settings);
+        }
+      }
+    })
+    .catch(() => { });
+
   for (const candidate of apiCandidates) {
     const base = candidate.replace(/\/$/, '');
     try {
-      // 1. Fetch site settings in background
-      fetch(`${base}/settings/`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((settings) => {
-          if (settings) {
-            if (settings.whatsapp) {
-              window.ELAMAN_SITE_WHATSAPP = settings.whatsapp;
-              updateWhatsAppLinks();
-            }
-            if (typeof window.updateAllSocialLinksOnPage === 'function') {
-              window.updateAllSocialLinksOnPage(settings);
-            }
-            if (typeof window.updateFooterContactsOnPage === 'function') {
-              window.updateFooterContactsOnPage(settings);
-            }
-          }
-        })
-        .catch(() => { });
-
       // 2. Fetch FAQs directly
-      const faqResponse = await fetch(`${base}/faqs/?section=home&lang=${encodeURIComponent(activeLang)}`);
+      const faqResponse = await fetch(`${base}/faqs/?section=home&lang=${encodeURIComponent(activeLang)}`, { cache: 'no-store' });
       if (faqResponse.ok) {
         const faqData = await faqResponse.json();
         const items = Array.isArray(faqData?.items) ? faqData.items : [];
@@ -300,11 +305,10 @@ window.renderFaqForLanguage = renderFaqForLanguage;
 window.getCurrentSiteLanguage = getCurrentSiteLanguage;
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', loadSiteSettings);
+  document.addEventListener('DOMContentLoaded', loadSiteSettings, { once: true });
 } else {
   loadSiteSettings();
 }
-window.addEventListener('load', loadSiteSettings);
 
 
 
@@ -995,23 +999,23 @@ function openTourModal(tourKey) {
 
     <div style="height:240px; border-radius:18px; overflow:hidden; margin-bottom:20px; position:relative;">
 
-      <img src="${tour.image}" alt="${tour.title}" style="width:100%; height:100%; object-fit:cover;" />
+      <img src="${escapeHtml(tour.image)}" alt="${escapeHtml(tour.title)}" style="width:100%; height:100%; object-fit:cover;" />
 
-      <span style="position:absolute; top:16px; left:16px; background:#ffffff; color:#111; font-weight:700; padding:4px 14px; border-radius:999px; font-size:12px;">${tour.location}</span>
+      <span style="position:absolute; top:16px; left:16px; background:#ffffff; color:#111; font-weight:700; padding:4px 14px; border-radius:999px; font-size:12px;">${escapeHtml(tour.location)}</span>
 
     </div>
 
-    <h2 style="font-size:24px; font-weight:800; color:#111827; margin-bottom:8px;">${tour.title}</h2>
+    <h2 style="font-size:24px; font-weight:800; color:#111827; margin-bottom:8px;">${escapeHtml(tour.title)}</h2>
 
     <div style="display:flex; gap:16px; font-size:14px; color:#6B7280; margin-bottom:16px;">
 
-      <span>⏱ ${tour.duration}</span>
+      <span>⏱ ${escapeHtml(tour.duration)}</span>
 
-      <span>💰 <strong style="color:#df8a3c;">${tour.price}</strong></span>
+      <span>💰 <strong style="color:#df8a3c;">${escapeHtml(tour.price)}</strong></span>
 
     </div>
 
-    <p style="font-size:14.5px; line-height:1.65; color:#4B5563; margin-bottom:20px;">${tour.desc}</p>
+    <p style="font-size:14.5px; line-height:1.65; color:#4B5563; margin-bottom:20px;">${escapeHtml(tour.desc)}</p>
 
     <h4 style="font-size:16px; font-weight:700; margin-bottom:12px;">Программа тура:</h4>
 
@@ -1025,19 +1029,19 @@ function openTourModal(tourKey) {
 
         <span style="font-size:12px; color:#9CA3AF; display:block;">Стоимость</span>
 
-        <strong style="font-size:20px; color:#111827;">${tour.price}</strong>
+        <strong style="font-size:20px; color:#111827;">${escapeHtml(tour.price)}</strong>
 
       </div>
 
       <div style="display:flex; gap:10px;">
 
-        <a href="tour.html?id=${targetTourId}" class="btn-pill-dark" style="background:#df8a3c; text-decoration:none;">
+        <a href="tour.html?id=${encodeURIComponent(String(targetTourId))}" class="btn-pill-dark" style="background:#df8a3c; text-decoration:none;">
 
           Подробнее о туре
 
         </a>
 
-        <a href="${buildWhatsAppLink(`Здравствуйте! Ищу подробности о туре «${tour.title}» (${tour.price}).`)}" target="_blank" rel="noopener noreferrer" class="btn-pill-dark" style="text-decoration:none;">
+        <a href="${escapeHtml(buildWhatsAppLink(`Здравствуйте! Ищу подробности о туре «${tour.title}» (${tour.price}).`))}" target="_blank" rel="noopener noreferrer" class="btn-pill-dark" style="text-decoration:none;">
 
           WhatsApp
 
