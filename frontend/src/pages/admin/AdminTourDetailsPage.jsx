@@ -699,6 +699,7 @@ export default function AdminTourDetailsPage() {
 
           })
           setSavedDayNumbers((data.days ?? []).map((day) => Number(day.day_number)))
+          setDayUrlInputs({})
           setSelectedFiles({})
 
         }
@@ -1011,7 +1012,8 @@ export default function AdminTourDetailsPage() {
         if (Number(d.day_number) !== Number(dayNumber)) return d
         const currentImages = Array.isArray(d.image_urls) ? d.image_urls : []
         if (currentImages.length >= 10) return d
-        return { ...d, image_urls: [...currentImages, url] }
+        const nextImages = [...currentImages, url]
+        return { ...d, image_urls: nextImages, image_url: nextImages[0] || '' }
       }),
     }))
     setDayUrlInputs((prev) => ({ ...prev, [dayNumber]: '' }))
@@ -1038,7 +1040,7 @@ export default function AdminTourDetailsPage() {
         days: previous.days.map((day) => {
           if (Number(day.day_number) !== Number(dayNumber)) return day
           const images = (Array.isArray(day.image_urls) ? day.image_urls : []).filter((k) => k !== imageKey)
-          return { ...day, image_urls: images }
+          return { ...day, image_urls: images, image_url: images[0] || '' }
         }),
       }))
       setNotice(
@@ -1089,7 +1091,7 @@ export default function AdminTourDetailsPage() {
         const target = index + direction
         if (target < 0 || target >= images.length) return day
         ;[images[index], images[target]] = [images[target], images[index]]
-        return { ...day, image_urls: images }
+        return { ...day, image_urls: images, image_url: images[0] || '' }
       }),
     }))
     setNotice(
@@ -1181,16 +1183,28 @@ export default function AdminTourDetailsPage() {
 
       ...details,
 
-      days: details.days.map((day) => ({
+      hero_image: (details.hero_image || '').trim() || null,
 
-        ...day,
+      overview_image: (details.overview_image || '').trim() || null,
 
-        day_number: Number(day.day_number),
-
-      })),
+      days: details.days.map((day) => {
+        const pendingUrl = (dayUrlInputs[day.day_number] || '').trim()
+        const baseImages = Array.isArray(day.image_urls) ? day.image_urls.filter(Boolean) : []
+        const mergedImages =
+          pendingUrl && /^https?:\/\//i.test(pendingUrl) && !baseImages.includes(pendingUrl) && baseImages.length < 10
+            ? [...baseImages, pendingUrl]
+            : baseImages
+        return {
+          ...day,
+          day_number: Number(day.day_number),
+          image_urls: mergedImages,
+          image_url: mergedImages[0] || (day.image_url || '').trim() || null,
+        }
+      }),
 
       locations: details.locations.map((location, index) => ({
         ...location,
+        image_url: (location.image_url || '').trim() || null,
         sort_order: Number(location.sort_order ?? index),
         latitude: location.latitude !== '' && location.latitude !== null && !isNaN(Number(location.latitude)) ? Number(location.latitude) : null,
         longitude: location.longitude !== '' && location.longitude !== null && !isNaN(Number(location.longitude)) ? Number(location.longitude) : null,
@@ -1280,6 +1294,7 @@ export default function AdminTourDetailsPage() {
       })
 
       setSavedDayNumbers((data.days ?? []).map((day) => Number(day.day_number)))
+      setDayUrlInputs({})
 
       // Auto-upload any pending selectedFiles that user picked
       const pendingDays = Object.entries(selectedFiles).filter(
@@ -1954,6 +1969,12 @@ export default function AdminTourDetailsPage() {
                               placeholder={adminLang === 'ru' ? 'Вставьте URL изображения (https://...)' : 'Сүрөттүн интернеттеги шилтемесин (URL) коюңуз...'}
                               value={dayUrlInputs[day.day_number] || ''}
                               onChange={(e) => setDayUrlInputs((prev) => ({ ...prev, [day.day_number]: e.target.value }))}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault()
+                                  handleAddDayImageUrl(day.day_number)
+                                }
+                              }}
                               disabled={(day.image_urls?.length || 0) >= 10}
                               className="flex-1 w-full px-3 py-2 bg-gray-50/70 border border-gray-200 rounded-xl text-xs font-mono outline-none focus:border-black focus:bg-white"
                             />

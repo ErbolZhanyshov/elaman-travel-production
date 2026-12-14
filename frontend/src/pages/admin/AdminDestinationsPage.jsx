@@ -1645,7 +1645,12 @@ export default function AdminDestinationsPage() {
                     <div className="flex items-center justify-between">
                       <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden text-2xl">
                         {hub.image_url ? (
-                          <img src={hub.image_url} alt={hub.title} className="w-full h-full object-cover" />
+                          <img
+                            src={resolveImageUrl(hub.image_url)}
+                            alt={hub.title}
+                            className="w-full h-full object-cover"
+                            onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
+                          />
                         ) : (
                           <span>{hub.icon || '🌊'}</span>
                         )}
@@ -1914,7 +1919,13 @@ export default function AdminDestinationsPage() {
                 <label className="block text-xs font-semibold text-slate-700">Сүрөт (Иконканын ордуна сүрөт колдонсоңуз болот)</label>
                 <div className="flex items-center gap-3">
                   {hubFormData.image_url ? (
-                    <img src={hubFormData.image_url} alt="Hub" className="w-12 h-12 rounded-xl object-cover border" />
+                    <img
+                      src={resolveImageUrl(hubFormData.image_url)}
+                      alt="Hub"
+                      className="w-12 h-12 rounded-xl object-cover border"
+                      onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
+                      onLoad={(e) => { e.currentTarget.style.opacity = '1' }}
+                    />
                   ) : (
                     <div className="w-12 h-12 rounded-xl bg-slate-100 border flex items-center justify-center text-slate-400">
                       <ImageIcon className="w-6 h-6" />

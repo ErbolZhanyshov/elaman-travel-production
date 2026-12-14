@@ -444,15 +444,42 @@ export default function AdminReviewsPage() {
             </label>
           </div>
 
-          <label className="block space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Сүрөт шилтемеси (Avatar URL)</span>
-            <input
-              value={form.avatar_url}
-              onChange={(e) => setForm({ ...form, avatar_url: e.target.value })}
-              placeholder="https://images.unsplash.com/..."
-              className={inputClass}
-            />
-          </label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Сүрөт шилтемеси (Avatar URL)</span>
+              {form.avatar_url && (
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, avatar_url: '' })}
+                  className="text-[11px] font-semibold text-red-500 hover:text-red-700"
+                >
+                  Өчүрүү
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              {form.avatar_url ? (
+                <img
+                  src={form.avatar_url}
+                  alt="Avatar preview"
+                  className="w-11 h-11 rounded-full object-cover border border-gray-200 bg-gray-100 shrink-0"
+                  onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
+                  onLoad={(e) => { e.currentTarget.style.opacity = '1' }}
+                />
+              ) : (
+                <div className="w-11 h-11 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-400 text-xs font-bold shrink-0">
+                  ?
+                </div>
+              )}
+              <input
+                type="url"
+                value={form.avatar_url}
+                onChange={(e) => setForm({ ...form, avatar_url: e.target.value })}
+                placeholder="https://images.unsplash.com/..."
+                className={inputClass}
+              />
+            </div>
+          </div>
 
           <label className="block space-y-1.5">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-700">

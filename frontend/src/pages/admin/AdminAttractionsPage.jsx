@@ -400,10 +400,16 @@ export default function AdminAttractionsPage() {
   }
 
   function handleAddImageUrl() {
-    if (!newImageUrl.trim()) return
+    const trimmed = newImageUrl.trim()
+    if (!trimmed) return
+    if (!/^https?:\/\//i.test(trimmed)) {
+      setError('Сураныч, http:// же https:// менен башталган туура сүрөт URL шилтемесин жазыңыз.')
+      return
+    }
+    setError('')
     setFormData((prev) => ({
       ...prev,
-      images: [...prev.images, newImageUrl.trim()],
+      images: prev.images.includes(trimmed) ? prev.images : [...prev.images, trimmed],
     }))
     setNewImageUrl('')
   }
@@ -480,6 +486,12 @@ export default function AdminAttractionsPage() {
     setNotice('')
 
     try {
+      const pendingImgUrl = newImageUrl.trim()
+      const finalImages =
+        pendingImgUrl && /^https?:\/\//i.test(pendingImgUrl) && !formData.images.includes(pendingImgUrl)
+          ? [...formData.images, pendingImgUrl]
+          : formData.images
+
       const payload = {
         title: formData.title.trim(),
         slug: formData.slug.trim() || undefined,
@@ -495,7 +507,7 @@ export default function AdminAttractionsPage() {
         short_desc: formData.short_desc.trim(),
         full_desc: formData.full_desc.trim(),
         highlights: formData.highlights.filter((h) => h && h.trim()),
-        images: formData.images,
+        images: finalImages,
         tour_link: formData.tour_link.trim() || 'group-tours.html',
         whatsapp_text: formData.whatsapp_text.trim(),
         translations: formData.translations,
@@ -533,6 +545,7 @@ export default function AdminAttractionsPage() {
         setNotice('✓ Жаңы көрүнүктүү жер ийгиликтүү кошулду жана сакталды!')
       }
 
+      setNewImageUrl('')
       setIsModalOpen(false)
       setTimeout(() => setNotice(''), 4000)
     } catch (err) {
@@ -1040,6 +1053,12 @@ export default function AdminAttractionsPage() {
                       placeholder="Же сүрөттүн интернеттеги шилтемесин (URL) коюңуз..."
                       value={newImageUrl}
                       onChange={(e) => setNewImageUrl(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          handleAddImageUrl()
+                        }
+                      }}
                       className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                     />
                     <button

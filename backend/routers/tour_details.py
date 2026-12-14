@@ -75,8 +75,8 @@ def build_details(db: Session, tour_id: int):
                 "day_number": x.day_number,
                 "title": x.title,
                 "description": x.description,
-                "image_url": x.image_url,
-                "image_urls": x.image_urls or [],
+                "image_url": x.image_url or (x.image_urls[0] if x.image_urls else None),
+                "image_urls": x.image_urls or ([x.image_url] if x.image_url else []),
                 "activities": x.activities,
                 "altitude": x.altitude,
                 "walking_distance": x.walking_distance,
@@ -185,7 +185,10 @@ def save_tour_details(
             "hero_image",
             "overview_image",
         ):
-            setattr(detail, field, getattr(data, field))
+            val = getattr(data, field)
+            if field in ("hero_image", "overview_image") and isinstance(val, str):
+                val = val.strip() or None
+            setattr(detail, field, val)
 
         for model in (
             TourDay,
@@ -201,10 +204,23 @@ def save_tour_details(
             )
 
         for item in data.days:
-            db.add(TourDay(tour_id=tour_id, **item.model_dump()))
+            day_dump = item.model_dump()
+            urls = [u.strip() for u in (day_dump.get("image_urls") or []) if isinstance(u, str) and u.strip()]
+            day_dump["image_urls"] = urls
+            if urls:
+                day_dump["image_url"] = urls[0]
+            elif (day_dump.get("image_url") or "").strip():
+                clean_single = day_dump["image_url"].strip()
+                day_dump["image_url"] = clean_single
+                day_dump["image_urls"] = [clean_single]
+            else:
+                day_dump["image_url"] = None
+            db.add(TourDay(tour_id=tour_id, **day_dump))
 
         for item in data.locations:
             loc_data = item.model_dump(exclude={"id"})
+            if isinstance(loc_data.get("image_url"), str):
+                loc_data["image_url"] = loc_data["image_url"].strip() or None
             db.add(TourLocation(tour_id=tour_id, **loc_data))
 
         for title in data.inclusions:

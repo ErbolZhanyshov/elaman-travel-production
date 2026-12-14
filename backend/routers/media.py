@@ -297,6 +297,7 @@ async def upload_day_images(
             uploaded_keys.append(key)
 
         day.image_urls = current_keys + uploaded_keys
+        day.image_url = day.image_urls[0] if day.image_urls else None
         db.commit()
 
         return {
@@ -349,6 +350,7 @@ def delete_day_image(
         client.delete_object(Bucket=get_bucket_name(), Key=key)
         keys.pop(image_index)
         day.image_urls = keys
+        day.image_url = keys[0] if keys else None
         db.commit()
     except Exception:
         db.rollback()
