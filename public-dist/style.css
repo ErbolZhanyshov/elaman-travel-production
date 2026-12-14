@@ -1279,6 +1279,7 @@ button {
   padding: 80px 0 90px;
   background: #ffffff;
   border-top: 1px solid #F0F0F0;
+  scroll-margin-top: 84px;
 }
 
 .nomad-tours-top {
@@ -1350,194 +1351,249 @@ button {
 .tours-table-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
-/* Modern Luxury Expedition Horizontal Card */
+/* Editorial Expedition Horizontal Card */
 .nomad-tour-card {
   background: #ffffff;
-  border-radius: 20px;
-  padding: 16px 22px;
-  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  border: 1px solid #E5E7EB;
   display: grid;
-  grid-template-columns: 145px 1.9fr 1.15fr 0.95fr 1fr 1fr 140px;
-  align-items: center;
-  gap: 20px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  grid-template-columns: 276px minmax(0, 1fr) 224px;
+  align-items: stretch;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.24s ease;
   position: relative;
 }
 
 .nomad-tour-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.07);
-  border-color: #CBD5E1;
+  transform: translateY(-2px);
+  border-color: #D1D5DB;
+  box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.12);
 }
 
 .nomad-tour-thumb {
-  width: 145px;
-  height: 98px;
-  border-radius: 14px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 192px;
   overflow: hidden;
   position: relative;
-  flex-shrink: 0;
   background: #F1F5F9;
 }
 
 .nomad-tour-thumb img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nomad-tour-card:hover .nomad-tour-thumb img {
-  transform: scale(1.08);
+  transform: scale(1.045);
 }
 
-.nomad-thumb-country {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(6px);
-  color: #ffffff;
-  padding: 3px 8px;
-  border-radius: 100px;
-  font-size: 10.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  letter-spacing: 0.02em;
-}
-
-.nomad-tour-title-col {
+.nomad-tour-body {
+  padding: 22px 28px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 18px;
   min-width: 0;
 }
 
-.nomad-tour-title-col h4 {
-  font-size: 17px;
-  font-weight: 800;
-  color: #0F172A;
-  line-height: 1.3;
-  margin: 0;
-  letter-spacing: -0.015em;
+.nomad-tour-header {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
 }
 
-.nomad-tour-meta {
+.nomad-tour-eyebrow {
   display: flex;
   align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 8px;
+  line-height: 1;
+}
+
+.nomad-country-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #B45309;
+}
+
+.nomad-eyebrow-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #CBD5E1;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.nomad-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #047857;
+}
+
+.nomad-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10B981;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.nomad-bestseller-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9A3412;
+}
+
+.nomad-tour-title {
+  font-family: var(--font-primary, 'Plus Jakarta Sans', sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.28;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.nomad-tour-title-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.nomad-tour-title-link:hover {
+  color: #B45309;
 }
 
 .nomad-meta-loc {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 12.5px;
-  font-weight: 600;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
   color: #64748B;
+  line-height: 1.4;
 }
 
-.nomad-meta-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  background: #F1F5F9;
-  color: #475569;
-  padding: 3px 9px;
-  border-radius: 100px;
+.nomad-meta-loc svg {
+  color: #94A3B8;
+  flex-shrink: 0;
 }
 
-.nomad-tour-col {
+.nomad-tour-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.nomad-spec-item {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+}
+
+.nomad-spec-item + .nomad-spec-item {
+  border-left: 1px solid #EEF2F6;
+  padding-left: 16px;
 }
 
 .nomad-col-label {
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 600;
   color: #94A3B8;
-  text-transform: none;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
 }
 
-.nomad-date-text {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #1E293B;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.nomad-col-val {
-  font-size: 13.5px;
-  color: #1E293B;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.nomad-status-pill {
+.nomad-spec-val {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  border-radius: 100px;
-  background: #ECFDF5;
-  border: 1px solid #A7F3D0;
-  color: #059669;
-  font-size: 12px;
-  font-weight: 700;
-  width: fit-content;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1E293B;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.nomad-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #10B981;
-  display: inline-block;
+.nomad-spec-val strong {
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.nomad-spec-val svg {
+  color: #94A3B8;
   flex-shrink: 0;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+.nomad-tour-rail {
+  background: #FAF9F7;
+  border-left: 1px solid #ECEEEB;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 16px;
 }
 
 .nomad-price-col {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .nomad-price-amount {
-  font-size: 17.5px;
-  font-weight: 900;
+  font-size: 27px;
+  font-weight: 800;
   color: #0F172A;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 4px;
   white-space: nowrap;
+  margin-top: 2px;
 }
 
 .nomad-price-curr {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #64748B;
   white-space: nowrap;
 }
 
 .nomad-price-sub {
-  font-size: 11px;
-  color: #94A3B8;
+  font-size: 12px;
+  color: #64748B;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -1545,35 +1601,37 @@ button {
 .nomad-card-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  gap: 8px;
 }
 
 .btn-nomad-view {
+  width: 100%;
   background: #0F172A;
   color: #ffffff !important;
-  padding: 11px 22px;
-  border-radius: 100px;
-  font-size: 13px;
-  font-weight: 700;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   text-align: center;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  transition: all 0.22s ease;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
   white-space: nowrap;
 }
 
 .btn-nomad-view:hover {
-  background: #F8D671;
-  color: #0F172A !important;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(248, 214, 113, 0.35);
+  background: #B45309;
+  color: #ffffff !important;
 }
 
 .btn-nomad-view svg {
-  transition: transform 0.22s ease;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .btn-nomad-view:hover svg {
   transform: translateX(3px);
 }
@@ -1582,13 +1640,13 @@ button {
   background: #111827;
   color: #ffffff !important;
   padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 13.5px;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
   display: inline-block;
-  transition: all 0.22s ease;
+  transition: background-color 0.2s ease;
   white-space: nowrap;
   border: none;
   cursor: pointer;
@@ -1596,14 +1654,6 @@ button {
 
 .btn-nomad-book-quick:hover {
   background: #000000;
-  transform: translateY(-1px);
-}
-
-.nomad-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: flex-end;
 }
 
 /* Category Filter Tabs */
@@ -1742,114 +1792,110 @@ button {
 /* Responsive tweaks for nomad tour cards */
 @media (max-width: 1140px) {
   .nomad-tour-card {
-    grid-template-columns: 110px 1.45fr 0.95fr 0.8fr 0.95fr 0.9fr auto;
-    gap: 12px;
-    padding: 14px 16px;
+    grid-template-columns: 228px minmax(0, 1fr) 198px;
   }
-  .nomad-tour-thumb {
-    width: 110px;
-    height: 84px;
+  .nomad-tour-body {
+    padding: 18px 22px;
   }
-  .btn-nomad-view {
-    padding: 9px 16px;
-    font-size: 12.5px;
+  .nomad-tour-rail {
+    padding: 18px 20px;
+  }
+  .nomad-tour-title {
+    font-size: 18px;
+  }
+  .nomad-price-amount {
+    font-size: 24px;
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 960px) {
   .nomad-tours-top {
     flex-direction: column;
     align-items: flex-start;
   }
   .nomad-tour-card {
-    grid-template-columns: 100px 1fr 1fr;
-    gap: 12px 16px;
+    grid-template-columns: 220px minmax(0, 1fr);
   }
-  .nomad-tour-card .nomad-tour-title-col {
-    grid-column: span 2;
+  .nomad-tour-thumb {
+    min-height: 210px;
   }
-  .nomad-tour-card .nomad-card-actions {
+  .nomad-tour-rail {
     grid-column: 1 / -1;
-    justify-content: stretch;
-    padding-top: 8px;
-    border-top: 1px solid #F1F5F9;
+    border-left: none;
+    border-top: 1px solid #ECEEEB;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
   }
-  .nomad-card-actions .btn-nomad-view,
-  .nomad-card-actions .btn-nomad-book-quick {
-    flex: 1;
+  .nomad-price-col {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .nomad-price-col .nomad-col-label {
+    display: none;
+  }
+  .nomad-price-amount {
+    margin-top: 0;
+  }
+  .btn-nomad-view {
+    width: auto;
+    padding: 11px 22px;
   }
 }
 
 @media (max-width: 640px) {
   .nomad-tour-card {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 16px;
-    border-radius: 20px;
-    border: 1px solid #ECECEC;
-    background: #ffffff;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+    grid-template-columns: 1fr;
+    border-radius: 16px;
   }
   .nomad-tour-thumb {
-    width: 100%;
-    height: 180px;
-    border-radius: 14px;
-    overflow: hidden;
+    height: 205px;
+    min-height: 205px;
   }
-  .nomad-tour-title-col {
-    margin-bottom: 2px;
+  .nomad-tour-body {
+    padding: 18px 18px 16px;
+    gap: 14px;
   }
-  .nomad-tour-title-col h4 {
+  .nomad-tour-title {
     font-size: 18px;
-    font-weight: 800;
-    color: #111827;
-    margin: 0 0 6px;
   }
-  .nomad-tour-col {
-    background: transparent;
-    border: none;
-    padding: 0;
-    display: flex;
+  .nomad-tour-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding-top: 12px;
+  }
+  .nomad-spec-item + .nomad-spec-item {
+    border-left: none;
+    padding-left: 0;
+  }
+  .nomad-spec-item:last-child {
+    grid-column: 1 / -1;
+    padding-top: 8px;
+    border-top: 1px solid #F1F5F9;
+  }
+  .nomad-tour-rail {
+    padding: 16px 18px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nomad-price-col {
     flex-direction: column;
-    gap: 2px;
-  }
-  .nomad-tour-col .nomad-col-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #94A3B8;
-    margin-bottom: 0;
-  }
-  .nomad-tour-col .nomad-col-val {
-    font-size: 14px;
-    font-weight: 700;
-    color: #1E293B;
-  }
-  .nomad-tour-col.nomad-price-col {
-    background: transparent;
-    border: none;
-    padding-top: 4px;
+    align-items: flex-start;
+    gap: 1px;
   }
   .nomad-price-amount {
-    font-size: 20px;
-    font-weight: 800;
-    color: #0F172A;
+    font-size: 22px;
   }
   .nomad-card-actions {
-    flex-direction: column;
-    width: 100%;
-    margin-top: 6px;
+    flex-shrink: 0;
   }
-  .nomad-card-actions .btn-nomad-view,
-  .nomad-card-actions .btn-nomad-book-quick {
-    width: 100%;
-    justify-content: center;
-    padding: 12px 18px;
-    font-size: 14px;
-    border-radius: var(--radius-pill, 999px);
+  .btn-nomad-view {
+    padding: 11px 18px;
+    font-size: 13px;
   }
 }
 
