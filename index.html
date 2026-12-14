@@ -63,7 +63,7 @@
   <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png?v=2.0" />
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png?v=2.0" />
 
-  <link rel="stylesheet" href="style.css?v=59.0" />
+  <link rel="stylesheet" href="style.css?v=59.1" />
   <script src="public-config.js?v=2.0"></script>
   <script src="translations.js?v=46.0"></script>
   <script src="attractions-data.js?v=29.0" defer></script>
@@ -2552,7 +2552,12 @@
 
       function getTourCountryName(tour) {
         const rawCountry = (tour && typeof tour === 'object' && tour.country) ? String(tour.country).trim() : '';
-        if (rawCountry) return rawCountry;
+        if (rawCountry) {
+          return rawCountry
+            .split(/\s+/)
+            .map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : '')
+            .join(' ');
+        }
         const title = typeof tour === 'object' ? tour.title : tour;
         const t = String(title || '').toLowerCase();
         if (t.includes('uzbek') || t.includes('samarkand') || t.includes('bukhara')) return 'Uzbekistan';
