@@ -1341,7 +1341,15 @@ async function sendAiMessage(userText) {
   typingEl.className = 'ai-msg bot';
   typingEl.id = 'aiTypingIndicator';
   typingEl.innerHTML = `
-    <div class="ai-avatar" style="width: 32px; height: 32px; font-size: 15px;">🤖</div>
+    <div class="ai-avatar ai-avatar--sm" aria-hidden="true">
+      <svg class="ai-avatar-icon" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 2.75V4.5M12 19.5V21.25M2.75 12H4.5M19.5 12H21.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <polygon points="15.8,8.2 13.4,13.4 10.6,10.6" fill="#E59546"/>
+        <polygon points="8.2,15.8 10.6,10.6 13.4,13.4" fill="currentColor" fill-opacity="0.92"/>
+        <circle cx="12" cy="12" r="1.1" fill="#0F172A"/>
+      </svg>
+    </div>
     <div class="ai-typing-indicator">
       <span></span><span></span><span></span>
       <small style="margin-left: 6px; font-weight: 500;">${typingStatusText}</small>
@@ -1467,7 +1475,15 @@ async function sendAiMessage(userText) {
   const botMsgEl = document.createElement('div');
   botMsgEl.className = 'ai-msg bot';
   botMsgEl.innerHTML = `
-    <div class="ai-avatar" style="width: 32px; height: 32px; font-size: 15px;">🤖</div>
+    <div class="ai-avatar ai-avatar--sm" aria-hidden="true">
+      <svg class="ai-avatar-icon" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 2.75V4.5M12 19.5V21.25M2.75 12H4.5M19.5 12H21.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <polygon points="15.8,8.2 13.4,13.4 10.6,10.6" fill="#E59546"/>
+        <polygon points="8.2,15.8 10.6,10.6 13.4,13.4" fill="currentColor" fill-opacity="0.92"/>
+        <circle cx="12" cy="12" r="1.1" fill="#0F172A"/>
+      </svg>
+    </div>
     <div class="ai-msg-bubble">
       ${replyHtml}
       ${cardHtml}

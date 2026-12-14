@@ -63,7 +63,7 @@
   <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png?v=2.0" />
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png?v=2.0" />
 
-  <link rel="stylesheet" href="style.css?v=59.1" />
+  <link rel="stylesheet" href="style.css?v=59.2" />
   <script src="public-config.js?v=2.0"></script>
   <script src="translations.js?v=46.0"></script>
   <script src="attractions-data.js?v=29.0" defer></script>
@@ -1268,7 +1268,15 @@
             <!-- Chat Header -->
             <div class="ai-chat-header">
               <div class="ai-status-wrap">
-                <div class="ai-avatar">🤖</div>
+                <div class="ai-avatar" aria-hidden="true">
+                  <svg class="ai-avatar-icon" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M12 2.75V4.5M12 19.5V21.25M2.75 12H4.5M19.5 12H21.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <polygon points="15.8,8.2 13.4,13.4 10.6,10.6" fill="#E59546" />
+                    <polygon points="8.2,15.8 10.6,10.6 13.4,13.4" fill="currentColor" fill-opacity="0.92" />
+                    <circle cx="12" cy="12" r="1.1" fill="#0F172A" />
+                  </svg>
+                </div>
                 <div class="ai-status-text">
                   <strong>Elaman Travel AI Concierge</strong>
                   <small><span class="ai-online-dot"></span> Online · Ready to help</small>
@@ -1303,7 +1311,15 @@
             <div class="ai-chat-stream" id="aiChatStream">
               <!-- Welcome Bot Message -->
               <div class="ai-msg bot">
-                <div class="ai-avatar" style="width: 32px; height: 32px; font-size: 15px;">🤖</div>
+                <div class="ai-avatar ai-avatar--sm" aria-hidden="true">
+                  <svg class="ai-avatar-icon" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M12 2.75V4.5M12 19.5V21.25M2.75 12H4.5M19.5 12H21.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <polygon points="15.8,8.2 13.4,13.4 10.6,10.6" fill="#E59546" />
+                    <polygon points="8.2,15.8 10.6,10.6 13.4,13.4" fill="currentColor" fill-opacity="0.92" />
+                    <circle cx="12" cy="12" r="1.1" fill="#0F172A" />
+                  </svg>
+                </div>
                 <div class="ai-msg-bubble">
                   👋 <strong>Здравствуйте! Я ваш персональный ИИ-ассистент по путешествиям Elaman
                     Travel.</strong><br /><br />
@@ -2804,7 +2820,7 @@
       load();
     })();
   </script>
-  <script src="script.js?v=27.0"></script>
+  <script src="script.js?v=28.0"></script>
   <script>
     // Bulletproof Hero Custom Select Dropdowns
     function toggleHeroDropdown(e, wrapId) {
