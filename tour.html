@@ -9,29 +9,47 @@
   <meta name="description"
     content="Explore detailed tour itinerary, day-by-day programme, inclusions, price, and route with Elaman Travel." />
 
+  <link rel="preconnect" href="https://api.elamantravel.com" crossorigin />
+  <link rel="preconnect" href="https://media.elamantravel.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
 
-  <!-- Leaflet Map CSS & JS (for Tour Route Roadmap) -->
+  <!-- Leaflet Map CSS & JS (non-blocking, deferred for Tour Route Roadmap) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" /></noscript>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
 
   <!-- Browser Tab Favicon (Elaman Travel Logo) -->
   <link rel="icon" id="siteFavicon" type="image/png" href="favicon.png?v=2.0" />
   <link rel="shortcut icon" id="siteFaviconShortcut" type="image/png" href="favicon.png?v=2.0" />
   <link rel="apple-touch-icon" id="siteFaviconApple" href="favicon.png?v=2.0" />
 
-  <link rel="stylesheet" href="style.css?v=55.0" />
+  <link rel="stylesheet" href="style.css?v=59.3" />
   <script src="public-config.js?v=1.0"></script>
+  <script>
+    // Start fetching tour + details immediately in parallel before DOMContentLoaded / heavy scripts parse
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var id = params.get('id');
+        if (id && /^\d+$/.test(id) && typeof fetch === 'function') {
+          var apiBase = String(window.ELAMAN_API_URL || 'https://api.elamantravel.com').replace(/\/+$/, '');
+          window.__elamanTourPrefetch = {
+            id: id,
+            tourPromise: fetch(apiBase + '/tours/' + encodeURIComponent(id)),
+            detailsPromise: fetch(apiBase + '/tours/' + encodeURIComponent(id) + '/details')
+          };
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script src="shared-logo.js?v=10.0"></script>
   <style>
     .booking-cta-card {
@@ -288,7 +306,7 @@
     <section class="tour-hero-section">
       <div class="container">
         <div class="tour-hero-card">
-          <img id="tourHeroImg" src="" alt="Tour Image" class="tour-hero-card__bg" />
+          <img id="tourHeroImg" alt="Tour Image" class="tour-hero-card__bg" fetchpriority="high" decoding="async" />
           <div class="tour-hero-card__overlay"></div>
 
           <div class="tour-hero-card__content">
@@ -411,7 +429,7 @@
 
           <div class="overview-right">
             <div class="overview-image-card">
-              <img id="tourOverviewImg" src="" alt="Overview scenery" />
+              <img id="tourOverviewImg" alt="Overview scenery" decoding="async" />
             </div>
           </div>
         </div>
@@ -1045,7 +1063,7 @@
 </script>
 <script src="shared-inquiry.js?v=4.0"></script>
 <script src="translations.js?v=43.0"></script>
-  <script src="tour.js?v=31.0"></script>
+  <script src="tour.js?v=32.0"></script>
 </body>
 
 </html>

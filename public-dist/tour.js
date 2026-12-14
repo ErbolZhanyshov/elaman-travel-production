@@ -216,28 +216,36 @@ async function loadSiteSettings() {
 
   const activeLang = getCurrentTourLanguage();
 
+  const applySiteSettings = (settings) => {
+    if (!settings) return;
+    if (settings.whatsapp) {
+      window.ELAMAN_SITE_WHATSAPP = settings.whatsapp;
+      if (typeof window.updateAllWhatsAppLinks === 'function') {
+        window.updateAllWhatsAppLinks();
+      }
+    }
+    if (typeof window.updateAllSocialLinksOnPage === 'function') {
+      window.updateAllSocialLinksOnPage(settings);
+    }
+    if (typeof window.updateFooterContactsOnPage === 'function') {
+      window.updateFooterContactsOnPage(settings);
+    }
+  };
+
+  // Reuse single-flight /settings/ loader from public-config.js instead of duplicate 420KB fetch
+  if (typeof window.getElamanSettings === 'function') {
+    window.getElamanSettings(false).then(applySiteSettings).catch(() => {});
+  }
+
   for (const candidate of apiCandidates) {
     const base = candidate.replace(/\/$/, '');
     try {
-      fetch(`${base}/settings/`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((settings) => {
-          if (settings) {
-            if (settings.whatsapp) {
-              window.ELAMAN_SITE_WHATSAPP = settings.whatsapp;
-              if (typeof window.updateAllWhatsAppLinks === 'function') {
-                window.updateAllWhatsAppLinks();
-              }
-            }
-            if (typeof window.updateAllSocialLinksOnPage === 'function') {
-              window.updateAllSocialLinksOnPage(settings);
-            }
-            if (typeof window.updateFooterContactsOnPage === 'function') {
-              window.updateFooterContactsOnPage(settings);
-            }
-          }
-        })
-        .catch(() => {});
+      if (typeof window.getElamanSettings !== 'function') {
+        fetch(`${base}/settings/`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then(applySiteSettings)
+          .catch(() => {});
+      }
 
       const faqResponse = await fetch(`${base}/faqs/?section=tour_detail&lang=${encodeURIComponent(activeLang)}`);
       if (faqResponse.ok) {
@@ -1703,9 +1711,19 @@ async function loadTourFromApi() {
 
   try {
     const apiBase = ELAMAN_API_BASE;
-    const tourResponse = await fetch(`${apiBase}/tours/${encodeURIComponent(id)}`);
+    const prefetched = window.__elamanTourPrefetch && window.__elamanTourPrefetch.id === id
+      ? window.__elamanTourPrefetch
+      : null;
+    if (prefetched) {
+      window.__elamanTourPrefetch = null;
+    }
 
-    if (!tourResponse.ok) {
+    const [tourResponse, detailsResponse] = await Promise.all([
+      prefetched ? prefetched.tourPromise : fetch(`${apiBase}/tours/${encodeURIComponent(id)}`),
+      (prefetched ? prefetched.detailsPromise : fetch(`${apiBase}/tours/${encodeURIComponent(id)}/details`)).catch(() => null),
+    ]);
+
+    if (!tourResponse || !tourResponse.ok) {
       if (toursFullData[id]) {
         renderTourPage(toursFullData[id]);
         return;
@@ -1714,21 +1732,13 @@ async function loadTourFromApi() {
       return;
     }
 
-    const tour = await tourResponse.json();
-    let details = {};
-
-    const detailsResponse = await fetch(
-      `${apiBase}/tours/${encodeURIComponent(id)}/details`
-    );
-
-    if (detailsResponse.ok) {
-      details = await detailsResponse.json();
-    } else {
-      console.warn('Tur detayları alınamadı; temel tur bilgileri gösteriliyor.');
-    }
+    const [tour, details] = await Promise.all([
+      tourResponse.json(),
+      detailsResponse && detailsResponse.ok ? detailsResponse.json().catch(() => ({})) : Promise.resolve({}),
+    ]);
 
     const fallbackImage =
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&auto=format&fit=crop&q=80';
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&auto=format&fit=crop&q=75';
     const durationDays = Number(tour.duration_days) || 1;
     const isDiscounted = Boolean(tour.is_discounted) && Number(tour.discount_percent || 0) > 0;
     const discountPercent = Number(tour.discount_percent || 0);
@@ -1848,12 +1858,6 @@ async function loadTourFromApi() {
 
 // Render Page Content
 
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[char]);
-}
-
 function formatMoney(amount, currency) {
   const code = String(currency || 'USD').toUpperCase();
   const number = Number(amount || 0);
@@ -1938,13 +1942,21 @@ async function renderRelatedTours(currentTourId) {
       return;
     }
     const cards = await Promise.all(related.map(async item => {
-      let details = {};
-      try {
-        const detailResponse = await fetch(`${ELAMAN_API_BASE}/tours/${encodeURIComponent(item.id)}/details`);
-        if (detailResponse.ok) details = await detailResponse.json();
-      } catch (_) {}
-      const fallback = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80';
-      const image = elamanImageUrl(details.hero_image || details.overview_image, fallback);
+      // GET /tours/ already includes hero_image, overview_image & description — avoid redundant N+1 /details calls
+      let heroImg = item.hero_image || item.overview_image || '';
+      let overviewDesc = item.description || '';
+      if (!heroImg && !overviewDesc) {
+        try {
+          const detailResponse = await fetch(`${ELAMAN_API_BASE}/tours/${encodeURIComponent(item.id)}/details`);
+          if (detailResponse.ok) {
+            const details = await detailResponse.json();
+            heroImg = details.hero_image || details.overview_image || '';
+            overviewDesc = details.overview_description || overviewDesc;
+          }
+        } catch (_) {}
+      }
+      const fallback = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=720&auto=format&fit=crop&q=75';
+      const image = elamanImageUrl(heroImg, fallback);
       const isDisc = Boolean(item.is_discounted) && Number(item.discount_percent || 0) > 0;
       const discPercent = Number(item.discount_percent || 0);
       const originalPrice = Number(item.price) || 0;
@@ -1960,10 +1972,10 @@ async function renderRelatedTours(currentTourId) {
         : `<strong class="related-tour-card__price-single" style="color:#0f766e;font-size:16px;font-weight:800;white-space:nowrap;">${escapeHtml(formatMoney(item.price, item.currency || 'USD'))}</strong>`;
       const ribbonHtml = isDisc ? `<span style="position:absolute;top:10px;left:10px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.3);z-index:2;white-space:nowrap;">🔥 ${discPercent}% OFF</span>` : '';
       const duration = Number(item.duration_days) || 1;
-      const description = String(details.overview_description || item.description || '').trim();
+      const description = String(overviewDesc || '').trim();
       return `<article class="place-card related-tour-card" style="overflow:hidden;position:relative;display:flex;flex-direction:column;">
         <a href="tour.html?id=${encodeURIComponent(item.id)}" style="display:flex;flex-direction:column;flex:1;color:inherit;text-decoration:none;">
-          <div class="place-card__img" style="position:relative;">${ribbonHtml}<img src="${escapeHtml(image)}" alt="${escapeHtml(item.title || 'Tour')}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'" /></div>
+          <div class="place-card__img" style="position:relative;">${ribbonHtml}<img src="${escapeHtml(image)}" alt="${escapeHtml(item.title || 'Tour')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}'" /></div>
           <div class="related-tour-card__body" style="padding:16px 18px 20px;display:flex;flex-direction:column;flex:1;">
             <span class="place-card__loc">${duration} ${duration === 1 ? 'day' : 'days'}</span>
             <h3 class="place-card__name">${escapeHtml(item.title || 'Explore this tour')}</h3>
@@ -2214,10 +2226,14 @@ function renderTourPage(tourOverride = null) {
         <span>No photos for this day yet</span>
       </div>`;
 
+    const isInitiallyOpen = idx === 0;
     if (images.length === 1) {
+      const imgSrcAttr = isInitiallyOpen
+        ? `src="${escapeHtml(images[0])}" loading="lazy" decoding="async"`
+        : `data-src="${escapeHtml(images[0])}" loading="lazy" decoding="async"`;
       photoMarkup = `
         <div class="day-photo-single" data-day="${escapeHtml(p.day)}" data-title="${dayTitleEsc}" data-images="${dayImagesJson}" onclick="openDayPhotoLightbox(this, 0)">
-          <img src="${escapeHtml(images[0])}" alt="Day ${escapeHtml(p.day)} photo" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80'" />
+          <img ${imgSrcAttr} alt="Day ${escapeHtml(p.day)} photo" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=75'" />
           <button type="button" class="day-photo-zoom-btn" title="Büyüt / Tam Boyut" onclick="event.stopPropagation(); openDayPhotoLightbox(this.parentElement, 0)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
           </button>
@@ -2226,11 +2242,17 @@ function renderTourPage(tourOverride = null) {
       photoMarkup = `
         <div class="day-photo-carousel" data-day="${escapeHtml(p.day)}" data-title="${dayTitleEsc}" data-index="0" data-total="${images.length}" data-images="${dayImagesJson}">
           <div class="day-photo-track">
-            ${images.map((src, imageIndex) => `
+            ${images.map((src, imageIndex) => {
+              const eagerSlide = isInitiallyOpen && imageIndex === 0;
+              const slideSrcAttr = eagerSlide
+                ? `src="${escapeHtml(src)}" loading="lazy" decoding="async"`
+                : `data-src="${escapeHtml(src)}" loading="lazy" decoding="async"`;
+              return `
               <div class="day-photo-slide" onclick="openDayPhotoLightbox(this.closest('.day-photo-carousel'), ${imageIndex})">
-                <img src="${escapeHtml(src)}" alt="Day ${escapeHtml(p.day)} photo ${imageIndex + 1}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop&q=80'" />
+                <img ${slideSrcAttr} alt="Day ${escapeHtml(p.day)} photo ${imageIndex + 1}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&auto=format&fit=crop&q=75'" />
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
           <button type="button" class="day-photo-zoom-btn" title="Büyüt / Tam Boyut" onclick="event.stopPropagation(); openDayPhotoLightbox(this.closest('.day-photo-carousel'))">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
@@ -2278,7 +2300,12 @@ function renderTourPage(tourOverride = null) {
 
   initDayPhotoSliders();
 
-  renderRelatedTours(tour.id);
+  // Defer below-the-fold Related Tours so Hero & Overview images get full bandwidth priority
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(() => renderRelatedTours(tour.id), { timeout: 600 });
+  } else {
+    setTimeout(() => renderRelatedTours(tour.id), 120);
+  }
 
   // Render Inclusions
 
@@ -2549,7 +2576,7 @@ async function renderTourRoute(tour) {
         icon: createMarkerIcon(w.label, isStart, isEnd)
       }).addTo(routeMapInstance);
 
-      const photoHtml = w.image ? `<img src="${escapeHtml(w.image)}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:6px;" alt="${escapeHtml(w.name)}"/>` : '';
+      const photoHtml = w.image ? `<img src="${escapeHtml(w.image)}" loading="lazy" decoding="async" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:6px;" alt="${escapeHtml(w.name)}"/>` : '';
       marker.bindPopup(`
         <div style="min-width:180px;font-family:'Plus Jakarta Sans',sans-serif;">
           ${photoHtml}
@@ -2679,6 +2706,19 @@ async function renderTourRoute(tour) {
   }
 }
 
+function hydrateDeferredDayImages(container, onlyFirstSlide = false) {
+  if (!container) return;
+  const imgs = container.querySelectorAll('img[data-src]');
+  imgs.forEach((img, idx) => {
+    if (onlyFirstSlide && idx > 0) return;
+    const src = img.getAttribute('data-src');
+    if (src) {
+      img.setAttribute('src', src);
+      img.removeAttribute('data-src');
+    }
+  });
+}
+
 // Accordion Toggles
 
 function toggleDayAccordion(btn) {
@@ -2692,6 +2732,8 @@ function toggleDayAccordion(btn) {
   } else {
     card.classList.add('active');
     content.style.display = 'grid';
+    // Load the primary image for this day on first open
+    hydrateDeferredDayImages(content, true);
     // Re-initialize or adjust sliders if newly opened
     if (typeof initDayPhotoSliders === 'function') {
       initDayPhotoSliders();
@@ -2727,6 +2769,7 @@ function setDayCarouselIndex(carousel, newIndex) {
   if (newIndex >= total) newIndex = total - 1;
 
   carousel.dataset.index = String(newIndex);
+  hydrateDeferredDayImages(carousel, false);
 
   const track = carousel.querySelector('.day-photo-track');
   if (track) {
@@ -3675,7 +3718,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  await loadSiteSettings();
+  // Load tour data immediately in parallel with site settings/FAQs (never block hero image behind /faqs/)
+  loadSiteSettings();
   await loadTourFromApi();
 
   checkAutoOpenBooking();
